@@ -38,6 +38,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.20 | 29 Nov 2026 | Scoring Reference: the Philanthropist's box gives this game's starting score (from the number of seats) and how it falls; the table of targets is gone |
 | 0.19 | 29 Nov 2026 | The Lands go by their proper names: Sapphire Coast, Argent Peaks, Verdant Expanse, Umberwild, Ember Wastes (Codex Lands chapter, Trade Register) |
 | 0.10 | 27 Nov 2026 | Uses the relay token carried in the Port clock's code; "did not answer" now says when the relay is refusing messages |
 | 0.9 | 26 Nov 2026 | The player's private register, open from the start of Year One: In Stock and On Order (whole cards, two to a row; "+ Add a card" at the top opens all 20 card faces by Land plus Boom Time, newest first; ✕ to remove, with Undo) and the Trade Register (the 13 Industries, each with two pickers: ? or 1 to the number of players). Kept only on the phone; nothing automatic |

@@ -96,6 +96,14 @@ def scoring(html):
         key = IND_IMG.get(name)
         if key:
             td.insert(0, BeautifulSoup(f'<img class="indimg" src="cards/{key}.jpg" alt="">', 'html.parser'))
+    # the Philanthropist: no table of targets; the reader writes in this game's starting score (codex-reader.js, .philT)
+    for td in frag.find_all('td'):
+        if 'Its target (below)' in td.get_text():
+            td.clear()
+            td.append(BeautifulSoup('Starts at <b class="philT">its target</b>. Every card in your Warehouse and Production Line takes one point away.', 'html.parser'))
+    for t in frag.find_all('table'):
+        if "Philanthropist's target" in t.get_text():
+            t.replace_with(BeautifulSoup('<p class="muted"><sup>7+</sup> International Trade and the Industrial Wonder are in play only with 7 or more Industrialists.</p>', 'html.parser'))
     return str(frag)
 
 def lands_page(html):

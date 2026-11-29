@@ -295,7 +295,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=778808fa61"></script>
+<script src="codex-reader.js?v=649f349e1d"></script>
 <script src="../shared/link.js"></script>
 <script>
 {
@@ -340,7 +340,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.19';
+const REV = '0.20';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -630,7 +630,7 @@ function callMe(m){
 /* the Codex: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
 function openCodex(){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
-  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [],
+  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players,
     onSeen(p){ const seen = store.get(gkey('ie-seen')) || []; if (!seen.includes(p)) { seen.push(p); store.set(gkey('ie-seen'), seen); } },
     onClose(){ renderWatch(); } });
 }
