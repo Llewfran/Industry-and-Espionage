@@ -173,6 +173,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 </style>
 </head>
 <body>
+<div id="offBar" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#4a2a0c;color:#f2d48a;font:600 15px/1.3 'Crimson Text',serif;text-align:center;border-bottom:1px solid #c9973f">Offline · your Codex and notes still work. Calls and alerts return when you reconnect.</div>
 <canvas id="gl"></canvas>
 
 <!-- 1. INTRO: the brass gates -->
@@ -294,7 +295,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=2fd0da3d11"></script>
+<script src="codex-reader.js?v=2d6cf231cd"></script>
 <script src="../shared/link.js"></script>
 <script>
 {
@@ -339,7 +340,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.17';
+const REV = '0.18';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -506,6 +507,12 @@ function pagesFor(k){
   return p.sort((a, b) => a - b);
 }
 const myPages = () => store.get(gkey('ie-pages')) || [];
+/* offline: keep the app and the earned Codex pages on the phone (sw.js) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+const keepPages = () => { if (navigator.onLine && window.CodexReader && GAME) CodexReader.prefetch(myPages()); };
+const offBar = () => { $('offBar').hidden = navigator.onLine; };
+addEventListener('online', () => { offBar(); keepPages(); }); addEventListener('offline', offBar); offBar();
+setTimeout(keepPages, 4000);
 
 function renderWatch(){
   const k = me(), h = k.h; if (!h) return;
@@ -557,7 +564,7 @@ function onState(m){
   store.set('ie-seat', Object.assign({}, h, { year: m.year, players: m.players || h.players }));
   // the Codex: pages earned so far
   const had = myPages(), now = pagesFor(k), add = now.filter(p => !had.includes(p));
-  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); if (had.length || fresh) toast(add.length === 1 ? 'A new page of the Codex is yours' : add.length + ' new pages of the Codex are yours'); }
+  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page of the Codex is yours' : add.length + ' new pages of the Codex are yours'); }
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);

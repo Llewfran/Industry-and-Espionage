@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '2fd0da3d11';
+const BUILD = '2d6cf231cd';
 const PAGE = {"6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -193,7 +193,7 @@ async function show(id) {
     const parts = await Promise.all(pages.map(fragment));
     if (cur !== ch.id) return;
     body.innerHTML = parts.map(h => `<article class="cxpage">${h}</article>`).join('');
-  } catch (e) { body.innerHTML = '<div class="cxseal">The Codex could not be opened. Check your connection and try again.</div>'; return; }
+  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Codex could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length);
   const k = open.indexOf(ch), prev = open[k - 1], next = open[k + 1];
   const nav = $e('div', 'cxnext', (prev ? `<button class="cxb" data-go="${prev.id}">‹ ${prev.tab}</button>` : '') + (next ? `<button class="cxb" data-go="${next.id}">${next.tab} ›</button>` : ''));
@@ -212,7 +212,12 @@ const R = {
     W.hidden = false; show(opts.start || (firstNew || first || CHAPTERS[0]).id);
   },
   close() { if (!W || W.hidden) return; W.hidden = true; opts && opts.onClose && opts.onClose(); },
-  get isOpen() { return !!W && !W.hidden; }
+  get isOpen() { return !!W && !W.hidden; },
+  /* fetch the earned pages and their pictures now, so the phone keeps them for use without a connection */
+  async prefetch(pages) {
+    for (const p of pages) { if (!PAGE[p]) continue;
+      try { const h = await fragment(p); (h.match(/src="([^"]+)"/g) || []).forEach(m => { const u = m.slice(5, -1); fetch(u).catch(() => {}); }); } catch (e) {} }
+  }
 };
 window.CodexReader = R;
 })();
