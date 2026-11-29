@@ -170,6 +170,21 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .reg .score{font:900 clamp(60px,10vw,140px)/1 "Cinzel Decorative",serif;color:var(--brass-l);text-shadow:0 0 40px rgba(255,200,110,.6),0 5px 0 #3b210b}
 .reg .score small{display:block;font:700 clamp(14px,1.4vw,18px) "Cinzel",serif;letter-spacing:.3em;color:var(--brass);text-shadow:none}
 .reg .fail{color:#ff9a84}
+.gossip{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);z-index:16;max-width:min(86vw,1100px);background:linear-gradient(#2a1808,#160c04);border:2px solid #8d5e1f;border-radius:16px;padding:2vh 3vw;text-align:center;box-shadow:0 10px 40px #000;animation:gsin .8s cubic-bezier(.2,1,.3,1)}
+.gossip[hidden]{display:none}
+@keyframes gsin{from{opacity:0;transform:translate(-50%,30px)}}
+.gossip .gk{font:700 clamp(12px,1.3vw,17px) "Cinzel",serif;letter-spacing:.4em;text-transform:uppercase;color:var(--brass)}
+.gossip .gt{font:italic clamp(22px,3vw,40px)/1.25 "Crimson Text",serif;color:#f3e3bd;margin-top:.6vh}
+.reg .rvg{display:flex;flex-wrap:wrap;gap:1.4vw 2vw;justify-content:center;max-width:94vw}
+.reg .rvw{display:flex;flex-direction:column;align-items:center;gap:.6vh}
+.reg .rvw .n{font:900 clamp(18px,2.2vw,30px) "Cinzel Decorative",serif;color:var(--brass-l);display:flex;align-items:center;gap:.5vw}
+.reg .rvw .n img{height:clamp(26px,3.6vh,40px);border-radius:4px;border:1px solid #8d5e1f}
+.reg .rvw .cs{display:flex;gap:.4vw}
+.reg .rvw .cs img{height:clamp(60px,11vh,120px);border-radius:5px;box-shadow:0 4px 10px #000;opacity:0;animation:card .5s cubic-bezier(.2,1.3,.4,1) forwards}
+.reg .rvl{font:clamp(18px,2.1vw,28px)/1.35 "Crimson Text",serif;color:#e6cf9c;max-width:60em}
+.reg .rvl i{color:#f6dc96}
+.reg .rvc{font:italic clamp(20px,2.4vw,32px)/1.35 "Crimson Text",serif;color:#f3e3bd;max-width:46em}
+.reg .rvc b{font:700 .7em "Cinzel",serif;letter-spacing:.12em;color:var(--brass);font-style:normal;display:block;margin-bottom:.3vh}
 .reg .bye{margin-top:3vh;min-height:56px;font-size:20px;padding:0 34px}
 .reg .rs2{font:clamp(16px,1.7vw,22px)/1.45 "Crimson Text",serif;color:#cdb37e;max-width:40em}
 .reg.torch{background:radial-gradient(ellipse at 50% 30%,#7a4a14,#2a1606 55%,#0b0603)}
@@ -415,6 +430,7 @@ body.dial-gauge .steam{display:block}
 <div class="relaywarn" id="relayWarn" hidden></div>
 
 <!-- THE FORMAL REGISTER: shown in the Chamber at the end of the Decade, stepped by the Chairman's device -->
+<div class="gossip" id="gossip" hidden><div class="gk">Port gossip</div><div class="gt" id="gossipT"></div></div>
 <div class="reg" id="oReg" hidden><div class="regin" id="regIn"></div></div>
 
 <!-- CHAIRMAN'S DEVICE -->
@@ -458,7 +474,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.8';
+const REV = '3.9';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -893,6 +909,24 @@ $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!is
 function freshDecade(){ S = { phase:'setup', players:S.players, callSec:S.callSec, settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
+/* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
+let gossipT = null;
+function showGossip(text){
+  S.gossip = S.gossip || []; S.gossip.push({ y: S.year, text, at: Date.now() }); save();
+  $('gossipT').textContent = text; const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
+  bell(392, 0, 1.6, .25); bell(523.3, .25, 2, .2);
+  clearTimeout(gossipT); gossipT = setTimeout(() => g.hidden = true, 16000);
+  if (LINK) LINK.send({ t: 'gossip', text });
+}
+/* confessions: one line from a seated phone, kept here and passed to the Chairman's device for approval */
+function takeConfession(m){
+  if (S.seen.includes(m._id)) return; S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
+  const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev || !m.text) return;
+  const c = { id: m._id || IE.Link.newId(), seat: +m.seat, y: S.year, text: String(m.text).slice(0, 140), at: Date.now() };
+  S.conf = S.conf || []; S.conf.push(c); save();
+  LINK.send({ t: 'confessed', dev: m.dev, nonce: m.nonce });
+  if (CLINK) CLINK.send({ t: 'conf', c });
+}
 /* closing the Port: every phone and the Chairman's device is told, then this iPad forgets the Decade (its settings stay) */
 function closePort(){
   const m = { t: 'closed', game: S.game };
@@ -957,6 +991,30 @@ function regWho(w, delay){
     <div class="cards">${w.line.map((c, i) => `<img src="${regCard(c)}" alt="" style="animation-delay:${delay + i*.18}s">`).join('')}</div></div>`;
 }
 function countUp(el, to, after){ const t0 = performance.now(), d = 1400 + to*25; const f = now => { const k = Math.min(1, (now - t0)/d); el.textContent = Math.round(to*(1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); else after && after(); }; requestAnimationFrame(f); }
+const drawImg = c => c >= 21 ? '../chair/img/' + ['theft','espionage','war','depression','fire'][c - 21] + '.jpg' : regCard(c);
+const DNAME = ['Theft','Espionage','War','Depression','FIRE!'];
+function reviewSlide(st){
+  const ind = s => st.i && st.i[s] ? `<img src="../chair/img/ind/${st.i[s]}.jpg" alt="">` : '';
+  if (st.k === 'rvT') return `<div class="rk">Before the Register</div><div class="rt">The Decade<br>in Review</div><div class="rs">${st.n} Industrialists · ten Years · one Brass Torch</div>`;
+  if (st.k === 'rvS') return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(30px,4vw,56px)">The Warehouses, on the first day</div>
+    <div class="rvg">${st.w.map(([s, cs], j) => `<div class="rvw"><div class="n">${ind(s)}${s}</div><div class="cs">${cs.map((c, k) => `<img src="${drawImg(c)}" alt="" style="animation-delay:${.3 + j*.12 + k*.05}s">`).join('')}</div></div>`).join('')}</div>`;
+  if (st.k === 'rvY') {
+    const d = st.d || [], lines = [];
+    const by = k => d.filter(([, c]) => c === k).map(([s]) => s);
+    const fire = by(25), cal = d.filter(([, c]) => c >= 21 && c <= 24), boom = by(20);
+    if (fire.length) lines.push(`<i>FIRE!</i> ${fire.length === 1 ? 'struck Warehouse ' + fire[0] : 'struck Warehouses ' + fire.join(' and ')}, who left the Port with nothing in hand.`);
+    if (cal.length) lines.push(cal.map(([s, c]) => `Warehouse ${s} drew <i>${DNAME[c - 21]}</i>`).join('; ') + '.');
+    if (boom.length) lines.push(`Boom Time came to ${boom.length === 1 ? 'Warehouse ' + boom[0] : 'Warehouses ' + boom.join(' and ')}.`);
+    if ((st.x || []).length) lines.push(`At the In-Hand check, ${st.x.length === 1 ? 'Warehouse ' + st.x[0] + ' showed' : 'Warehouses ' + st.x.join(' and ') + ' showed'} the wrong card, and lost it.`);
+    return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(36px,5vw,72px)">Year ${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][st.y]}</div>
+      ${d.length ? `<div class="rvg">${d.map(([s, c], j) => `<div class="rvw"><div class="cs"><img src="${drawImg(c)}" alt="" style="animation-delay:${.3 + j*.1}s"></div><div class="n">${ind(s)}${s}</div></div>`).join('')}</div>` : ''}
+      ${lines.map(l => `<div class="rvl">${l}</div>`).join('')}
+      ${(st.g || []).map(t => `<div class="rvl">Port gossip: <i>“${esc(t)}”</i></div>`).join('')}
+      ${(st.f || []).map(([s, t]) => `<div class="rvc"><b>Warehouse ${s} confesses</b>“${esc(t)}”</div>`).join('')}`;
+  }
+  return '';
+}
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 function regShow(i, st){
   const o = $('oReg'), box = $('regIn');
   if (i === -2) { o.hidden = true; return; }
@@ -978,6 +1036,7 @@ function regShow(i, st){
   o.hidden = false; o.classList.remove('torch'); keepAwake();
   let h = '';
   if (i < 0 || !st) h = `<div class="rk">The Decade is ended</div><div class="rt">The Formal Register</div><div class="rs">Read from the lowest to the highest. The last name spoken carries the Brass Torch.</div>`;
+  else if (st.k && st.k.startsWith('rv')) h = reviewSlide(st);
   else if (st.k === 'hold') { h = `<div class="rk">The Port falls silent</div><div class="rt">And now<br>the Brass Torch</div><div class="rs">We will now reveal the winner of the Decade.</div>`; bell(110, 0, 3.5, .5); bell(82.4, .9, 4, .45); }
   else {
     const n = st.w.reduce((a, w) => a + w.line.length, 0), delay = .6, score = st.w[0].score;
@@ -1018,6 +1077,8 @@ async function onChair(m){
   if (m.t === 'unpair') { S.cdev = ''; save(); renderChair(); return; }   // the Chairman's device signed itself out
   if (m.t === 'backup') { S.cblob = m.blob; save(); return; }
   if (m.t === 'regstep') { regShow(m.i, m.st); return; }
+  if (m.t === 'gossip' && m.text) { showGossip(String(m.text).slice(0, 160)); return; }
+  if (m.t === 'confsync') { (S.conf || []).forEach(c => CLINK.send({ t: 'conf', c })); return; }
   if (m.t === 'cmd') {
     const run = S.phase === 'call' || S.phase === 'paused' || S.phase === 'settle';
     if (m.op === 'open' && S.phase === 'locked') openYear();
@@ -1050,6 +1111,7 @@ $('chSkip').addEventListener('click', closeChair);
 $('chRelease').addEventListener('click', () => { S.cdev = ''; save(); renderChair(); });
 function onLink(m){
   if (m.t === 'hello' && LINK) { if (Date.now() - lastHello > 3000) { lastHello = Date.now(); stateSoon(true); } return; }
+  if (m.t === 'confess' && LINK) { takeConfession(m); return; }
   if (m.t !== 'claim' || !LINK) return;
   if (S.seen.includes(m._id)) return;           // replayed from the relay after a reload: already answered
   S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);

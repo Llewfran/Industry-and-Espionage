@@ -115,6 +115,11 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .secret small{display:block;margin-top:6px;color:#b99a66;font-style:italic}
 .sound{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:20;font:700 15px "Cinzel",serif;padding:10px 18px;border-radius:30px;
   color:#2a1606;background:linear-gradient(#f6dc96,#c99a45 45%,#8d5e1f);border:2px solid #3b210b;box-shadow:0 4px 14px #000}
+.confess{position:fixed;inset:0;z-index:38;background:rgba(10,5,2,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.confess[hidden]{display:none}
+.confess>div{width:100%;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.confess textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:18px/1.4 "Crimson Text",serif;padding:12px;resize:vertical}
+.confess .cnt{font-size:13px;color:#a88452;text-align:right}
 .notice{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.9);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 .notice>div{display:flex;flex-direction:column;align-items:center;gap:14px}
 #sWatch{background:radial-gradient(ellipse at 50% 35%,#2e1b0c,#0d0703 75%);gap:10px;justify-content:safe center;overflow-y:auto}
@@ -240,6 +245,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn" id="bArm">Begin the watch</button>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Codex <span class="badge" id="cBadge" hidden></span></button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
+  <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
   <div class="lnk" id="wLink"></div>
   <button class="textbtn" id="bWFly">Fly to my Warehouse</button>
 </section>
@@ -286,6 +292,14 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 </section>
 <div class="demo-note" id="revNote">Rev 0.4</div>
 <button class="sound" id="bSound" hidden>🔊 Tap for sound</button>
+<div class="confess" id="confess" hidden><div>
+  <div class="kick">For the Chairman alone</div>
+  <div class="t" style="font-size:24px">A confession</div>
+  <p class="how">One line about your Decade: a promise broken, a bluff, a card sent where it should not have gone. It goes to the Chairman only. If the Chairman approves it, it is told when the Decade is reviewed, after the Reveal.</p>
+  <textarea id="cfText" maxlength="140" placeholder="I confess…"></textarea>
+  <div class="cnt" id="cfCnt">140 left</div>
+  <div class="row"><button class="btn ghost" id="cfCancel">Not now</button><button class="btn" id="cfSend">Send to the Chairman</button></div>
+</div></div>
 <div class="notice" id="notice" hidden><div><div class="t" style="font-size:22px">Your Pass was taken</div>
   <p class="how">Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.</p>
   <button class="btn" id="bNotice">Understood</button></div></div>
@@ -295,7 +309,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=1377e8252e"></script>
+<script src="codex-reader.js?v=699d188964"></script>
 <script src="../shared/link.js"></script>
 <script>
 {
@@ -340,7 +354,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.21';
+const REV = '0.22';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -383,10 +397,23 @@ function onLink(m){
   if (m.t === 'warn') callMe(m);
   if (m.t === 'state') onState(m);
   if (m.t === 'closed') portClosed();
+  if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
+  if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
     $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
 $('bNotice').addEventListener('click', () => { $('notice').hidden = true; show('sScan'); renderPicker(); });
+/* a confession: one line to the Chairman, through the Port clock; told at the review only if the Chairman approves it */
+let confWait = null;
+$('bConfess').addEventListener('click', () => { $('confess').hidden = false; $('cfText').focus(); });
+$('cfCancel').addEventListener('click', () => { $('confess').hidden = true; });
+$('cfText').addEventListener('input', () => { $('cfCnt').textContent = (140 - $('cfText').value.length) + ' left'; });
+$('cfSend').addEventListener('click', async () => {
+  const text = $('cfText').value.trim(), h = held(); if (!text || !h) return;
+  await linkReady; if (!LINK) { toast('No connection to the Port clock. Try again in a moment.'); return; }
+  confWait = IE.Link.newId(); LINK.send({ t: 'confess', seat: h.seat, dev, nonce: confWait, text: text.slice(0, 140) });
+  $('cfSend').disabled = true; setTimeout(() => { $('cfSend').disabled = false; if (confWait) { confWait = null; toast('The Port clock did not answer. Try again.'); } }, 12000);
+});
 /* the Chairman closed the Port on the clock: the Decade is over for this phone */
 function portClosed(){
   if (!held()) return;
@@ -560,6 +587,7 @@ function renderWatch(){
   $('bCodex').disabled = !n;
   const reg = k.started >= 1 || myPages().length > 0;
   $('lgRow').hidden = !reg;
+  $('bConfess').hidden = !(reg && titled);
   $('bStock').textContent = 'In Stock' + (lgList('stock').length ? ' · ' + lgList('stock').length : '');
   $('bOrder').textContent = 'On Order' + (lgList('order').length ? ' · ' + lgList('order').length : '');
   $('wLink').textContent = linkState() ? 'Linked to the Port' : 'Reaching the Port…'; $('wLink').classList.toggle('live', linkState());

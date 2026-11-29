@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.9 | 29 Nov 2026 | **Port gossip**: a line posted from the Chairman's device appears as a banner in the Chamber (with a soft chime) and is passed to every phone. **Confessions** from the phones are kept here and passed to the Chairman's device. **The Decade in Review**: before the Register the Chairman steps through slides of the whole game (the starting Warehouses, each year's draws with FIRE!, calamities, Boom Time and confiscations, the gossip and the approved confessions) |
 | 3.8 | 29 Nov 2026 | The end of the Decade: after the Formal Register the Chairman's device (or the Chairman's controls) brings up a farewell screen. **Close the Port**, with the Chairman's PIN, tells every phone and the Chairman's device that the Decade is over and clears the Decade from the iPad (its settings stay); then "Set up a new Decade". The PIN pad now shows above the Register |
 | 3.7 | 29 Nov 2026 | The Chairman, then the Herald, choose their PINs in private before setup; the Honour of the Pin cue: "Uncover the Force Majeure sheet or board" |
 | 3.5 | 27 Nov 2026 | Year One is the Chairman's: the locked screen reads "Chairman: open Year One" and takes only the Chairman's PIN (or the Chairman's device); from Year Two the Herald opens each year as before. The end of each year now sounds a higher steam toot-toot (two short blasts) instead of the long whistle; changeovers are unchanged |
@@ -40,6 +41,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.22 | 29 Nov 2026 | **Confess to the Chairman**: from Year Two, one private line (140 characters) through the Port clock. Port gossip shows as a notice |
 | 0.21 | 29 Nov 2026 | When the Chairman closes the Port, the phone shows a farewell and lets go of its seat |
 | 0.20 | 29 Nov 2026 | Scoring Reference: the Philanthropist's box gives this game's starting score (from the number of seats) and how it falls; the table of targets is gone |
 | 0.19 | 29 Nov 2026 | The Lands go by their proper names: Sapphire Coast, Argent Peaks, Verdant Expanse, Umberwild, Ember Wastes (Codex Lands chapter, Trade Register) |
@@ -58,6 +60,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 29 Nov 2026 | Clock tab: **Port gossip** (presets or your own words) and **Confessions** (approve or decline). Reveal: **4 · The Decade in Review**, stepped on the iPad before the Register. Every In-Hand check is now kept for the whole Decade |
 | — | 29 Nov 2026 | Setup: **The starting Warehouses**: record the three Resource cards dealt into each Warehouse (for the Chronicle; can be done while the Herald gives the Welcome). The device now also keeps every card handed out, year by year, for the whole Decade |
 | — | 29 Nov 2026 | The Great Reveal goes in Warehouse number order: the next Warehouse is lit. After the Register, "Farewell on the iPad". A bar confirms when the clock has closed the Port |
 | — | 29 Nov 2026 | Setup and the card picker name the Lands by their proper names (setup also gives the plain word, to match the decks) |

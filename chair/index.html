@@ -74,6 +74,14 @@ details{border:1px solid #5a3a14;border-radius:12px;margin-bottom:8px;background
 summary{padding:12px 14px;font:700 15px "Cinzel",serif;color:var(--brass-l);cursor:pointer}
 details p{padding:0 14px 12px}
 /* the Great Reveal */
+.gpre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gpre button{border:1px solid #6b4517;background:transparent;color:#d8b97a;border-radius:16px;padding:6px 10px;font:14px "Crimson Text",serif;cursor:pointer;text-align:left}
+#gText{width:100%;min-height:70px;border-radius:10px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px/1.35 "Crimson Text",serif;padding:10px}
+.gl{border-top:1px solid #3b2410;padding:6px 0;font-size:15px}
+.cf{border-top:1px solid #3b2410;padding:8px 0}
+.cf q{display:block;font-style:italic;margin:4px 0 6px}
+.cf .row button{min-height:40px;font-size:14px;padding:0 12px}
+.cf.ok q{color:#f6dc96}.cf.no{opacity:.55}
 .s0{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .s0r{display:flex;align-items:center;gap:8px}
 .s0n{width:34px;font:900 22px "Cinzel Decorative",serif;color:#f6dc96;text-align:center}
@@ -189,6 +197,15 @@ details p{padding:0 14px 12px}
       <button class="btn red wide" id="kEnd">End the year now</button>
     </div>
     <p class="muted" style="margin-top:10px" id="kNote"></p>
+    <div class="box" style="margin-top:14px"><h3>Port gossip</h3>
+      <p class="muted">Shown in the Chamber on the Port clock and on every phone. Set the theme, the pace, the excitement. Never a secret: no numbers, no names, no Industries.</p>
+      <div class="gpre" id="gPre"></div>
+      <textarea id="gText" maxlength="140" placeholder="Rumour has it…"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" style="flex:1" id="gPost">Post to the Chamber</button></div>
+      <div id="gList"></div></div>
+    <div class="box"><h3>Confessions</h3>
+      <p class="muted">Sent privately from the phones. Approve the ones to be told in the Decade in Review, after the Reveal. Nothing is shown until then.</p>
+      <div id="cfList"></div></div>
   </section>
 
   <!-- THE IRON PACTS -->
@@ -243,6 +260,7 @@ details p{padding:0 14px 12px}
 <script>
 {
 const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CARDS = ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency',
@@ -318,13 +336,14 @@ function backupSoon(){ clearTimeout(bakT); bakT = setTimeout(async () => { if (!
 async function proof(pin){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ie-chair|' + C.ckey + '|' + pin)); return Array.from(new Uint8Array(d), x => x.toString(16).padStart(2,'0')).join(''); }
 function onLink(m){
   if (m.t === 'paired' && waitPair && m.nonce === waitPair.nonce) { const w = waitPair; waitPair = null; w.done(m); }
+  if (m.t === 'conf' && m.c && m.c.id) { const d = D(); d.CF = d.CF || {}; if (!d.CF[m.c.id]) { d.CF[m.c.id] = Object.assign({ ok: null }, m.c); saveD(d); renderChamber(); } }
   if (m.t === 'closed' && !document.querySelector('.closedbar')) document.body.insertAdjacentHTML('afterbegin', '<div class="closedbar">The clock has closed the Port: the Decade is over. Thank you, Chairman. The scores stay here until you sign out (Setup).</div>');
   if (m.t === 'state') { if (ST && m._at && ST._at && m._at < ST._at) return; const first = !ST; ST = m;
     if (first && m.phase === 'locked' && m.year === 1) document.querySelector('#tabs [data-tab="tabSetup"]').click(); stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now(); render(); }
 }
 async function connect(){
   if (LINK || !C) return;
-  LINK = await IE.Link.open(C.ckey, onLink, { since: '2m', token: C.k || '', onStatus: st => { render(); if (st === 'live' && C.paired) LINK.send({ t: 'hello', dev: C.dev }); } });
+  LINK = await IE.Link.open(C.ckey, onLink, { since: '2m', token: C.k || '', onStatus: st => { render(); if (st === 'live' && C.paired) { LINK.send({ t: 'hello', dev: C.dev }); LINK.send({ t: 'confsync', dev: C.dev }); } } });
 }
 let pinBuf = '';
 $('pKeys').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => k === '' ? '<span></span>' : `<button class="btn ${k === '⌫' ? 'ghost' : ''}" data-k="${k}">${k}</button>`).join('');
@@ -390,7 +409,7 @@ function render(){
   $('tCd').textContent = open ? fmt(leftNow()) : '–'; $('tCd').classList.toggle('late', open && ST.phase === 'call' && leftNow() <= 30);
   if (follow && ST && ST.phase === 'call' && ST.inPort) seat = ST.inPort;
   if (!seat && ST && (ST.order || []).length) seat = ST.order[0];
-  renderPort(); renderClock(); renderPacts(); if ($('tabReveal').classList.contains('on')) renderReveal(); if ($('tabSetup').classList.contains('on')) renderSetup();
+  renderPort(); renderClock(); renderPacts(); renderChamber(); if ($('tabReveal').classList.contains('on')) renderReveal(); if ($('tabSetup').classList.contains('on')) renderSetup();
 }
 setInterval(() => { if (ST && !ST.paused && (ST.phase === 'call' || ST.phase === 'settle')) { $('tCd').textContent = fmt(leftNow()); $('tCd').classList.toggle('late', ST.phase === 'call' && leftNow() <= 30); } }, 250);
 
@@ -445,7 +464,7 @@ function renderPort(){
   const openPick = () => pick('Warehouse ' + seat + ' · Year ' + WORDS[y], c => { const d2 = D(); setHanded(d2, seat, y, c); saveD(d2); render(); });
   if ($('drRec')) $('drRec').onclick = openPick; if ($('drCh')) $('drCh').onclick = openPick;
 }
-function setCheck(v){ const d = D(), y = year(); d.K[seat] = { y, v };
+function setCheck(v){ const d = D(), y = year(); d.K[seat] = { y, v }; d.KX = d.KX || {}; d.KX[y] = d.KX[y] || {}; d.KX[y][seat] = v;
   if (v === 'bad') setHanded(d, seat, y, 'P'); else if (handed(d, seat, y) === 'P') setHanded(d, seat, y, null);
   saveD(d); render(); }
 
@@ -727,13 +746,25 @@ function renderScores(r){
     ${A.hands ? `<div class="box"><h3>The Brass Torch · a show of hands</h3><p>Tied: ${A.hands.map(g => g.seats.join(' & ')).join(', ')}. Call a show of hands by the other Industrialists (you do not vote), then record the choice:</p>
       <div class="row" style="margin-top:10px">${A.hands.map((g, i) => `<button class="btn" data-h="${i}">${g.seats.join(' & ')}</button>`).join('')}</div></div>`
       : `<div class="box"><h3>The Brass Torch</h3><p class="t" style="font-size:20px">Warehouse ${A.torch.seats.join(' & ')}</p>${r.torchPick ? '<p class="muted">Chosen by a show of hands.</p>' : ''}</div>
-      <div class="box"><h3>4 · The Formal Register</h3><p class="muted">In the Chamber, on the iPad: lowest to highest, a pause before the winner, and second place last.</p>
+      <div class="box"><h3>4 · The Decade in Review</h3><p class="muted">When your scoring is complete: the run-through of the whole game on the iPad, year by year, with the gossip and the confessions you approved. Then the Register.</p>
+        <p style="margin-top:8px" id="rvRtNext"></p>
+        <div class="row" style="margin-top:10px"><button class="btn" style="flex:1;min-height:56px;font-size:18px" id="rvRtGo"></button></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvRtBack">Back one</button></div></div>
+      <div class="box"><h3>5 · The Formal Register</h3><p class="muted">In the Chamber, on the iPad: lowest to highest, a pause before the winner, and second place last.</p>
         <p style="margin-top:8px" id="rvRegNext"></p>
         <div class="row" style="margin-top:10px"><button class="btn" style="flex:1;min-height:64px;font-size:20px" id="rvRegGo"></button></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvRegBack">Back one</button><button class="btn ghost" id="rvRegEnd">Farewell on the iPad</button></div></div>`}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
   el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const r2 = R(); r2.torchPick = A.hands[+b.dataset.h].seats; saveR(r2); render(); });
   if (!A.register) return;
+  { const sl = reviewSlides(), k = r.rt === undefined ? -1 : r.rt;
+    const nm = x => !x ? '' : x.k === 'rvT' ? 'The title: “The Decade in Review”' : x.k === 'rvS' ? 'The Warehouses on the first day' : 'Year ' + WORDS[x.y] + (x.d.length ? '' : ' (confessions, continued)');
+    $('rvRtNext').innerHTML = (k >= 0 ? '<span class="muted">On the iPad now:</span> ' + nm(sl[k]) + '<br>' : '') + (sl[k + 1] ? '<span class="muted">Next:</span> ' + nm(sl[k + 1]) : '<span class="muted">The review is complete: on to the Register.</span>');
+    $('rvRtGo').textContent = k < 0 ? 'Begin the review on the iPad' : sl[k + 1] ? 'Next' : 'Done';
+    $('rvRtGo').disabled = !sl[k + 1];
+    const goR = k2 => { const r2 = R(); r2.rt = k2; saveR(r2); LINK.send({ t: 'regstep', dev: C.dev, i: 0, st: sl[k2] }); render(); };
+    $('rvRtGo').onclick = () => { const k0 = R().rt === undefined ? -1 : R().rt; if (sl[k0 + 1]) goR(k0 + 1); };
+    $('rvRtBack').onclick = () => { const k0 = R().rt === undefined ? -1 : R().rt; if (k0 > 0) goR(k0 - 1); }; }
   const steps = A.register, i = r.reg;
   const label = s => !s ? 'The end' : s.kind === 'entry' ? 'Warehouse ' + s.group.seats.join(' & ') + ' · ' + s.group.score : s.kind === 'hold' ? 'The pause: “We will now reveal the winner”' : s.kind === 'torch' ? 'The Brass Torch: Warehouse ' + s.group.seats.join(' & ') : 'Second place, last: Warehouse ' + s.group.seats.join(' & ');
   const now = i < 0 ? null : i === 0 ? 'The title: “The Formal Register”' : label(steps[i - 1]), next = i < 0 ? 'The title' : steps[i] ? label(steps[i]) : null;
@@ -750,6 +781,44 @@ function stepData(A, st){
   if (st.kind === 'hold') return { k: 'hold' };
   const r = R(), who = s => { const w = r.W[s], x = A.S[s]; return { s, ind: IND[w.ind].img, name: IND[w.ind].name, line: w.line.map(e => e.land ? 'L' + e.land : e.c), score: x.score, failed: x.failed }; };
   return { k: st.kind, pact: st.group.pact, w: st.group.seats.map(who) };
+}
+
+/* ---------- the Chamber: Port gossip and confessions ---------- */
+const GOSSIP = ['The Port is restless tonight.', 'Rumour has it a promise was broken in the Chamber.', 'The conveyors run hot. The clock waits for no one.',
+  'Somewhere, a Warehouse fills with something it never asked for.', 'Not every handshake in this room is honest.', 'The Herald has heard whispers.', 'Fortunes turn in the second half of a Decade.'];
+$('gPre').innerHTML = GOSSIP.map(g => `<button data-g="${g}">${g}</button>`).join('');
+$('gPre').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) $('gText').value = b.dataset.g; });
+$('gPost').addEventListener('click', () => { const text = $('gText').value.trim(); if (!text || !LINK) return;
+  LINK.send({ t: 'gossip', dev: C.dev, text }); const d = D(); d.G = d.G || []; d.G.push({ y: year(), text }); saveD(d); $('gText').value = ''; renderChamber(); });
+function renderChamber(){
+  const d = D(), G = d.G || [], CF = Object.values(d.CF || {}).sort((a, b) => a.at - b.at);
+  $('gList').innerHTML = G.length ? G.slice().reverse().map(g => `<div class="gl"><span class="muted">Year ${WORDS[g.y]}:</span> ${esc(g.text)}</div>`).join('') : '';
+  $('cfList').innerHTML = CF.length ? CF.map(c => `<div class="cf ${c.ok === true ? 'ok' : c.ok === false ? 'no' : ''}"><span class="muted">Year ${WORDS[c.y] || c.y} · Warehouse ${c.seat}</span><q>${esc(c.text)}</q>
+    <div class="row"><button class="btn ${c.ok === true ? '' : 'ghost'}" data-cf="${c.id}" data-v="1">${c.ok === true ? '✓ Approved' : 'Approve'}</button><button class="btn ghost" data-cf="${c.id}" data-v="0">${c.ok === false ? 'Declined' : 'Decline'}</button></div></div>`).join('')
+    : '<p class="muted">No confessions yet.</p>';
+}
+$('cfList').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (!b) return; const d = D(); const c = d.CF[b.dataset.cf]; if (!c) return;
+  c.ok = b.dataset.v === '1' ? (c.ok === true ? null : true) : (c.ok === false ? null : false); saveD(d); renderChamber(); });
+/* the Decade in Review: slides for the iPad, built from what this device recorded (sent one small message at a time) */
+function reviewSlides(){
+  const d = D(), r = R(), n = players(), I = {};
+  Object.entries(r.W || {}).forEach(([s, w]) => { if (w.ind && IND[w.ind]) I[s] = IND[w.ind].img; });
+  const pick = seats => Object.fromEntries(seats.filter(s => I[s]).map(s => [s, I[s]]));
+  const out = [{ k: 'rvT', n }];
+  const S0 = d.S0 || {}, sw = Object.keys(S0).map(Number).sort((a, b) => a - b).map(s => [s, (S0[s] || []).filter(c => c !== null && c !== undefined)]).filter(([, cs]) => cs.length);
+  if (sw.length) out.push({ k: 'rvS', w: sw, i: pick(sw.map(([s]) => s)) });
+  const HX = d.HX || {}, KX = d.KX || {}, G = d.G || [], F = Object.values(d.CF || {}).filter(c => c.ok === true).sort((a, b) => a.at - b.at);
+  for (let y = 1; y <= 10; y++) {
+    const dr = Object.entries(HX[y] || {}).filter(([, c]) => typeof c === 'number').map(([s, c]) => [+s, c]).sort((a, b) => a[0] - b[0]);
+    const x = Object.entries(KX[y] || {}).filter(([, v]) => v === 'bad').map(([s]) => +s).sort((a, b) => a - b);
+    const g = G.filter(e => e.y === y).map(e => e.text), f = F.filter(c => c.y === y).map(c => [c.seat, c.text]);
+    if (!dr.length && !x.length && !g.length && !f.length) continue;
+    const seats = dr.map(([s]) => s);
+    // keep each message small: at most three confessions on a slide, the rest on following slides of the same year
+    const chunks = []; for (let i = 0; i < Math.max(1, f.length); i += 3) chunks.push(f.slice(i, i + 3));
+    chunks.forEach((fc, j) => out.push(j === 0 ? { k: 'rvY', y, d: dr, x, g, f: fc, i: pick(seats) } : { k: 'rvY', y, d: [], x: [], g: [], f: fc }));
+  }
+  return out;
 }
 
 /* ---------- quick rulings ---------- */
