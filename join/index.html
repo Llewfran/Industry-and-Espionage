@@ -295,7 +295,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=649f349e1d"></script>
+<script src="codex-reader.js?v=1377e8252e"></script>
 <script src="../shared/link.js"></script>
 <script>
 {
@@ -340,7 +340,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.20';
+const REV = '0.21';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -382,9 +382,19 @@ function onLink(m){
   if (m.t === 'seat' && waiting && m.nonce === waiting.nonce) { const w = waiting; waiting = null; w.done(m); }
   if (m.t === 'warn') callMe(m);
   if (m.t === 'state') onState(m);
-  if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null); $('notice').hidden = false; } }
+  if (m.t === 'closed') portClosed();
+  if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
+    $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
 $('bNotice').addEventListener('click', () => { $('notice').hidden = true; show('sScan'); renderPicker(); });
+/* the Chairman closed the Port on the clock: the Decade is over for this phone */
+function portClosed(){
+  if (!held()) return;
+  store.set('ie-seat', null);
+  const n = $('notice'); n.querySelector('.t').textContent = 'The Port is closed';
+  n.querySelector('.how').innerHTML = 'The Decade is ended. Thank you for playing <b>Industry &amp; Espionage</b>. Take back your Order Pass as a keepsake, and safe passage home.';
+  $('bNotice').textContent = 'Farewell'; n.hidden = false;
+}
 async function claim(n){
   const l = await linkReady; if (!l) return { ok: false, why: 'nolink' };
   const nonce = IE.Link.newId();

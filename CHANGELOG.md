@@ -8,6 +8,8 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.8 | 29 Nov 2026 | The end of the Decade: after the Formal Register the Chairman's device (or the Chairman's controls) brings up a farewell screen. **Close the Port**, with the Chairman's PIN, tells every phone and the Chairman's device that the Decade is over and clears the Decade from the iPad (its settings stay); then "Set up a new Decade". The PIN pad now shows above the Register |
+| 3.7 | 29 Nov 2026 | The Chairman, then the Herald, choose their PINs in private before setup; the Honour of the Pin cue: "Uncover the Force Majeure sheet or board" |
 | 3.5 | 27 Nov 2026 | Year One is the Chairman's: the locked screen reads "Chairman: open Year One" and takes only the Chairman's PIN (or the Chairman's device); from Year Two the Herald opens each year as before. The end of each year now sounds a higher steam toot-toot (two short blasts) instead of the long whistle; changeovers are unchanged |
 | 3.4 | 27 Nov 2026 | Layout: the red "Stand ready" panel now drops into its own column at the right edge, beside the clock, so the Order of Access and the year line stay visible on the left. The clock sits a little left of centre. Portrait is unchanged |
 | 3.3 | 27 Nov 2026 | The clock releases the Chairman's device when that device signs itself out |
@@ -38,6 +40,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.21 | 29 Nov 2026 | When the Chairman closes the Port, the phone shows a farewell and lets go of its seat |
 | 0.20 | 29 Nov 2026 | Scoring Reference: the Philanthropist's box gives this game's starting score (from the number of seats) and how it falls; the table of targets is gone |
 | 0.19 | 29 Nov 2026 | The Lands go by their proper names: Sapphire Coast, Argent Peaks, Verdant Expanse, Umberwild, Ember Wastes (Codex Lands chapter, Trade Register) |
 | 0.10 | 27 Nov 2026 | Uses the relay token carried in the Port clock's code; "did not answer" now says when the relay is refusing messages |
@@ -55,6 +58,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 29 Nov 2026 | The Great Reveal goes in Warehouse number order: the next Warehouse is lit. After the Register, "Farewell on the iPad". A bar confirms when the clock has closed the Port |
 | — | 29 Nov 2026 | Setup and the card picker name the Lands by their proper names (setup also gives the plain word, to match the decks) |
 | 0.7 | 27 Nov 2026 | New Setup tab (shown first until Year One opens): the deck and room worked out for the number of players (Warehouses, Pins, cards per Land, the deal, Boom Time, Force Majeure, deck size, Industries, Order Passes) as a checklist that remembers its ticks; how many Initiates have reported; and "Open Year One", which only the Chairman can do |
 | 0.6 | 27 Nov 2026 | Rulings tab → This device → "Sign out and clear this device" (two taps): tells the clock to release it and wipes everything it holds. A Chairman's code scanned into a tab that already shows the page now reloads and reads it |

@@ -170,6 +170,8 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .reg .score{font:900 clamp(60px,10vw,140px)/1 "Cinzel Decorative",serif;color:var(--brass-l);text-shadow:0 0 40px rgba(255,200,110,.6),0 5px 0 #3b210b}
 .reg .score small{display:block;font:700 clamp(14px,1.4vw,18px) "Cinzel",serif;letter-spacing:.3em;color:var(--brass);text-shadow:none}
 .reg .fail{color:#ff9a84}
+.reg .bye{margin-top:3vh;min-height:56px;font-size:20px;padding:0 34px}
+.reg .rs2{font:clamp(16px,1.7vw,22px)/1.45 "Crimson Text",serif;color:#cdb37e;max-width:40em}
 .reg.torch{background:radial-gradient(ellipse at 50% 30%,#7a4a14,#2a1606 55%,#0b0603)}
 .flame{width:clamp(70px,9vw,120px);height:clamp(110px,15vh,180px);position:relative}
 .flame::before{content:"";position:absolute;left:50%;bottom:0;width:30%;height:45%;transform:translateX(-50%);border-radius:6px 6px 14px 14px;background:linear-gradient(90deg,#6b4517,#f6dc96 45%,#6b4517);border:2px solid #3b210b}
@@ -195,6 +197,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 /* pin pad */
 .overlay{position:fixed;inset:0;background:rgba(10,5,2,.82);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
 .overlay.on{display:flex}
+#oPin{z-index:30}
 #oPin.private{background:#0b0603;backdrop-filter:none}
 .pinsub{color:#cfb27a;font:italic 17px/1.4 "Crimson Text",serif;margin-top:6px;min-height:1.4em}
 .pinst{display:flex;gap:12px;align-items:center}.pinst span{font:700 17px "Cinzel",serif;color:var(--brass-l);min-width:7em}.pinst span.set{color:#2f6b1f}
@@ -444,6 +447,7 @@ body.dial-gauge .steam{display:block}
       <button class="ghost wide" id="mChair">Chairman's device</button>
       <button class="ghost" id="mEndYear">End the year now</button>
       <button class="ghost" id="mReset">New Decade</button>
+      <button class="ghost wide" id="mFarewell">Farewell and close the Port</button>
       <button class="brass wide" id="mClose">Close</button>
     </div>
   </div>
@@ -454,7 +458,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.7';
+const REV = '3.8';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -886,7 +890,17 @@ $('mRestart').addEventListener('click',()=>{
 $('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); save(); openMenu(); });
 $('mLonger').addEventListener('click',()=>{ S.callSec=Math.min(600,S.callSec+15); save(); openMenu(); });
 $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!isSettle()) portOpen(S.order[S.idx], null); endYear(); });
-$('mReset').addEventListener('click',()=>{ closeMenu(); S = { phase:'setup', players:S.players, callSec:S.callSec, settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); render(); });
+function freshDecade(){ S = { phase:'setup', players:S.players, callSec:S.callSec, settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
+$('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
+$('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
+/* closing the Port: every phone and the Chairman's device is told, then this iPad forgets the Decade (its settings stay) */
+function closePort(){
+  const m = { t: 'closed', game: S.game };
+  try { if (LINK) LINK.send(m); } catch(e){}
+  try { if (CLINK) CLINK.send(m); } catch(e){}
+  gateSound();
+  setTimeout(() => { try { CLINK && CLINK.close(); } catch(e){} CLINK = null; freshDecade(); regShow(-4); }, 2500);
+}
 
 /* ---------- the relay token: the ntfy account every device's messages count against ---------- */
 const TOKK = 'ie-relay-token';
@@ -946,6 +960,21 @@ function countUp(el, to, after){ const t0 = performance.now(), d = 1400 + to*25;
 function regShow(i, st){
   const o = $('oReg'), box = $('regIn');
   if (i === -2) { o.hidden = true; return; }
+  if (i === -3) { o.hidden = false; o.classList.remove('torch'); keepAwake();
+    box.innerHTML = `<div class="rk">The Port of Ironreach falls silent</div><div class="rt">Thank you,<br>Industrialists</div>
+      <div class="rs">The Decade is ended, and the Brass Torch has found its keeper.</div>
+      <div class="rs2">Take back your Order Pass as a keepsake. Whatever was promised in the Chamber, and whatever was shipped in the Port, the ledgers are closed. Safe passage home, until the next Decade.</div>
+      <button class="brass bye" id="bClosePort">Close the Port</button>`;
+    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    bell(110, 0, 3.5, .4);
+    $('bClosePort').onclick = () => askPin("Chairman: close the Port", closePort);
+    return; }
+  if (i === -4) { o.hidden = false; o.classList.remove('torch');
+    box.innerHTML = `<div class="rk">The Decade is closed</div><div class="rt" style="font-size:clamp(34px,4.6vw,64px)">The Port is closed</div>
+      <div class="rs2">This iPad has let go of the Decade: the players' phones and the Chairman's device have been told, and nothing of this game is kept here. You may close this page now.</div>
+      <button class="ghost bye" id="bNewDecade">Set up a new Decade</button>`;
+    $('bNewDecade').onclick = () => { o.hidden = true; render(); setTimeout(chairFirst, 200); };
+    return; }
   o.hidden = false; o.classList.remove('torch'); keepAwake();
   let h = '';
   if (i < 0 || !st) h = `<div class="rk">The Decade is ended</div><div class="rt">The Formal Register</div><div class="rs">Read from the lowest to the highest. The last name spoken carries the Brass Torch.</div>`;
