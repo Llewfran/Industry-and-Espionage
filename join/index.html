@@ -118,7 +118,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .confess{position:fixed;inset:0;z-index:38;background:rgba(10,5,2,.94);display:flex;align-items:center;justify-content:center;padding:20px}
 .confess[hidden]{display:none}
 .confess>div{width:100%;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:12px}
-.confess textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:18px/1.4 "Crimson Text",serif;padding:12px;resize:vertical}
+.confess textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:18px/1.4 "Crimson Text",serif;padding:12px;resize:vertical}
 .confess .cnt{font-size:13px;color:#a88452;text-align:right}
 .notice{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.9);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 .notice>div{display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -296,8 +296,8 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="kick">For the Chairman alone</div>
   <div class="t" style="font-size:24px">A confession</div>
   <p class="how">One line about your Decade: a promise broken, a bluff, a card sent where it should not have gone. It goes to the Chairman only. If the Chairman approves it, it is told when the Decade is reviewed, after the Reveal.</p>
-  <textarea id="cfText" maxlength="140" placeholder="I confess…"></textarea>
-  <div class="cnt" id="cfCnt">140 left</div>
+  <textarea id="cfText" maxlength="70" placeholder="I confess…"></textarea>
+  <div class="cnt" id="cfCnt">70 left</div>
   <div class="row"><button class="btn ghost" id="cfCancel">Not now</button><button class="btn" id="cfSend">Send to the Chairman</button></div>
 </div></div>
 <div class="notice" id="notice" hidden><div><div class="t" style="font-size:22px">Your Pass was taken</div>
@@ -354,7 +354,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.22';
+const REV = '0.23';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -407,11 +407,11 @@ $('bNotice').addEventListener('click', () => { $('notice').hidden = true; show('
 let confWait = null;
 $('bConfess').addEventListener('click', () => { $('confess').hidden = false; $('cfText').focus(); });
 $('cfCancel').addEventListener('click', () => { $('confess').hidden = true; });
-$('cfText').addEventListener('input', () => { $('cfCnt').textContent = (140 - $('cfText').value.length) + ' left'; });
+$('cfText').addEventListener('input', () => { $('cfCnt').textContent = (70 - $('cfText').value.length) + ' left'; });
 $('cfSend').addEventListener('click', async () => {
   const text = $('cfText').value.trim(), h = held(); if (!text || !h) return;
   await linkReady; if (!LINK) { toast('No connection to the Port clock. Try again in a moment.'); return; }
-  confWait = IE.Link.newId(); LINK.send({ t: 'confess', seat: h.seat, dev, nonce: confWait, text: text.slice(0, 140) });
+  confWait = IE.Link.newId(); LINK.send({ t: 'confess', seat: h.seat, dev, nonce: confWait, text: text.slice(0, 70) });
   $('cfSend').disabled = true; setTimeout(() => { $('cfSend').disabled = false; if (confWait) { confWait = null; toast('The Port clock did not answer. Try again.'); } }, 12000);
 });
 /* the Chairman closed the Port on the clock: the Decade is over for this phone */

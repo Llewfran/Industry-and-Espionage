@@ -922,7 +922,7 @@ function showGossip(text){
 function takeConfession(m){
   if (S.seen.includes(m._id)) return; S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
   const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev || !m.text) return;
-  const c = { id: m._id || IE.Link.newId(), seat: +m.seat, y: S.year, text: String(m.text).slice(0, 140), at: Date.now() };
+  const c = { id: m._id || IE.Link.newId(), seat: +m.seat, y: S.year, text: String(m.text).slice(0, 70), at: Date.now() };
   S.conf = S.conf || []; S.conf.push(c); save();
   LINK.send({ t: 'confessed', dev: m.dev, nonce: m.nonce });
   if (CLINK) CLINK.send({ t: 'conf', c });
