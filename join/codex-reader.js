@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '9f11315c38';
+const BUILD = '2fd0da3d11';
 const PAGE = {"6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -13,7 +13,7 @@ const CHAPTERS = [
   { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: [21], until: 'you leave the Port in Year One' },
   { id: 'lands',  tab: 'Lands',            title: 'What Each Land May Hide',        pages: [22], until: 'you leave the Port in Year One' },
   { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: [23], until: 'you leave the Port in Year One' },
-  { id: 'fm',     tab: 'Force Majeure',    title: 'Force Majeure',                  pages: [24, 25], until: 'the Honour of the Pin' },
+  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: [24, 25], until: 'the Honour of the Pin' },
   { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: [26], until: 'the Warning, in Year Three' },
   { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: [6, 7, 8, 9, 10], until: 'Year One opens' },
   { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: [11, 12, 13, 14, 15], until: 'the end of Year One' },
