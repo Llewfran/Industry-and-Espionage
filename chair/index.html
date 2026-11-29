@@ -260,6 +260,7 @@ details p{padding:0 14px 12px}
 <script>
 {
 const $ = id => document.getElementById(id);
+document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.nm) return; const d = D(); d.NM = d.NM || {}; const v = t.value.trim(); if (v) d.NM[t.dataset.nm] = v; else delete d.NM[t.dataset.nm]; saveD(d); });
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
@@ -659,6 +660,7 @@ const saveR = r => { const d = D(); d.R = r; saveD(d); };
 let rvSeat = 0, rvView = 'home', lgAsk = 0, beginAsk = 0;
 const cardImg = e => e.land ? 'img/land-' + e.land + '.jpg' : img(e.c);
 function renderReveal(){
+  if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('nmIn')) return;   // never redraw under the Chairman's typing
   const r = R(), n = players(), el = $('rv');
   if (!r.started) {
     const over = ST && ST.phase === 'done';
@@ -747,6 +749,10 @@ function renderScores(r){
       <div class="row" style="margin-top:10px">${A.hands.map((g, i) => `<button class="btn" data-h="${i}">${g.seats.join(' & ')}</button>`).join('')}</div></div>`
       : `<div class="box"><h3>The Brass Torch</h3><p class="t" style="font-size:20px">Warehouse ${A.torch.seats.join(' & ')}</p>${r.torchPick ? '<p class="muted">Chosen by a show of hands.</p>' : ''}</div>
       <div class="box"><h3>4 · The Decade in Review</h3><p class="muted">When your scoring is complete: the run-through of the whole game on the iPad, year by year, with the gossip and the confessions you approved. Then the Register.</p>
+        <details style="margin-top:8px"${Object.keys(D().NM || {}).length ? '' : ' open'}><summary>The Industrialists' names (optional)</summary>
+          <p class="muted" style="margin:6px 0">Their persona names, shown as each Industry is introduced and in the Register.</p>
+          ${Object.keys(r.W).map(Number).sort((a, b) => a - b).map(s => `<div class="row" style="margin-top:6px;align-items:center"><span class="t" style="width:34px;text-align:center">${s}</span><input class="nmIn" data-nm="${s}" maxlength="40" value="${esc((D().NM || {})[s] || '')}" placeholder="${IND[r.W[s].ind] ? IND[r.W[s].ind].name : ''}" style="flex:1;min-height:42px;border-radius:8px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px 'Crimson Text',serif;padding:0 10px"></div>`).join('')}
+        </details>
         <p style="margin-top:8px" id="rvRtNext"></p>
         <div class="row" style="margin-top:10px"><button class="btn" style="flex:1;min-height:56px;font-size:18px" id="rvRtGo"></button></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvRtBack">Back one</button></div></div>
@@ -758,7 +764,7 @@ function renderScores(r){
   el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const r2 = R(); r2.torchPick = A.hands[+b.dataset.h].seats; saveR(r2); render(); });
   if (!A.register) return;
   { const sl = reviewSlides(), k = r.rt === undefined ? -1 : r.rt;
-    const nm = x => !x ? '' : x.k === 'rvT' ? 'The title: “The Decade in Review”' : x.k === 'rvS' ? 'The Warehouses on the first day' : 'Year ' + WORDS[x.y] + (x.d.length ? '' : ' (confessions, continued)');
+    const nm = x => !x ? '' : x.k === 'rvT' ? 'The title: “The Decade in Review”' : x.k === 'rvI' ? 'The Industrialists, one by one' : x.k === 'rvS' ? 'The Warehouses on the first day' : 'Year ' + WORDS[x.y] + (x.d.length ? '' : ' (confessions, continued)');
     $('rvRtNext').innerHTML = (k >= 0 ? '<span class="muted">On the iPad now:</span> ' + nm(sl[k]) + '<br>' : '') + (sl[k + 1] ? '<span class="muted">Next:</span> ' + nm(sl[k + 1]) : '<span class="muted">The review is complete: on to the Register.</span>');
     $('rvRtGo').textContent = k < 0 ? 'Begin the review on the iPad' : sl[k + 1] ? 'Next' : 'Done';
     $('rvRtGo').disabled = !sl[k + 1];
@@ -779,7 +785,7 @@ function renderScores(r){
 /* what the iPad needs to show for one step: each Warehouse's number, Industry, recorded line and score (one small message per step) */
 function stepData(A, st){
   if (st.kind === 'hold') return { k: 'hold' };
-  const r = R(), who = s => { const w = r.W[s], x = A.S[s]; return { s, ind: IND[w.ind].img, name: IND[w.ind].name, line: w.line.map(e => e.land ? 'L' + e.land : e.c), score: x.score, failed: x.failed }; };
+  const r = R(), NM = D().NM || {}, who = s => { const w = r.W[s], x = A.S[s]; return { s, nm: (NM[s] || '').slice(0, 40), ind: IND[w.ind].img, name: IND[w.ind].name, line: w.line.map(e => e.land ? 'L' + e.land : e.c), score: x.score, failed: x.failed }; };
   return { k: st.kind, pact: st.group.pact, w: st.group.seats.map(who) };
 }
 
@@ -804,7 +810,9 @@ function reviewSlides(){
   const d = D(), r = R(), n = players(), I = {};
   Object.entries(r.W || {}).forEach(([s, w]) => { if (w.ind && IND[w.ind]) I[s] = IND[w.ind].img; });
   const pick = seats => Object.fromEntries(seats.filter(s => I[s]).map(s => [s, I[s]]));
-  const out = [{ k: 'rvT', n }];
+  const out = [{ k: 'rvT', n }], NM = d.NM || {};
+  const iw = Object.keys(r.W || {}).map(Number).sort((a, b) => a - b).filter(s => I[s]).map(s => [s, I[s], (NM[s] || '').slice(0, 40), IND[r.W[s].ind].name]);
+  if (iw.length) out.push({ k: 'rvI', w: iw });
   const S0 = d.S0 || {}, sw = Object.keys(S0).map(Number).sort((a, b) => a - b).map(s => [s, (S0[s] || []).filter(c => c !== null && c !== undefined)]).filter(([, cs]) => cs.length);
   if (sw.length) out.push({ k: 'rvS', w: sw, i: pick(sw.map(([s]) => s)) });
   const HX = d.HX || {}, KX = d.KX || {}, G = d.G || [], F = Object.values(d.CF || {}).filter(c => c.ok === true).sort((a, b) => a.at - b.at);
@@ -816,7 +824,8 @@ function reviewSlides(){
     const seats = dr.map(([s]) => s);
     // keep each message small: at most three confessions on a slide, the rest on following slides of the same year
     const chunks = []; for (let i = 0; i < Math.max(1, f.length); i += 3) chunks.push(f.slice(i, i + 3));
-    chunks.forEach((fc, j) => out.push(j === 0 ? { k: 'rvY', y, d: dr, x, g, f: fc, i: pick(seats) } : { k: 'rvY', y, d: [], x: [], g: [], f: fc }));
+    const nm = fc => Object.fromEntries(fc.filter(([s]) => NM[s]).map(([s]) => [s, NM[s].slice(0, 40)]));
+    chunks.forEach((fc, j) => out.push(j === 0 ? { k: 'rvY', y, d: dr, x, g, f: fc, i: pick(seats), nm: nm(fc) } : { k: 'rvY', y, d: [], x: [], g: [], f: fc, nm: nm(fc) }));
   }
   return out;
 }

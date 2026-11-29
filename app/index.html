@@ -188,6 +188,24 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .reg .rvw .cs img{height:clamp(60px,11vh,120px);border-radius:5px;box-shadow:0 4px 10px #000;opacity:0;animation:card .5s cubic-bezier(.2,1.3,.4,1) forwards}
 .reg .rvl{font:clamp(18px,2.1vw,28px)/1.35 "Crimson Text",serif;color:#e6cf9c;max-width:60em}
 .reg .rvl i{color:#f6dc96}
+.reg .rvg.big .rvw .cs img{height:clamp(90px,21vh,210px)}
+.reg .rvg.big{gap:1.2vw 1.6vw}
+.reg .rvg.mid .rvw .cs img{height:clamp(80px,16vh,160px)}
+.reg .rvg.mid{gap:1vw 1vw;flex-wrap:nowrap}
+.reg .rvf{opacity:0;animation:rvfade .9s ease forwards}
+@keyframes rvfade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.reg .rvi{display:flex;flex-wrap:wrap;gap:2vh 2.6vw;justify-content:center;max-width:94vw}
+.reg .rvp{display:flex;flex-direction:column;align-items:center;gap:.5vh;width:clamp(110px,15vw,190px)}
+.reg .flip{width:clamp(80px,10vw,130px);aspect-ratio:3/4;perspective:900px}
+.reg .fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(180deg);animation:flipin .9s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:var(--d)}
+@keyframes flipin{to{transform:rotateY(0)}}
+.reg .fc>*{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 22px #000}
+.reg .fc .ff{object-fit:cover;border:2px solid #8d5e1f}
+.reg .fc .fb{transform:rotateY(180deg);background:radial-gradient(circle at 50% 45%,#f6dc96 0 8%,#c9973f 9% 18%,#6b4517 19% 22%,transparent 23%),repeating-conic-gradient(from 0deg at 50% 45%,#8d5e1f 0 10deg,#6b4517 10deg 20deg);border:3px solid #3b210b}
+.reg .rvp .wn2,.reg .rvp .pn,.reg .rvp .pi{opacity:0;animation:rvfade .7s ease forwards;animation-delay:calc(var(--d) + .5s)}
+.reg .rvp .wn2{font:900 clamp(16px,1.9vw,26px) "Cinzel Decorative",serif;color:var(--brass-l)}
+.reg .rvp .pn{font:italic clamp(15px,1.6vw,22px)/1.15 "Crimson Text",serif;color:#f3e3bd;text-align:center}
+.reg .rvp .pi{font:700 clamp(11px,1.1vw,15px) "Cinzel",serif;letter-spacing:.06em;color:#cdb37e;text-align:center}
 .reg .rvc{font:italic clamp(20px,2.4vw,32px)/1.35 "Crimson Text",serif;color:#f3e3bd;max-width:46em}
 .reg .rvc b{font:700 .7em "Cinzel",serif;letter-spacing:.12em;color:var(--brass);font-style:normal;display:block;margin-bottom:.3vh}
 .reg .bye{margin-top:3vh;min-height:56px;font-size:20px;padding:0 34px}
@@ -479,7 +497,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.10';
+const REV = '3.11';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -992,36 +1010,77 @@ function fanfare(){ [0,.03].forEach(dt => { tone('sawtooth',261.6,dt,.32,.12); t
   for (let i = 0; i < 6; i++) tone('sine', 62 - i*2, 1 + i*.05, .7, .3*(1 - i*.12)); }
 const regCard = c => typeof c === 'string' && c[0] === 'L' ? '../chair/img/land-' + c.slice(1) + '.jpg' : '../join/cards/' + ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency','food-agriculture','food-literacy','citizens-agriculture','citizens-literacy','timber-literacy','timber-weaponry','textile-literacy','textile-weaponry','oil-currency','oil-medicine','exotics-currency','exotics-medicine','boom-time'][c] + '.jpg';
 function regWho(w, delay){
-  return `<div class="w1"><div class="wh"><img src="../chair/img/ind/${w.ind}.jpg" alt=""><div><div class="wn">Warehouse ${w.s}</div><div class="wi">${w.name}</div></div></div>
+  return `<div class="w1"><div class="wh"><img src="../chair/img/ind/${w.ind}.jpg" alt=""><div><div class="wn">Warehouse ${w.s}</div>${w.nm ? `<div class="wi" style="font-family:'Crimson Text',serif;font-style:italic;letter-spacing:0">${esc(w.nm)}</div>` : ''}<div class="wi">${w.name}</div></div></div>
     <div class="cards">${w.line.map((c, i) => `<img src="${regCard(c)}" alt="" style="animation-delay:${delay + i*.18}s">`).join('')}</div></div>`;
 }
 function countUp(el, to, after){ const t0 = performance.now(), d = 1400 + to*25; const f = now => { const k = Math.min(1, (now - t0)/d); el.textContent = Math.round(to*(1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); else after && after(); }; requestAnimationFrame(f); }
 const drawImg = c => c >= 21 ? '../chair/img/' + ['theft','espionage','war','depression','fire'][c - 21] + '.jpg' : regCard(c);
 const DNAME = ['Theft','Espionage','War','Depression','FIRE!'];
+/* The Decade in Review: paced reveals with sound. The Chairman holds each slide as long as the room needs. */
+let rvTimers = [];
+const rvAt = (sec, fn) => rvTimers.push(setTimeout(fn, sec*1000));
+function snap(at, vol){ const ac = audio(); if (!ac) return; const t = ac.currentTime + at, len = Math.floor(ac.sampleRate*.06);
+  const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2);
+  const src = ac.createBufferSource(); src.buffer = buf; const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2600; hp.Q.value = .8;
+  const g = ac.createGain(); g.gain.value = vol || .5; src.connect(hp); hp.connect(g); g.connect(ac.destination); src.start(t); }
+function crackle(at){ for (let i = 0; i < 9; i++) snap(at + i*.07 + Math.random()*.05, .25 + Math.random()*.3); bell(73.4, at, 2.5, .35); }
+const SND = {
+  card: () => { snap(0, .55); tone('triangle', 1320, .01, .05, .03); },
+  flip: () => { clank(0, .35); snap(.05, .6); bell(523.3, .25, 1.6, .22); bell(784, .4, 1.8, .14); },
+  year: () => { clank(0, .45); bell(146.8, .05, 2.6, .35); },
+  fire: () => crackle(0),
+  calam: () => { bell(98, 0, 2.6, .4); bell(116.5, .2, 2.4, .3); },
+  boom: () => { bell(784, 0, 1.4, .2); bell(1046.5, .15, 1.6, .16); bell(1318.5, .3, 1.8, .12); },
+  check: () => { clank(0, .5); clank(.18, .45); },
+  gossip: () => { bell(392, 0, 1.6, .22); bell(523.3, .25, 2, .18); },
+  confess: () => { bell(196, 0, 3, .3); bell(233.1, .05, 3, .25); bell(293.7, .1, 3, .2); },
+};
+const ord = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 function reviewSlide(st){
   const ind = s => st.i && st.i[s] ? `<img src="../chair/img/ind/${st.i[s]}.jpg" alt="">` : '';
-  if (st.k === 'rvT') return `<div class="rk">Before the Register</div><div class="rt">The Decade<br>in Review</div><div class="rs">${st.n} Industrialists · ten Years · one Brass Torch</div>`;
-  if (st.k === 'rvS') return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(30px,4vw,56px)">The Warehouses, on the first day</div>
-    <div class="rvg">${st.w.map(([s, cs], j) => `<div class="rvw"><div class="n">${ind(s)}${s}</div><div class="cs">${cs.map((c, k) => `<img src="${drawImg(c)}" alt="" style="animation-delay:${.3 + j*.12 + k*.05}s">`).join('')}</div></div>`).join('')}</div>`;
+  if (st.k === 'rvT') { rvAt(.1, () => { bell(110, 0, 3.5, .4); bell(164.8, .5, 3.5, .3); });
+    return `<div class="rk">Before the Register</div><div class="rt">The Decade<br>in Review</div><div class="rs">${st.n} Industrialists · ten Years · one Brass Torch</div>`; }
+  if (st.k === 'rvI') {      // the Industrialists: each Industry card turns over, one at a time, beside its Warehouse number
+    const gap = 1.7;
+    st.w.forEach((_, j) => rvAt(.8 + j*gap, SND.flip));
+    return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(30px,4vw,56px)">The Industrialists of Brasshaven</div>
+      <div class="rvi">${st.w.map(([s, img, nm, iname], j) => `<div class="rvp" style="--d:${.8 + j*gap}s"><div class="flip"><div class="fc"><div class="fb"></div><img class="ff" src="../chair/img/ind/${img}.jpg" alt=""></div></div>
+        <div class="wn2">Warehouse ${s}</div>${nm ? `<div class="pn">${esc(nm)}</div>` : ''}<div class="pi">${esc(iname)}</div></div>`).join('')}</div>`;
+  }
+  if (st.k === 'rvS') {
+    let t = .9, h = '';
+    h = st.w.map(([s, cs]) => { const at = t; cs.forEach((_, k) => rvAt(at + k*.3, SND.card)); t += cs.length*.3 + .6;
+      return `<div class="rvw"><div class="n">${ind(s)}${s}</div><div class="cs">${cs.map((c, k) => `<img src="${drawImg(c)}" alt="" style="animation-delay:${at + k*.3}s">`).join('')}</div></div>`; }).join('');
+    rvAt(.1, SND.year);
+    return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(30px,4vw,56px)">The Warehouses, on the first day</div><div class="rvg">${h}</div>`;
+  }
   if (st.k === 'rvY') {
     const d = st.d || [], lines = [];
     const by = k => d.filter(([, c]) => c === k).map(([s]) => s);
     const fire = by(25), cal = d.filter(([, c]) => c >= 21 && c <= 24), boom = by(20);
-    if (fire.length) lines.push(`<i>FIRE!</i> ${fire.length === 1 ? 'struck Warehouse ' + fire[0] : 'struck Warehouses ' + fire.join(' and ')}, who left the Port with nothing in hand.`);
-    if (cal.length) lines.push(cal.map(([s, c]) => `Warehouse ${s} drew <i>${DNAME[c - 21]}</i>`).join('; ') + '.');
-    if (boom.length) lines.push(`Boom Time came to ${boom.length === 1 ? 'Warehouse ' + boom[0] : 'Warehouses ' + boom.join(' and ')}.`);
-    if ((st.x || []).length) lines.push(`At the In-Hand check, ${st.x.length === 1 ? 'Warehouse ' + st.x[0] + ' showed' : 'Warehouses ' + st.x.join(' and ') + ' showed'} the wrong card, and lost it.`);
-    return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(36px,5vw,72px)">Year ${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][st.y]}</div>
-      ${d.length ? `<div class="rvg">${d.map(([s, c], j) => `<div class="rvw"><div class="cs"><img src="${drawImg(c)}" alt="" style="animation-delay:${.3 + j*.1}s"></div><div class="n">${ind(s)}${s}</div></div>`).join('')}</div>` : ''}
-      ${lines.map(l => `<div class="rvl">${l}</div>`).join('')}
-      ${(st.g || []).map(t => `<div class="rvl">Port gossip: <i>“${esc(t)}”</i></div>`).join('')}
-      ${(st.f || []).map(([s, t]) => `<div class="rvc"><b>Warehouse ${s} confesses</b>“${esc(t)}”</div>`).join('')}`;
+    if (fire.length) lines.push([`<i>FIRE!</i> ${fire.length === 1 ? 'struck Warehouse ' + fire[0] : 'struck Warehouses ' + fire.join(' and ')}, who left the Port with nothing in hand.`, SND.fire]);
+    if (cal.length) lines.push([cal.map(([s, c]) => `Warehouse ${s} drew <i>${DNAME[c - 21]}</i>`).join('; ') + '.', SND.calam]);
+    if (boom.length) lines.push([`Boom Time came to ${boom.length === 1 ? 'Warehouse ' + boom[0] : 'Warehouses ' + boom.join(' and ')}.`, SND.boom]);
+    if ((st.x || []).length) lines.push([`At the In-Hand check, ${st.x.length === 1 ? 'Warehouse ' + st.x[0] + ' showed' : 'Warehouses ' + st.x.join(' and ') + ' showed'} the wrong card, and lost it.`, SND.check]);
+    (st.g || []).forEach(g => lines.push([`Port gossip: <i>“${esc(g)}”</i>`, SND.gossip]));
+    rvAt(.1, SND.year);
+    const CARD = .8; let t = 1.2;
+    const cards = d.map(([s, c], j) => { const at = t + j*CARD; rvAt(at, SND.card);
+      return `<div class="rvw"><div class="cs"><img src="${drawImg(c)}" alt="" style="animation-delay:${at}s"></div><div class="n">${ind(s)}${s}</div></div>`; }).join('');
+    t += d.length*CARD + 1.4;
+    const ls = lines.map(([l, snd]) => { const at = t; t += 1.8; rvAt(at, snd); return `<div class="rvl rvf" style="animation-delay:${at}s">${l}</div>`; }).join('');
+    t += .6;
+    const cf = (st.f || []).map(([s, txt]) => { const at = t; t += 3; rvAt(at, SND.confess);
+      return `<div class="rvc rvf" style="animation-delay:${at}s"><b>Warehouse ${s}${st.nm && st.nm[s] ? ' · ' + esc(st.nm[s]) : ''} confesses</b>“${esc(txt)}”</div>`; }).join('');
+    return `<div class="rk">The Decade in review</div><div class="rt" style="font-size:clamp(36px,5vw,72px)">Year ${ord[st.y]}</div>
+      ${d.length ? `<div class="rvg ${d.length > 8 ? 'mid' : 'big'}">${cards}</div>` : ''}${ls}${cf}`;
   }
   return '';
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 function regShow(i, st){
   const o = $('oReg'), box = $('regIn');
+  rvTimers.forEach(clearTimeout); rvTimers = [];
   if (i === -2) { o.hidden = true; return; }
   if (i === -3) { o.hidden = false; o.classList.remove('torch'); keepAwake();
     box.innerHTML = `<div class="rk">The Port of Ironreach falls silent</div><div class="rt">Thank you,<br>Industrialists</div>
