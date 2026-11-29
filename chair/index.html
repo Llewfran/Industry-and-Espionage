@@ -201,6 +201,7 @@ details p{padding:0 14px 12px}
   <section class="tab" id="tabRules"><div id="rList"></div>
     <div class="box" style="margin-top:16px"><h3>This device</h3>
       <p class="muted">Signing out releases this device from the Decade and clears everything it holds: the cards handed out, the Iron Pacts and the Reveal. The clock keeps its sealed backup until a new Decade begins.</p>
+      <button class="btn" style="margin-top:10px;width:100%" id="bSound">Sounds: on</button>
       <button class="btn red" style="margin-top:10px;width:100%" id="bSignOut">Sign out and clear this device</button>
       <p class="muted" id="soNote" style="margin-top:8px"></p></div>
   </section>
@@ -478,17 +479,43 @@ $('prompt').addEventListener('click', e => {
   if (b.dataset.v === 'x') { closePrompt(); return; }
   if (b.dataset.c !== undefined) { const d = D(); setHanded(d, pSeat, pYear, +b.dataset.c); saveD(d); closePrompt(); }
 });
+
+/* ---------- quiet sounds: a ping when the In-Hand check or the draw page opens, a bell at 30 seconds ---------- */
+let AC = null, soundOn = true;
+try { soundOn = localStorage.getItem('ie-chair-sound') !== 'off'; } catch (e) {}
+function audio(){ try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+document.addEventListener('pointerdown', audio, { capture: true });   // phones only allow sound after a touch
+function tone(f, t0, dur, vol, type){
+  const a = AC, o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function ping(){                       // a soft two-note ping
+  if (!soundOn || !audio() || AC.state !== 'running') return;
+  const t = AC.currentTime + 0.02; tone(1318, t, 0.35, 0.16); tone(1760, t + 0.11, 0.5, 0.13);
+}
+function bell(){                       // a small brass bell: a few struck partials that ring away
+  if (!soundOn || !audio() || AC.state !== 'running') return;
+  const t = AC.currentTime + 0.02, f = 660;
+  [[1, 0.22, 2.4], [2.0, 0.12, 1.6], [2.76, 0.09, 1.2], [5.4, 0.05, 0.7], [0.5, 0.06, 2.8]].forEach(([r, v, d]) => tone(f * r, t, d, v));
+}
+let shownBell = null;
 function watchPrompts(){
   if (!ST || ST.phase !== 'call' || ST.paused || !ST.inPort || $('app').hidden) return;
   const key = callKey(), left = leftNow(), d = D(), y = year();
   // the draw page stays open across the changeover (the card is handed as they leave); the next check waits for it
-  if (shownCheck !== key && left > ST.callSec - 15 && promptKind !== 'draw') { shownCheck = key; promptCheck(); }
+  if (shownCheck !== key && left > ST.callSec - 15 && promptKind !== 'draw') { shownCheck = key; promptCheck(); ping(); }
+  if (shownBell !== key && left <= 30 && left > 0) { shownBell = key; bell(); }
   const needDraw = y < 10 && checkOf(d, ST.inPort, y) !== 'bad' && (handed(d, ST.inPort, y) === undefined || handed(d, ST.inPort, y) === null);
-  if (shownDraw !== key && left <= 15 && left > 0) { shownDraw = key; if (promptKind === 'check') closePrompt(); if (needDraw) promptDraw(); }
+  if (shownDraw !== key && left <= 15 && left > 0) { shownDraw = key; if (promptKind === 'check') closePrompt(); if (needDraw) { promptDraw(); ping(); } }
   if (promptKind === 'check' && shownCheck === key && left <= ST.callSec - 15) closePrompt();
   if (promptKind === 'check' && shownCheck !== key) closePrompt();   // the Call moved on
 }
 setInterval(watchPrompts, 250);
+function soundLabel(){ $('bSound').textContent = soundOn ? 'Sounds: on (ping at the card pages, bell at 30 seconds)' : 'Sounds: off'; }
+$('bSound').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('ie-chair-sound', soundOn ? 'on' : 'off'); } catch (e) {} soundLabel(); if (soundOn) { audio(); setTimeout(() => { ping(); setTimeout(bell, 700); }, 60); } });
+soundLabel();
 
 /* ---------- the Decade's setup: the deck and the room, worked out for the number of players ---------- */
 const SETUP = p => [
