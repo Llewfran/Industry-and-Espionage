@@ -199,6 +199,9 @@ details p{padding:0 14px 12px}
 
   <!-- RULINGS -->
   <section class="tab" id="tabRules"><div id="rList"></div>
+    <div class="box" style="margin-top:16px"><h3>Check an Order Pass</h3>
+      <p class="muted">Scan a Pass to see which Warehouse it belongs to. Only this device shows the number.</p>
+      <button class="btn" style="margin-top:10px;width:100%" data-passcheck="1">Scan a Pass</button></div>
     <div class="box" style="margin-top:16px"><h3>This device</h3>
       <p class="muted">Signing out releases this device from the Decade and clears everything it holds: the cards handed out, the Iron Pacts and the Reveal. The clock keeps its sealed backup until a new Decade begins.</p>
       <button class="btn" style="margin-top:10px;width:100%" id="bSound">Sounds: on</button>
@@ -213,6 +216,14 @@ details p{padding:0 14px 12px}
 </nav>
 
 <div class="prompt" id="prompt" hidden></div>
+<!-- checking an Order Pass: the number, large, on this device only -->
+<div class="prompt" id="oPassChk" hidden>
+  <div class="kick" style="margin-top:8vh">Order Pass</div>
+  <div id="pcBody"></div>
+  <video id="pcCam" playsinline muted hidden style="width:min(86vw,420px);aspect-ratio:1;object-fit:cover;border-radius:16px;border:3px solid var(--brass)"></video>
+  <p class="muted" id="pcHow" style="max-width:420px"></p>
+  <div class="row" style="gap:10px;justify-content:center"><button class="btn" id="pcAgain">Scan another</button><button class="btn ghost" id="pcDone">Done</button></div>
+</div>
 
 <!-- card picker for the draw and the ledger -->
 <div class="pair" id="pick" hidden style="position:fixed;inset:0;z-index:20;background:#0d0703;display:block;overflow-y:auto;text-align:left;padding:calc(env(safe-area-inset-top) + 12px) 14px 30px">
@@ -236,10 +247,49 @@ const nameOf = c => CARDS[c].split('-').map(w => w[0].toUpperCase() + w.slice(1)
 const GROUPS = [['Ocean', [0,1,2,3]], ['Mountain', [4,5,6,7]], ['Fields', [8,9,10,11]], ['Forest', [12,13,14,15]], ['Desert', [16,17,18,19]],
   ['Boom Time', [20]], ['Calamities', [21,22,23,24,25]]];
 
+
+/* ---------- checking an Order Pass: scan it here (Android Chrome), or with the camera app (iPhone, iPad),
+   which opens the players' page; that page sees this is the Chairman's device and sends the Pass here ---------- */
+let pcStream = null;
+const pcCanScan = 'BarcodeDetector' in window && !!navigator.mediaDevices;
+function pcStop(){ if (pcStream) pcStream.getTracks().forEach(t => t.stop()); pcStream = null; $('pcCam').hidden = true; }
+function pcShow(n, msg){
+  pcStop(); $('oPassChk').hidden = false;
+  $('pcBody').innerHTML = n ? `<div class="big" style="font-size:min(46vw,240px);line-height:1;margin:2vh 0">${n}</div><div class="t" style="font-size:22px">${n % 2 ? 'Odd' : 'Even'} · Warehouse ${n}</div>`
+                            : `<div class="t" style="font-size:24px;margin:4vh 0 1vh">${msg || 'Not an Order Pass'}</div>`;
+  $('pcHow').textContent = n ? 'Shown on this device only. Tap Done before anyone else can see it.' : '';
+  if (n) { try { ping(); } catch(e){} }
+}
+async function pcScan(){
+  $('oPassChk').hidden = false; $('pcBody').innerHTML = '';
+  if (!pcCanScan) {
+    $('pcBody').innerHTML = '<div class="t" style="font-size:24px;margin:4vh 0 1vh">Use the Camera app</div>';
+    $('pcHow').innerHTML = 'Open this device\'s <b>Camera</b> app, point it at the Pass and tap the link that appears. This page opens again with the Pass\'s number.';
+    return;
+  }
+  $('pcHow').textContent = 'Hold the Pass in front of the camera.';
+  try {
+    const det = new BarcodeDetector({ formats: ['qr_code'] });
+    pcStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('pcCam'); v.srcObject = pcStream; v.hidden = false; await v.play();
+    const look = async () => { if (!pcStream) return;
+      try { for (const c of await det.detect(v)) { const m = /[#&]t=([A-Za-z0-9]+)/.exec(c.rawValue);
+        pcShow(m ? IE.passOf(m[1]) : 0, 'That code is not an Order Pass'); return; } } catch(e){}
+      setTimeout(look, 250); };
+    look();
+  } catch (e) { pcStop(); $('pcHow').innerHTML = 'The camera could not be opened here. Use this device\'s <b>Camera</b> app instead: point it at the Pass and tap the link.'; }
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-passcheck]')) pcScan(); });
+$('pcAgain').addEventListener('click', pcScan);
+$('pcDone').addEventListener('click', () => { pcStop(); $('oPassChk').hidden = true; $('pcBody').innerHTML = ''; });
+// arriving from the camera app by way of the players' page: #pass=<token>
+{ const t = new URLSearchParams(location.hash.slice(1)).get('pass');
+  if (t) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => pcShow(IE.passOf(t), 'That code is not an Order Pass'), 300); } }
+
 /* ---------- pairing: the code from the iPad, then the PIN; the first device to pair is locked to the Decade ---------- */
 const hash = new URLSearchParams(location.hash.slice(1));
 // a scan may land in a tab that already has this page open: only the #code changes, so reload to read it
-addEventListener('hashchange', () => { if (/[#&]c=/.test(location.hash)) location.reload(); });
+addEventListener('hashchange', () => { if (/[#&](c|pass)=/.test(location.hash)) location.reload(); });
 let C = store.get('ie-chair');
 if (hash.get('c') && (!C || C.ckey !== hash.get('c'))) { C = { ckey: hash.get('c'), dev: (C && C.dev) || IE.Link.newId(), paired: false }; store.set('ie-chair', C); }
 if (hash.get('c') && C) { C.k = hash.get('k') || ''; store.set('ie-chair', C); }   // the relay account token, carried in the Chairman's code
@@ -544,7 +594,10 @@ function renderSetup(){
     <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
     + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
       ${canOpen ? '<p class="muted">When everyone is ready and the Welcome is read, open the year. Only you can open Year One.</p><button class="btn" style="width:100%;min-height:64px;font-size:20px;margin-top:10px" id="suOpen">Open Year One</button>'
-        : ST && ST.year >= 1 && ST.phase !== 'locked' || (ST && ST.year > 1) ? '<p class="muted">Year One is under way.</p>' : '<p class="muted">Waiting for the Port clock.</p>'}</div>`;
+        : ST && ST.year >= 1 && ST.phase !== 'locked' || (ST && ST.year > 1) ? '<p class="muted">Year One is under way.</p>' : '<p class="muted">Waiting for the Port clock.</p>'}</div>`
+    + `<div class="box" style="margin-top:12px"><h3>Check an Order Pass</h3>
+      <p class="muted">Scan a Pass to see which Warehouse it belongs to. Only this device shows the number.</p>
+      <button class="btn" style="margin-top:10px;width:100%" data-passcheck="1">Scan a Pass</button></div>`;
   if ($('suOpen')) $('suOpen').onclick = () => { if (Date.now() - suAsk > 4000) { suAsk = Date.now(); $('suOpen').textContent = 'Tap again to open Year One'; return; } cmd('open'); $('suOpen').disabled = true; $('suOpen').textContent = 'Opening…'; };
 }
 let suAsk = 0;

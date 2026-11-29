@@ -339,12 +339,15 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.16';
+const REV = '0.17';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const HOURS16 = 16*3600e3;
 const hash = new URLSearchParams(location.hash.slice(1));
+// the Chairman's own device checking a Pass with its camera app: hand the Pass to the Chairman's page, which shows its number
+{ const ch = store.get('ie-chair'), t = hash.get('t');
+  if (t && ch && ch.paired && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
 if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), k: hash.get('k') || '' });
 const joined = store.get('ie-join');
 const GAME = joined && Date.now() - joined.at < HOURS16 ? joined.g : null;
