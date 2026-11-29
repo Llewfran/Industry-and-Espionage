@@ -159,6 +159,11 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .reg .rt{font:900 clamp(40px,6vw,84px)/1.05 "Cinzel Decorative",serif;color:var(--brass-l);text-shadow:0 0 30px rgba(255,200,110,.35),0 4px 0 #3b210b}
 .reg .rs{font:italic clamp(20px,2.4vw,30px) "Crimson Text",serif;color:#e6cf9c;max-width:36em}
 .reg .who{display:flex;gap:4vw;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.reg .who:has(.w1+.w1){flex-wrap:nowrap;gap:3vw}
+.reg .who:has(.w1+.w1) .w1{max-width:46vw}
+.reg .who:has(.w1+.w1) .wh img{height:clamp(90px,17vh,180px)}
+.reg .who:has(.w1+.w1) .wn{font-size:clamp(26px,3.6vw,52px)}
+.reg .who:has(.w1+.w1) .cards img{height:clamp(52px,10vh,110px)}
 .reg .w1{display:flex;flex-direction:column;align-items:center;gap:1.6vh;max-width:min(92vw,980px)}
 .reg .wh{display:flex;align-items:center;gap:2vw}
 .reg .wh img{height:clamp(120px,22vh,230px);border-radius:10px;box-shadow:0 10px 30px #000;border:3px solid #8d5e1f}
@@ -474,7 +479,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.9';
+const REV = '3.10';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {

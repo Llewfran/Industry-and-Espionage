@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.10 | 29 Nov 2026 | The Register: an Iron Pact (two Warehouses on one step, including the Brass Torch) now sits side by side, so it fits a 16:9 TV screen |
 | 3.9 | 29 Nov 2026 | **Port gossip**: a line posted from the Chairman's device appears as a banner in the Chamber (with a soft chime) and is passed to every phone. **Confessions** from the phones are kept here and passed to the Chairman's device. **The Decade in Review**: before the Register the Chairman steps through slides of the whole game (the starting Warehouses, each year's draws with FIRE!, calamities, Boom Time and confiscations, the gossip and the approved confessions) |
 | 3.8 | 29 Nov 2026 | The end of the Decade: after the Formal Register the Chairman's device (or the Chairman's controls) brings up a farewell screen. **Close the Port**, with the Chairman's PIN, tells every phone and the Chairman's device that the Decade is over and clears the Decade from the iPad (its settings stay); then "Set up a new Decade". The PIN pad now shows above the Register |
 | 3.7 | 29 Nov 2026 | The Chairman, then the Herald, choose their PINs in private before setup; the Honour of the Pin cue: "Uncover the Force Majeure sheet or board" |
