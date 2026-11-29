@@ -38,6 +38,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.19 | 29 Nov 2026 | The Lands go by their proper names: Sapphire Coast, Argent Peaks, Verdant Expanse, Umberwild, Ember Wastes (Codex Lands chapter, Trade Register) |
 | 0.10 | 27 Nov 2026 | Uses the relay token carried in the Port clock's code; "did not answer" now says when the relay is refusing messages |
 | 0.9 | 26 Nov 2026 | The player's private register, open from the start of Year One: In Stock and On Order (whole cards, two to a row; "+ Add a card" at the top opens all 20 card faces by Land plus Boom Time, newest first; ✕ to remove, with Undo) and the Trade Register (the 13 Industries, each with two pickers: ? or 1 to the number of players). Kept only on the phone; nothing automatic |
 | 0.8 | 26 Nov 2026 | The Port screen: "Enter Ironreach" when the player's Call begins, then their own countdown with a brass ring; "Thirty seconds · Finish and prepare to leave" and "Leave Ironreach" at the end; Calls before yours and Calls left in the Decade; leaving the Port after Year One brings the title "Industrialist of Brasshaven" with a fanfare; the Herald's Codex on the phone, pages unlocking through the Decade (Year One: 6–10; after the player's Year One Call: 21–23; Year Two: 11–15; Year Three: 16; Year Five: 17; after Year Five: 18; Year Ten: 19; after Year Ten: 20) |
@@ -53,6 +54,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 29 Nov 2026 | Setup and the card picker name the Lands by their proper names (setup also gives the plain word, to match the decks) |
 | 0.7 | 27 Nov 2026 | New Setup tab (shown first until Year One opens): the deck and room worked out for the number of players (Warehouses, Pins, cards per Land, the deal, Boom Time, Force Majeure, deck size, Industries, Order Passes) as a checklist that remembers its ticks; how many Initiates have reported; and "Open Year One", which only the Chairman can do |
 | 0.6 | 27 Nov 2026 | Rulings tab → This device → "Sign out and clear this device" (two taps): tells the clock to release it and wipes everything it holds. A Chairman's code scanned into a tab that already shows the page now reloads and reads it |
 | 0.5 | 27 Nov 2026 | Uses the relay token carried in the Chairman's code; pairing and the status line say at once when the relay is refusing messages |

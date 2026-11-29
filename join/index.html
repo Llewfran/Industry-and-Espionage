@@ -295,7 +295,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=2d6cf231cd"></script>
+<script src="codex-reader.js?v=778808fa61"></script>
 <script src="../shared/link.js"></script>
 <script>
 {
@@ -340,7 +340,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.18';
+const REV = '0.19';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -639,11 +639,11 @@ $('bCodex').addEventListener('click', openCodex);
 /* ---------- the player's private register: In Stock, On Order, and the Trade Register ----------
    Kept only on this phone, cleared with a new Decade. Nothing is checked or worked out: it holds what the player puts in. */
 const LANDS = [
-  ['Ocean · Sapphire Coast', ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine']],
-  ['Mountain · Argent Peaks', ['ore-weaponry','ore-currency','gold-weaponry','gold-currency']],
-  ['Fields · Verdant Expanse', ['food-agriculture','food-literacy','citizens-agriculture','citizens-literacy']],
-  ['Forest · Umberwild', ['timber-literacy','timber-weaponry','textile-literacy','textile-weaponry']],
-  ['Desert · Ember Wastes', ['oil-currency','oil-medicine','exotics-currency','exotics-medicine']],
+  ['Sapphire Coast', ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine']],
+  ['Argent Peaks', ['ore-weaponry','ore-currency','gold-weaponry','gold-currency']],
+  ['Verdant Expanse', ['food-agriculture','food-literacy','citizens-agriculture','citizens-literacy']],
+  ['Umberwild', ['timber-literacy','timber-weaponry','textile-literacy','textile-weaponry']],
+  ['Ember Wastes', ['oil-currency','oil-medicine','exotics-currency','exotics-medicine']],
   ['Boom Time', ['boom-time']]];
 const INDUSTRIES = [['Banking','i_banking'],['Cruise Lines','i_cruise'],['Fashion','i_fashion'],['Food Retail','i_retail'],['Hotels','i_hotels'],
   ['Industrial Wonder','i_wonder'],['International Trade','i_trade'],['Newspapers','i_news'],['Oil & Gas','i_oil'],['Philanthropist','i_phil'],

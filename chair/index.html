@@ -244,7 +244,7 @@ const CARDS = ['trade-agriculture','trade-medicine','influence-agriculture','inf
 const FIRE = 25;
 const img = c => c < 21 ? '../join/cards/' + CARDS[c] + '.jpg' : 'img/' + CARDS[c] + '.jpg';
 const nameOf = c => CARDS[c].split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' · ').replace('Fire', 'FIRE!');
-const GROUPS = [['Ocean', [0,1,2,3]], ['Mountain', [4,5,6,7]], ['Fields', [8,9,10,11]], ['Forest', [12,13,14,15]], ['Desert', [16,17,18,19]],
+const GROUPS = [['Sapphire Coast', [0,1,2,3]], ['Argent Peaks', [4,5,6,7]], ['Verdant Expanse', [8,9,10,11]], ['Umberwild', [12,13,14,15]], ['Ember Wastes', [16,17,18,19]],
   ['Boom Time', [20]], ['Calamities', [21,22,23,24,25]]];
 
 
@@ -572,7 +572,7 @@ const SETUP = p => [
   ['In Ironreach, alone', [
     ['wh', `Place <b>${p} Warehouses</b>, numbered 1 to ${p}, in a row. Keep each Landside clear in front and room for 10 or more cards behind.`],
     ['pins', `Keep the <b>Port Access Pins 1 to ${p}</b> in the velvet case. They do not go in the Warehouses.`],
-    ['lands', `Shuffle each of the five Land decks and draw <b>${2*p} from each</b>: Ocean, Mountain, Fields, Forest, Desert (<b>${10*p} cards</b>). Shuffle them together. The rest go back unseen.`],
+    ['lands', `Shuffle each of the five Land decks and draw <b>${2*p} from each</b>: the Sapphire Coast (Ocean), the Argent Peaks (Mountain), the Verdant Expanse (Fields), the Umberwild (Forest) and the Ember Wastes (Desert) (<b>${10*p} cards</b>). Shuffle them together. The rest go back unseen.`],
     ['deal', `Deal <b>3 cards into each Warehouse</b> (${3*p} cards). <b>${7*p}</b> remain.`],
     ['boom', `Add <b>${p} Boom Time</b>.`],
     ['fm', `Draw <b>${p} Force Majeure</b> blind from the case of ten and add them. Do not look. ${p < 10 ? 'The other ' + (10 - p) + ' go back unopened.' : 'All ten are used.'}`],

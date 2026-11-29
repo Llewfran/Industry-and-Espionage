@@ -104,12 +104,12 @@ def lands_page(html):
            '<p>The <b>back</b> of every Resource card shows its Land. The <b>face</b> shows a Resource, the large name, and one Development emblem at its foot. Each Land hides two Resources and two Developments, in four designs.</p>']
     for key, name, place, res, devs in LANDS:
         cards = ''.join(f'<div class="card"><img src="cards/{r}-{d}.jpg" alt="" loading="lazy"><span>{cap(r)} · {cap(d)}</span></div>' for r in res for d in devs)
-        out.append(f'<div class="land"><div class="lhead"><img class="lback" src="codex/img/l_{key}.jpg" alt=""><div><div class="lname">{name}</div><div class="lplace">{place}</div>'
+        out.append(f'<div class="land"><div class="lhead"><img class="lback" src="codex/img/l_{key}.jpg" alt=""><div><div class="lname">{place}</div>'
                    f'<div class="lrow"><b>Resources</b> {cap(res[0])} · {cap(res[1])}</div><div class="lrow"><b>Developments</b> {dev(devs[0])} {dev(devs[1])}</div></div></div>'
                    f'<div class="row four">{cards}</div></div>')
     out.append('<h2>The five Developments</h2><p>Every face carries one Development emblem at its foot. Learn them: across a Warehouse, an emblem is the quickest way to read a card.</p>')
     for d in DEVS:
-        lands = ' and '.join(n for k, n, p, r, ds in LANDS if d in ds)
+        lands = ' and '.join(p for k, n, p, r, ds in LANDS if d in ds)
         out.append(f'<div class="devrow"><img src="codex/img/dev_{d}.png" alt=""><div><div class="lname">{cap(d)}</div><div>Found on <b>{lands}</b> cards.</div><div class="muted">Needed by {NEEDS[d]}.</div></div></div>')
     if note: out.append(str(note))
     return ''.join(out)
