@@ -58,6 +58,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 29 Nov 2026 | Setup: **The starting Warehouses**: record the three Resource cards dealt into each Warehouse (for the Chronicle; can be done while the Herald gives the Welcome). The device now also keeps every card handed out, year by year, for the whole Decade |
 | — | 29 Nov 2026 | The Great Reveal goes in Warehouse number order: the next Warehouse is lit. After the Register, "Farewell on the iPad". A bar confirms when the clock has closed the Port |
 | — | 29 Nov 2026 | Setup and the card picker name the Lands by their proper names (setup also gives the plain word, to match the decks) |
 | 0.7 | 27 Nov 2026 | New Setup tab (shown first until Year One opens): the deck and room worked out for the number of players (Warehouses, Pins, cards per Land, the deal, Boom Time, Force Majeure, deck size, Industries, Order Passes) as a checklist that remembers its ticks; how many Initiates have reported; and "Open Year One", which only the Chairman can do |

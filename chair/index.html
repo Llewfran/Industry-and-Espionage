@@ -74,6 +74,11 @@ details{border:1px solid #5a3a14;border-radius:12px;margin-bottom:8px;background
 summary{padding:12px 14px;font:700 15px "Cinzel",serif;color:var(--brass-l);cursor:pointer}
 details p{padding:0 14px 12px}
 /* the Great Reveal */
+.s0{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.s0r{display:flex;align-items:center;gap:8px}
+.s0n{width:34px;font:900 22px "Cinzel Decorative",serif;color:#f6dc96;text-align:center}
+.s0c{width:54px;height:72px;border-radius:7px;border:2px dashed #6b4517;background:transparent;color:#a88452;font:700 24px serif;padding:0;overflow:hidden;cursor:pointer}
+.s0c.on{border:2px solid #c9973f}.s0c img{width:100%;height:100%;object-fit:cover;display:block}
 .whg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .whg button{aspect-ratio:1;border-radius:50%;border:2px solid #6b4517;background:transparent;color:#d8b97a;font:900 22px "Cinzel Decorative",serif;cursor:pointer;position:relative}
 .whg button.ok{background:radial-gradient(circle at 35% 30%,#fbe7aa,#c99a45 55%,#6b4517);color:#2a1606;border-color:#3b210b}
@@ -393,7 +398,8 @@ setInterval(() => { if (ST && !ST.paused && (ST.phase === 'call' || ST.phase ===
    Only two cards are ever kept per Warehouse: the one handed over this year, and last year's until it has been checked. */
 const handed = (d, s, y) => { const h = d.H[s]; if (!h) return undefined; return h.y === y ? h.c : h.py === y ? h.pc : undefined; };
 function setHanded(d, s, y, c){ const h = d.H[s] || {}; if (h.y !== y && h.y !== undefined) { h.py = h.y; h.pc = h.c; } h.y = y; h.c = c;
-  if (h.py !== undefined && h.py !== y - 1) { delete h.py; delete h.pc; } d.H[s] = h; }
+  if (h.py !== undefined && h.py !== y - 1) { delete h.py; delete h.pc; } d.H[s] = h;
+  d.HX = d.HX || {}; d.HX[y] = d.HX[y] || {}; if (c === null || c === undefined) delete d.HX[y][s]; else d.HX[y][s] = c; }   // the whole Decade's record, for the Chronicle
 const checkOf = (d, s, y) => { const k = d.K[s]; return k && k.y === y ? k.v : undefined; };
 function renderPort(){
   const n = players(), y = year(), d = D();
@@ -595,6 +601,7 @@ function renderSetup(){
   const canOpen = ST && ST.phase === 'locked' && ST.year === 1;
   $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Resource cards drawn</p>
     <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
+    + startBox(p)
     + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
       ${canOpen ? '<p class="muted">When everyone is ready and the Welcome is read, open the year. Only you can open Year One.</p><button class="btn" style="width:100%;min-height:64px;font-size:20px;margin-top:10px" id="suOpen">Open Year One</button>'
         : ST && ST.year >= 1 && ST.phase !== 'locked' || (ST && ST.year > 1) ? '<p class="muted">Year One is under way.</p>' : '<p class="muted">Waiting for the Port clock.</p>'}</div>`
@@ -604,6 +611,24 @@ function renderSetup(){
   if ($('suOpen')) $('suOpen').onclick = () => { if (Date.now() - suAsk > 4000) { suAsk = Date.now(); $('suOpen').textContent = 'Tap again to open Year One'; return; } cmd('open'); $('suOpen').disabled = true; $('suOpen').textContent = 'Opening…'; };
 }
 let suAsk = 0;
+/* the starting Warehouses: the three Resource cards dealt into each, recorded for the Chronicle (while the Herald gives the Welcome) */
+function startBox(p){
+  const S0 = D().S0 || {}, got = Object.values(S0).reduce((a, v) => a + v.filter(c => c !== null && c !== undefined).length, 0);
+  return `<div class="box"><h3>The starting Warehouses</h3>
+    <p class="muted">Record the three cards you deal into each Warehouse. It is only for the Chronicle of the Decade, so it can wait until the Herald gives the Welcome. Tap a space to choose its card.</p>
+    <p style="margin-top:6px"><b>${got} of ${3*p}</b> recorded</p>
+    <div class="s0">${Array.from({length: p}, (_, i) => i + 1).map(s => `<div class="s0r"><span class="s0n">${s}</span>${[0,1,2].map(j => { const c = (S0[s] || [])[j];
+      return `<button class="s0c${c === undefined || c === null ? '' : ' on'}" data-s0="${s}-${j}">${c === undefined || c === null ? '+' : `<img src="${img(c)}" alt="${nameOf(c)}">`}</button>`; }).join('')}</div>`).join('')}</div></div>`;
+}
+function pickStart(title, cb){
+  pickCb = cb; $('pkT').textContent = title;
+  $('pkB').innerHTML = GROUPS.slice(0, 5).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('')
+    + '<div class="land">Other</div><div class="row"><button class="btn ghost" data-c="X">Clear this space</button></div>';
+  $('pick').hidden = false; $('pick').scrollTop = 0;
+}
+$('suBody').addEventListener('click', e => { const b = e.target.closest('[data-s0]'); if (!b) return;
+  const [s, j] = b.dataset.s0.split('-').map(Number);
+  pickStart('Warehouse ' + s + ' · card ' + (j + 1) + ' of 3', v => { const d = D(); d.S0 = d.S0 || {}; const a = d.S0[s] || [null, null, null]; a[j] = v === null ? null : v; d.S0[s] = a; saveD(d); renderSetup(); }); });
 $('suBody').addEventListener('change', e => { const c = e.target; if (!c.dataset.k) return; const d = D(); d.setup = d.setup || {}; d.setup[c.dataset.k] = c.checked; saveD(d); });
 
 /* ---------- the Great Reveal ----------
