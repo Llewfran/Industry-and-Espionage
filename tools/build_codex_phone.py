@@ -65,7 +65,7 @@ DEVS = ['medicine', 'agriculture', 'literacy', 'currency', 'weaponry']
 DEV_WORD = re.compile(r'\b(Medicine|Agriculture|Literacy|Currency|Weaponry)\b')
 IND_IMG = {'Banking': 'i_banking', 'Cruise Lines': 'i_cruise', 'Food Retail': 'i_retail', 'Hotels': 'i_hotels', 'Fashion': 'i_fashion',
            'Politics': 'i_politics', 'Oil & Gas': 'i_oil', 'Property Dev.': 'i_property', 'Newspapers': 'i_news', 'Weapons Mfr.': 'i_weapons',
-           "Int'l Trade": 'i_trade', 'Ind. Wonder': 'i_wonder', 'Philanthropist': 'i_phil'}
+           "Int'l Trade": 'i_trade', 'Ind. Wonder': 'i_wonder', 'Philanthropist': 'i_phil', 'Insurance': 'i_insurance'}
 LANDS = [('ocean', 'Ocean', 'Sapphire Coast', ['trade', 'influence'], ['medicine', 'agriculture']),
          ('mountain', 'Mountain', 'Argent Peaks', ['ore', 'gold'], ['weaponry', 'currency']),
          ('fields', 'Fields', 'Verdant Expanse', ['food', 'citizens'], ['agriculture', 'literacy']),

@@ -497,7 +497,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.11';
+const REV = '3.12';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -1008,7 +1008,7 @@ function tone(type, f, at, dur, vol){ const ac = audio(); if (!ac) return; const
 function fanfare(){ [0,.03].forEach(dt => { tone('sawtooth',261.6,dt,.32,.12); tone('sawtooth',329.6,.34+dt,.32,.12); tone('sawtooth',392,.68+dt,.32,.12);
   tone('sawtooth',523.3,1.02+dt,2.2,.13); tone('sawtooth',392,1.02+dt,2.2,.1); tone('sawtooth',329.6,1.02+dt,2.2,.1); tone('sawtooth',130.8,1.02+dt,2.2,.11); });
   for (let i = 0; i < 6; i++) tone('sine', 62 - i*2, 1 + i*.05, .7, .3*(1 - i*.12)); }
-const regCard = c => typeof c === 'string' && c[0] === 'L' ? '../chair/img/land-' + c.slice(1) + '.jpg' : '../join/cards/' + ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency','food-agriculture','food-literacy','citizens-agriculture','citizens-literacy','timber-literacy','timber-weaponry','textile-literacy','textile-weaponry','oil-currency','oil-medicine','exotics-currency','exotics-medicine','boom-time'][c] + '.jpg';
+const regCard = c => typeof c === 'number' && c > 20 ? '../chair/img/' + ['theft','espionage','war','depression','fire'][c - 21] + '.jpg' : typeof c === 'string' && c[0] === 'L' ? '../chair/img/land-' + c.slice(1) + '.jpg' : '../join/cards/' + ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency','food-agriculture','food-literacy','citizens-agriculture','citizens-literacy','timber-literacy','timber-weaponry','textile-literacy','textile-weaponry','oil-currency','oil-medicine','exotics-currency','exotics-medicine','boom-time'][c] + '.jpg';
 function regWho(w, delay){
   return `<div class="w1"><div class="wh"><img src="../chair/img/ind/${w.ind}.jpg" alt=""><div><div class="wn">Warehouse ${w.s}</div>${w.nm ? `<div class="wi" style="font-family:'Crimson Text',serif;font-style:italic;letter-spacing:0">${esc(w.nm)}</div>` : ''}<div class="wi">${w.name}</div></div></div>
     <div class="cards">${w.line.map((c, i) => `<img src="${regCard(c)}" alt="" style="animation-delay:${delay + i*.18}s">`).join('')}</div></div>`;
@@ -1062,6 +1062,7 @@ function reviewSlide(st){
     if (cal.length) lines.push([cal.map(([s, c]) => `Warehouse ${s} drew <i>${DNAME[c - 21]}</i>`).join('; ') + '.', SND.calam]);
     if (boom.length) lines.push([`Boom Time came to ${boom.length === 1 ? 'Warehouse ' + boom[0] : 'Warehouses ' + boom.join(' and ')}.`, SND.boom]);
     if ((st.x || []).length) lines.push([`At the In-Hand check, ${st.x.length === 1 ? 'Warehouse ' + st.x[0] + ' showed' : 'Warehouses ' + st.x.join(' and ') + ' showed'} the wrong card, and lost it.`, SND.check]);
+    (st.sw || []).forEach(s => lines.push([`Warehouse ${s} quietly passed a calamity to <i>Insurance</i>${st.ins ? ', in Warehouse ' + st.ins : ''}.`, SND.calam]));
     (st.g || []).forEach(g => lines.push([`Port gossip: <i>“${esc(g)}”</i>`, SND.gossip]));
     rvAt(.1, SND.year);
     const CARD = .8; let t = 1.2;

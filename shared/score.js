@@ -26,7 +26,8 @@ const INDUSTRIES = {
   weapons:   { name: 'Weapons Manufacture', img: 'i_weapons', need: { weaponry: 4, ore: 2, timber: 2, oil: 1, influence: 1 }, flat: 20 },
   trade:     { name: 'International Trade', img: 'i_trade', need: { agriculture: 1, currency: 2, literacy: 1, medicine: 1, trade: 1, ore: 1, food: 1, textile: 1, exotics: 1 }, flat: 20 },
   wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 25 },
-  phil:      { name: 'Philanthropist', img: 'i_phil', phil: true }
+  phil:      { name: 'Philanthropist', img: 'i_phil', phil: true },
+  insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 }   // 1 Dec 2026: calamities are its legal cards, 5 each
 };
 /* the Philanthropist's target by table size (canon v1.9) */
 const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28 };
@@ -44,8 +45,10 @@ function resolve(line, wonder){
   for (const e of line) {
     let it;
     if (e.land) it = { kind: 'land', land: e.land };
+    else if (e.c > BOOM) it = { kind: 'cal', c: e.c };              // a calamity: only Insurance may lay one
     else if (e.c === BOOM) {
       if (!prev || prev.kind === 'blank') it = { kind: 'blank' };
+      else if (prev.kind === 'cal') it = Object.assign({}, prev);    // Boom Time after a calamity copies it
       else if (wonder && e.as === 'land') it = { kind: 'land', land: prev.land };
       else if (prev.kind === 'face') it = Object.assign({}, prev);
       else it = { kind: 'blank' };            // a Boom read as a face, after a card left Land-side up: its face was never shown
@@ -68,7 +71,10 @@ function scoreOne(w, players){
     r.note = target + ' − ' + cards + ' cards';
     r.final = r.base; return r;                                    // the Philanthropist counts cards only: no calamities
   }
-  if (ind.wonder) {
+  if (ind.ins) {
+    const n = items.filter(i => i.kind === 'cal').length;
+    r.base = ind.per*n; r.note = n + ' calamit' + (n === 1 ? 'y' : 'ies') + ' × ' + ind.per;
+  } else if (ind.wonder) {
     const lands = new Set(items.filter(i => i.kind === 'land').map(i => i.land));
     const devs = new Set(items.filter(i => i.kind === 'face').map(i => i.d));
     LANDS.forEach(l => { if (!lands.has(l)) r.missing.push(l[0].toUpperCase() + l.slice(1) + ' (Land)'); });

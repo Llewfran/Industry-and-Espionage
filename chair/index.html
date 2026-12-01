@@ -82,6 +82,9 @@ details p{padding:0 14px 12px}
 .cf q{display:block;font-style:italic;margin:4px 0 6px}
 .cf .row button{min-height:40px;font-size:14px;padding:0 12px}
 .cf.ok q{color:#f6dc96}.cf.no{opacity:.55}
+.ckrow{flex-wrap:wrap;gap:8px}
+.swp{display:flex;gap:10px;align-items:center;margin-top:6px;padding:8px;border:1px dashed #6b4517;border-radius:10px;width:100%}
+.swp img{width:54px;border-radius:5px}
 .s0{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .s0r{display:flex;align-items:center;gap:8px}
 .s0n{width:34px;font:900 22px "Cinzel Decorative",serif;color:#f6dc96;text-align:center}
@@ -432,13 +435,13 @@ function renderPort(){
   if (y === 1) h = '<p class="muted">Year One: they arrive empty-handed. Take their Order Pass; fix the Pin in silence.</p>';
   else if (prev === undefined || prev === null) h = '<p class="muted">No card was recorded at their last Call.</p>';
   else if (prev === 'P') h = '<p class="muted">No In-Hand card: last year was a penalty year, and no card was given.</p>';
-  else if (prev === FIRE) h = '<p class="muted">No In-Hand card: FIRE! took it last year.</p>';
   else h = `<div class="exp"><img class="card" src="${img(prev)}" alt=""><div><div class="muted">They should be holding</div><div class="t" style="font-size:17px">${nameOf(prev)}</div>
-    <p class="muted" style="font-size:14px;margin-top:4px">Theft or Espionage may already have been played from the hand.</p></div></div>
-    <div class="row" style="margin-top:10px"><button class="btn ${chk === 'ok' ? '' : 'ghost'}" id="ckOk">✓ It matches</button><button class="btn ${chk === 'bad' ? 'red' : 'ghost'}" id="ckBad">✗ Wrong or missing</button></div>`;
+    <p class="muted" style="font-size:14px;margin-top:4px">${prev === FIRE ? 'FIRE! was their In-Hand card. Once shown, it goes into the Warehouse.' : 'Theft or Espionage may already have been played from the hand.'}</p></div></div>
+    <div class="row ckrow" style="margin-top:10px">${checkButtons(d, seat, y, chk)}</div>`;
+  if (chk === 'swap') h += `<p class="muted" style="margin-top:8px">${d.INS === seat ? 'Insurance shows a calamity: it goes into its Warehouse and can never be shipped. Insurance may lay it in its Production Line.' : 'A swap with Insurance: the card they show is their In-Hand card now. Their calamity is Insurance\'s.'}</p>`;
   if (chk === 'bad') h += `<div class="pen"><b>The In-Hand penalty</b><p>Confiscate the card they show and remove it from the game. This year they may <b>not</b> Ship Through and may <b>not</b> ship from the Warehouse. Production only. <b>No new card</b> at the Iron Gate.</p></div>`;
   $('pCheck').innerHTML = h;
-  if ($('ckOk')) { $('ckOk').onclick = () => setCheck('ok'); $('ckBad').onclick = () => setCheck('bad'); }
+  $('pCheck').querySelectorAll('[data-ck]').forEach(b => b.onclick = () => setCheck(b.dataset.ck));
   // the Cardinal Rule
   const to = Array.from({length: n}, (_, i) => i + 1).filter(s => s % 2 !== seat % 2);
   $('pShip').innerHTML = y >= 10 ? '<p class="muted">Year Ten: no Ship Through and no shipping.</p>' : chk === 'bad' ? '<p class="muted">Penalty year: no shipping at all.</p>'
@@ -451,14 +454,14 @@ function renderPort(){
     : y === 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then the <b>Production Line: place 5 cards</b> (or all they have), Land-side up, in order. Then the draw.'
     : y < 10 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then <b>place exactly 1 card</b> in the Production Line. Then the draw.' + (y === 9 ? ' <b>The last draw of the Decade.</b>' : '')
     : '<b>No Ship Through, no shipping.</b> Open the Warehouse; the In-Hand card goes inside. Place <b>1 compulsory</b> card, then any optional cards. <b>No draw.</b>';
-  $('pDuty').innerHTML = `<p>${duty}</p>` + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
+  $('pDuty').innerHTML = `<p>${duty}</p>` + (d.INS && d.INS === seat ? `<p class="muted" style="margin-top:6px"><b>Insurance</b> (secret): calamities are its legal cards${y >= 5 ? '; it must lay them first' : ''}. Any calamity it holds goes into its Warehouse and is never shipped.</p>` : '') + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
   // the draw
   const cur = handed(d, seat, y);
   let dr = '';
   if (y >= 10) dr = '<p class="muted">Year Ten: no draw.</p>';
   else if (chk === 'bad' || cur === 'P') dr = '<p class="muted">Penalty year: no new card.</p>';
   else if (cur !== undefined && cur !== null) dr = `<div class="exp"><img class="card" src="${img(cur)}" alt=""><div><div class="muted">Handed over</div><div class="t" style="font-size:17px">${nameOf(cur)}</div>
-      ${cur === FIRE ? '<p class="muted" style="font-size:14px">FIRE! goes straight into the Warehouse. They leave with no In-Hand card.</p>' : ''}
+      ${cur === FIRE ? '<p class="muted" style="font-size:14px">FIRE! is their In-Hand card this year. At their next Call they show it, and it goes into the Warehouse.</p>' : ''}
       <button class="btn ghost" style="margin-top:8px" id="drCh">Change</button></div></div>`;
   else dr = '<p class="muted">As they leave, hand them the top card at the Iron Gate, then record it.</p><button class="btn" style="margin-top:8px" id="drRec">Record the card</button>';
   $('pDraw').innerHTML = dr;
@@ -532,10 +535,10 @@ function promptCheck(){
   let body;
   if (prev === undefined || prev === null) body = `<p class="muted">No card was recorded at their last Call. Check as best you can.</p>
       <div class="pr"><button class="btn" data-v="ok">✓ It matches</button><button class="btn red" data-v="bad">✗ Wrong or missing</button></div>`;
-  else if (prev === 'P' || prev === FIRE) body = `<p class="t" style="font-size:20px">No In-Hand card</p><p class="muted">${prev === FIRE ? 'FIRE! took it last year.' : 'Last year was a penalty year: no card was given.'}</p>
+  else if (prev === 'P') body = `<p class="t" style="font-size:20px">No In-Hand card</p><p class="muted">Last year was a penalty year: no card was given.</p>
       <div class="pr"><button class="btn" data-v="x">Understood</button></div>`;
   else body = `<div class="muted">They should be holding</div><img class="pc" src="${img(prev)}" alt=""><div class="t" style="font-size:20px">${nameOf(prev)}</div>
-      <div class="pr"><button class="btn" data-v="ok">✓ It matches</button><button class="btn red" data-v="bad">✗ Wrong or missing</button></div>`;
+      <div class="pr ckrow">${checkButtons(d, s, y, null).replace(/data-ck=/g, 'data-v=')}</div>`;
   showPrompt('check', `<div class="kick">The In-Hand check</div><div class="pw">Warehouse ${s}</div>` + body, 15);
 }
 function promptDraw(){
@@ -553,8 +556,9 @@ function showPrompt(kind, html, secs){
 }
 $('prompt').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.v === 'ok' || b.dataset.v === 'bad') { const d = D(); d.K[pSeat] = { y: pYear, v: b.dataset.v };
-    if (b.dataset.v === 'bad') setHanded(d, pSeat, pYear, 'P'); saveD(d); closePrompt(); return; }
+  if (b.dataset.v === 'ok' || b.dataset.v === 'bad' || b.dataset.v === 'swap') { const d = D(), v = b.dataset.v; d.K[pSeat] = { y: pYear, v };
+    d.KX = d.KX || {}; d.KX[pYear] = d.KX[pYear] || {}; d.KX[pYear][pSeat] = v;
+    if (v === 'bad') setHanded(d, pSeat, pYear, 'P'); saveD(d); closePrompt(); return; }
   if (b.dataset.v === 'x') { closePrompt(); return; }
   if (b.dataset.c !== undefined) { const d = D(); setHanded(d, pSeat, pYear, +b.dataset.c); saveD(d); closePrompt(); }
 });
@@ -606,8 +610,9 @@ const SETUP = p => [
     ['boom', `Add <b>${p} Boom Time</b>.`],
     ['fm', `Draw <b>${p} Force Majeure</b> blind from the case of ten and add them. Do not look. ${p < 10 ? 'The other ' + (10 - p) + ' go back unopened.' : 'All ten are used.'}`],
     ['shuffle', `Shuffle. The deck now holds <b>${9*p} cards</b>: one draw for each player at the end of Years One to Nine. Set it <b>Land-side up</b>.`],
-    ['ind', p <= 6 ? `Return <b>International Trade</b> and the <b>Industrial Wonder</b> to the box: at ${p} players they are not used. Shuffle the other <b>11 Industries</b> face down and place <b>one in each Warehouse</b>. The other ${11 - p} stay unseen.`
-      : `Shuffle the <b>13 Industries</b> face down and place <b>one in each Warehouse</b>. The other ${13 - p} stay unseen.`],
+    ['ind', p <= 6 ? `Return <b>International Trade</b> and the <b>Industrial Wonder</b> to the box: at ${p} players they are not used. Shuffle the other <b>12 Industries</b> (Insurance included) face down and place <b>one in each Warehouse</b>. The other ${12 - p} stay unseen.`
+      : `Shuffle the <b>14 Industries</b> (Insurance included) face down and place <b>one in each Warehouse</b>. The other ${14 - p} stay unseen.`],
+    ['insrec', 'Note below whether <b>Insurance</b> was dealt, and into which Warehouse. Only you and this device know: the room is never told.'],
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
     ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately, with a Reference Sheet. Not even you know which is which.`],
@@ -621,6 +626,7 @@ function renderSetup(){
   const canOpen = ST && ST.phase === 'locked' && ST.year === 1;
   $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Resource cards drawn</p>
     <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
+    + insBox(p)
     + startBox(p)
     + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
       ${canOpen ? '<p class="muted">When everyone is ready and the Welcome is read, open the year. Only you can open Year One.</p><button class="btn" style="width:100%;min-height:64px;font-size:20px;margin-top:10px" id="suOpen">Open Year One</button>'
@@ -631,6 +637,33 @@ function renderSetup(){
   if ($('suOpen')) $('suOpen').onclick = () => { if (Date.now() - suAsk > 4000) { suAsk = Date.now(); $('suOpen').textContent = 'Tap again to open Year One'; return; } cmd('open'); $('suOpen').disabled = true; $('suOpen').textContent = 'Opening…'; };
 }
 let suAsk = 0;
+/* Insurance: secret to everyone but the Chairman and this device */
+function insBox(p){
+  const v = D().INS;
+  return `<div class="box"><h3>Insurance</h3><p class="muted">Which Warehouse received Insurance? Only you and this device know. It lets the In-Hand check accept Insurance's swap.</p>
+    <div class="whg" style="margin-top:10px">${Array.from({length: p}, (_, i) => i + 1).map(s => `<button data-ins="${s}" class="${v === s ? 'ok' : ''}">${s}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn ${v === 0 ? '' : 'ghost'}" data-ins="0">Not dealt this Decade</button></div>
+    <p style="margin-top:8px">${v === undefined ? '<b>Not yet recorded.</b>' : v === 0 ? 'Insurance is <b>not</b> in play.' : 'Insurance is in <b>Warehouse ' + v + '</b>.'}</p></div>`;
+}
+$('suBody').addEventListener('click', e => { const b = e.target.closest('[data-ins]'); if (!b) return; const d = D(); d.INS = +b.dataset.ins; saveD(d); renderSetup(); });
+/* the In-Hand check, with Insurance's swap: Insurance may show the card it was handed or any calamity;
+   another player may show the card it was handed, or the card handed to Insurance (once a year, never a calamity of Insurance's) */
+function swapOffer(d, s, y){
+  const ins = d.INS; if (!ins || ins === s || y < 2) return null;
+  const ip = handed(d, ins, y - 1);
+  if (typeof ip !== 'number' || ip > 20) return null;                        // Insurance may not swap away a calamity
+  const KY = (d.KX || {})[y] || {};
+  if (KY[ins] === 'ok') return null;                                         // Insurance showed its own card: no swap this year
+  if (Object.entries(KY).some(([k, v]) => v === 'swap' && +k !== ins && +k !== s)) return null;   // one swap a year
+  return ip;
+}
+function checkButtons(d, s, y, chk){
+  let h = `<button class="btn ${chk === 'ok' ? '' : 'ghost'}" data-ck="ok">✓ It matches</button><button class="btn ${chk === 'bad' ? 'red' : 'ghost'}" data-ck="bad">✗ Wrong or missing</button>`;
+  if (d.INS && d.INS === s && y >= 2) h += `<button class="btn ${chk === 'swap' ? '' : 'ghost'}" data-ck="swap">✓ A calamity (Insurance's swap)</button>`;
+  const ip = swapOffer(d, s, y);
+  if (ip !== null) h += `<div class="swp"><img src="${img(ip)}" alt=""><div><div class="muted" style="font-size:13px">Or the card handed to Insurance (Warehouse ${d.INS}): accept only this exact card</div><button class="btn ${chk === 'swap' ? '' : 'ghost'}" data-ck="swap">✓ ${nameOf(ip)} (a swap)</button></div></div>`;
+  return h;
+}
 /* the starting Warehouses: the three Resource cards dealt into each, recorded for the Chronicle (while the Herald gives the Welcome) */
 function startBox(p){
   const S0 = D().S0 || {}, got = Object.values(S0).reduce((a, v) => a + v.filter(c => c !== null && c !== undefined).length, 0);
@@ -709,7 +742,7 @@ function renderWh(r){
   el.querySelectorAll('.indg button').forEach(b => b.onclick = () => { const r2 = R(); r2.W[rvSeat].ind = b.dataset.i; saveR(r2); render(); });
   if ($('rvIndCh')) $('rvIndCh').onclick = () => { const r2 = R(); r2.W[rvSeat].ind = ''; saveR(r2); render(); };
   const push = e => { const r2 = R(); r2.W[rvSeat].line.push(e); saveR(r2); render(); };
-  if ($('rvAdd')) $('rvAdd').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1), c => push({ c }));
+  if ($('rvAdd')) $('rvAdd').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1), c => push({ c }), !!ind.ins);
   if ($('rvLand')) { $('rvLand').onclick = () => { $('rvLands').hidden = false; }; $('rvRes').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1) + ' · Resource', c => push({ c })); }
   el.querySelectorAll('#rvLands button').forEach(b => b.onclick = () => push({ land: b.dataset.l }));
   if ($('rvUndo')) $('rvUndo').onclick = () => { const r2 = R(); r2.W[rvSeat].line.pop(); saveR(r2); render(); };
@@ -732,9 +765,9 @@ function verdict(kind, res){
   v.querySelector('button').onclick = () => { v.remove(); rvView = 'home'; render(); window.scrollTo(0, 0); };
 }
 /* the faces and Boom Time only: what can be in a Production Line */
-function pickFace(title, cb){
+function pickFace(title, cb, withCal){
   pickCb = v => { if (typeof v === 'number') cb(v); }; $('pkT').textContent = title;
-  $('pkB').innerHTML = GROUPS.slice(0, 6).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('');
+  $('pkB').innerHTML = GROUPS.slice(0, withCal ? 7 : 6).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('');
   $('pick').hidden = false; $('pick').scrollTop = 0;
 }
 function results(r){ return SC.scoreAll(Object.fromEntries(Object.entries(r.W).filter(([, w]) => w.done)), D().P, players(), r.torchPick); }
@@ -819,13 +852,14 @@ function reviewSlides(){
   for (let y = 1; y <= 10; y++) {
     const dr = Object.entries(HX[y] || {}).filter(([, c]) => typeof c === 'number').map(([s, c]) => [+s, c]).sort((a, b) => a[0] - b[0]);
     const x = Object.entries(KX[y] || {}).filter(([, v]) => v === 'bad').map(([s]) => +s).sort((a, b) => a - b);
+    const sw = Object.entries(KX[y] || {}).filter(([k, v]) => v === 'swap' && +k !== d.INS).map(([k]) => +k);
     const g = G.filter(e => e.y === y).map(e => e.text), f = F.filter(c => c.y === y).map(c => [c.seat, c.text]);
-    if (!dr.length && !x.length && !g.length && !f.length) continue;
+    if (!dr.length && !x.length && !g.length && !f.length && !sw.length) continue;
     const seats = dr.map(([s]) => s);
     // keep each message small: at most three confessions on a slide, the rest on following slides of the same year
     const chunks = []; for (let i = 0; i < Math.max(1, f.length); i += 3) chunks.push(f.slice(i, i + 3));
     const nm = fc => Object.fromEntries(fc.filter(([s]) => NM[s]).map(([s]) => [s, NM[s].slice(0, 40)]));
-    chunks.forEach((fc, j) => out.push(j === 0 ? { k: 'rvY', y, d: dr, x, g, f: fc, i: pick(seats), nm: nm(fc) } : { k: 'rvY', y, d: [], x: [], g: [], f: fc, nm: nm(fc) }));
+    chunks.forEach((fc, j) => out.push(j === 0 ? { k: 'rvY', y, d: dr, x, g, f: fc, i: pick(seats), nm: nm(fc), sw, ins: d.INS || 0 } : { k: 'rvY', y, d: [], x: [], g: [], f: fc, nm: nm(fc) }));
   }
   return out;
 }
@@ -840,9 +874,10 @@ const RULES = [
   ['Six players or fewer', 'International Trade and the Industrial Wonder stay in the box: 11 Industries, five Trade Blocks.'],
   ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it is swept into their Warehouse. Stuck in a Warehouse: −1.'],
   ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded. Stuck in a Warehouse: no penalty.'],
-  ['FIRE!', 'Arrives only as the end-of-Call draw: straight into the Warehouse; they leave with no In-Hand card. It never moves. No points penalty.'],
+  ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
+  ['Insurance', 'Secret: only you and this device know if it is in play. Calamities are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a calamity copies it), no penalty for them. In the Chamber it may swap its In-Hand card for another player\'s In-Hand calamity, once a year, never a calamity of its own. At the check: Insurance may show its own card or any calamity; the other player may show the card handed to Insurance.'],
   ['War and Depression', 'Move by hand or Landside like any card; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3.'],
-  ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure. Year Five: 5 cards. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
+  ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure (Insurance excepted). Year Five: 5 cards. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
   ['Landsides and the sweep', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse.'],
   ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Land may be seen inside Ironreach.'],
   ['Counsel', 'In the Chamber you speak only for all to hear. A private question may be put in the Port, on their own Call; answer at your discretion: “Is this allowed?”, never “Is this wise?”'],

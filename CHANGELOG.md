@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.12 | 1 Dec 2026 | The Decade in Review notes each swap with Insurance; calamities show in Insurance's line in the Register |
 | 3.11 | 29 Nov 2026 | The Decade in Review, paced and with sound: **The Industrialists of Brasshaven** (each Industry card turns over beside its Warehouse number and the Industrialist's name, one at a time); the first-day cards and each year's cards are dealt one by one (a card sound each); the year's moments, gossip and confessions follow one at a time, each with its own sound (FIRE! crackle, calamity toll, Boom Time chimes, the confession chord). Larger cards on the year slides. The Register shows each Industrialist's name |
 | 3.10 | 29 Nov 2026 | The Register: an Iron Pact (two Warehouses on one step, including the Brass Torch) now sits side by side, so it fits a 16:9 TV screen |
 | 3.9 | 29 Nov 2026 | **Port gossip**: a line posted from the Chairman's device appears as a banner in the Chamber (with a soft chime) and is passed to every phone. **Confessions** from the phones are kept here and passed to the Chairman's device. **The Decade in Review**: before the Register the Chairman steps through slides of the whole game (the starting Warehouses, each year's draws with FIRE!, calamities, Boom Time and confiscations, the gossip and the approved confessions) |
@@ -43,6 +44,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.24 | 1 Dec 2026 | Insurance in the Trade Register and the Codex (canon v1.10); FIRE! is held in hand |
 | 0.23 | 29 Nov 2026 | A confession is now at most 70 characters |
 | 0.22 | 29 Nov 2026 | **Confess to the Chairman**: from Year Two, one private line (140 characters) through the Port clock. Port gossip shows as a notice |
 | 0.21 | 29 Nov 2026 | When the Chairman closes the Port, the phone shows a farewell and lets go of its seat |
@@ -63,6 +65,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 1 Dec 2026 | **Insurance** (canon v1.10): Setup records which Warehouse received it (only the Chairman knows); the In-Hand check accepts Insurance's swap (Insurance: its card or any calamity; another player: the card handed to Insurance, once a year, never a calamity of Insurance's); calamities can be laid in its line at the Reveal and score 5 each. **FIRE! is now the In-Hand card** for the year and is checked at the next Call. New rulings |
 | — | 29 Nov 2026 | Reveal, the Decade in Review: the Industrialists' names (optional), used in the introduction, the confessions and the Register |
 | — | 29 Nov 2026 | Clock tab: **Port gossip** (presets or your own words) and **Confessions** (approve or decline). Reveal: **4 · The Decade in Review**, stepped on the iPad before the Register. Every In-Hand check is now kept for the whole Decade |
 | — | 29 Nov 2026 | Setup: **The starting Warehouses**: record the three Resource cards dealt into each Warehouse (for the Chronicle; can be done while the Herald gives the Welcome). The device now also keeps every card handed out, year by year, for the whole Decade |
