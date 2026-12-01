@@ -311,6 +311,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 
 <script src="codex-reader.js?v=ed5c8a8f30"></script>
 <script src="../shared/link.js"></script>
+<script src="../shared/awake.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -354,7 +355,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.25';
+const REV = '0.26';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -362,13 +363,14 @@ const HOURS16 = 16*3600e3;
 const hash = new URLSearchParams(location.hash.slice(1));
 // the Chairman's own device checking a Pass with its camera app: hand the Pass to the Chairman's page, which shows its number
 { const ch = store.get('ie-chair'), t = hash.get('t');
-  if (t && ch && ch.paired && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
+  if (t && ch && ch.dev && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
 if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), k: hash.get('k') || '' });
 const joined = store.get('ie-join');
 const GAME = joined && Date.now() - joined.at < HOURS16 ? joined.g : null;
 const TOKEN = (joined && joined.k) || '';   // the relay account token, carried in the Port clock's code
 // the Pass: its secret code (#t=…); never a readable number
-const PASS = IE.passOf(hash.get('t') || '');
+const PASSTOKEN = hash.get('t') || '';
+const PASS = IE.passOf(PASSTOKEN);
 const BADPASS = !!hash.get('t') && !PASS;
 let dev = store.get('ie-dev'); if (!dev) { dev = IE.Link.newId(); store.set('ie-dev', dev); }
 const held = () => { const h = store.get('ie-seat'); return h && h.g === GAME ? h : null; };
@@ -483,7 +485,8 @@ async function present(n){
   gateN = n; show('sGate'); $('gKick').textContent = 'The Iron Gate'; $('gTitle').textContent = 'Your Order Pass';
   if (!GAME) {
     $('gKick').textContent = 'First, the Port clock';
-    gateView('need', 'Scan the QR code on the <b>Port clock</b> (the iPad) with your camera first. Then scan your Order Pass again.');
+    gateView('need', 'Scan the QR code on the <b>Port clock</b> (the iPad) with your camera first. Then scan your Order Pass again.'
+      + '<br><br><a href="../chair/#pass=' + encodeURIComponent(PASSTOKEN) + '" style="color:#d8b97a;font-size:15px">Chairman checking this Pass? Open it on the Chairman\'s page.</a>');
     return;
   }
   gateView('checking', '<i>The Iron Gate checks your Pass…</i>');
@@ -646,7 +649,7 @@ let toastT = null;
 function toast(t){ $('toast').dataset.undo = ''; $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 6000); renderWatch(); }
 $('toast').addEventListener('click', () => { $('toast').hidden = true; if ($('toast').dataset.undo) { $('toast').dataset.undo = ''; undoRemove(); } else openCodex(); });
 
-async function stayAwake(){ try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(e){} }
+function stayAwake(){ IEAwake.start(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (armed) stayAwake(); hello(); } });
 const hello = () => { if (LINK) LINK.send({ t: 'hello' }); };
 function toWatch(){ $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sWatch'); renderWatch(); hello(); }

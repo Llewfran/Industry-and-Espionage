@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.14 | 1 Dec 2026 | Stays awake more reliably (shared keep-awake: the Screen Wake Lock, or a tiny silent looping video where the browser has none; taken again on any touch and whenever the page returns) |
 | 3.13 | 1 Dec 2026 | Fix: the end screen ("The Great Reveal") had no Chairman's controls, so a clock reopened after a finished Decade, or without the Chairman's device, could not move on. The ⚙ now shows there too (Chairman's PIN): Farewell and close the Port, or New Decade |
 | 3.12 | 1 Dec 2026 | The Decade in Review notes each swap with Insurance; calamities show in Insurance's line in the Register |
 | 3.11 | 29 Nov 2026 | The Decade in Review, paced and with sound: **The Industrialists of Brasshaven** (each Industry card turns over beside its Warehouse number and the Industrialist's name, one at a time); the first-day cards and each year's cards are dealt one by one (a card sound each); the year's moments, gossip and confessions follow one at a time, each with its own sound (FIRE! crackle, calamity toll, Boom Time chimes, the confession chord). Larger cards on the year slides. The Register shows each Industrialist's name |
@@ -45,6 +46,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.26 | 1 Dec 2026 | **Begin the watch** keeps the phone awake more reliably (same keep-awake as the Chairman's device). A Pass scanned by the Chairman's phone goes to the Chairman's page whenever that page has been opened in this browser (paired or not), and the players' gate now offers "Chairman checking this Pass?" when the phone has not joined a game |
 | 0.25 | 1 Dec 2026 | The designer's Insurance card replaces the placeholder (Trade Register, Codex); the offline store is renewed so phones pick it up |
 | 0.24 | 1 Dec 2026 | Insurance in the Trade Register and the Codex (canon v1.10); FIRE! is held in hand |
 | 0.23 | 29 Nov 2026 | A confession is now at most 70 characters |
@@ -67,6 +69,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 1 Dec 2026 | Stays awake all Decade: the Screen Wake Lock or, where the browser has none, a silent looping video; taken again on any touch and whenever the page returns |
 | — | 1 Dec 2026 | **Insurance** (canon v1.10): Setup records which Warehouse received it (only the Chairman knows); the In-Hand check accepts Insurance's swap (Insurance: its card or any calamity; another player: the card handed to Insurance, once a year, never a calamity of Insurance's); calamities can be laid in its line at the Reveal and score 5 each. **FIRE! is now the In-Hand card** for the year and is checked at the next Call. New rulings |
 | — | 29 Nov 2026 | Reveal, the Decade in Review: the Industrialists' names (optional), used in the introduction, the confessions and the Register |
 | — | 29 Nov 2026 | Clock tab: **Port gossip** (presets or your own words) and **Confessions** (approve or decline). Reveal: **4 · The Decade in Review**, stepped on the iPad before the Register. Every In-Hand check is now kept for the whole Decade |

@@ -2,8 +2,8 @@
    Keeps a copy of the phone app after the first visit, so that without a connection the Codex chapters a player
    has earned and their private notes still open. Calls, alerts and the link to the Port clock need a connection.
    Sealed Codex chapters are never fetched ahead: only the pages the phone has earned are kept. */
-const VERSION = 'ie-phone-v2';
-const SHELL = ['./', './index.html', './codex-reader.js', '../shared/link.js'];
+const VERSION = 'ie-phone-v3';
+const SHELL = ['./', './index.html', './codex-reader.js', '../shared/link.js', '../shared/awake.js', '../shared/awake.mp4'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

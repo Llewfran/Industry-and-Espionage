@@ -260,6 +260,7 @@ details p{padding:0 14px 12px}
 
 <script src="../shared/link.js"></script>
 <script src="../shared/score.js"></script>
+<script src="../shared/awake.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -380,7 +381,7 @@ async function start(){
   $('pPair').hidden = true; $('pNone').hidden = true; $('app').hidden = false; $('tabs').hidden = false;
   if (!BK && C.bk) BK = await crypto.subtle.importKey('raw', new Uint8Array(C.bk), 'AES-GCM', false, ['encrypt','decrypt']);
   await connect(); LINK.send({ t: 'hello', dev: C.dev });
-  try { if ('wakeLock' in navigator) navigator.wakeLock.request('screen'); } catch(e){}
+  IEAwake.start();                      // the Chairman's device stays awake all Decade (taken again on any touch)
   renderRules(); render();
 }
 if (!C) $('pNone').hidden = false;

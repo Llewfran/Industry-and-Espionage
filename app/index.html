@@ -494,11 +494,12 @@ body.dial-gauge .steam{display:block}
 </div>
 
 <script src="../shared/link.js"></script>
+<script src="../shared/awake.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.13';
+const REV = '3.14';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -606,7 +607,7 @@ const yearTone = () => { [0,.5,1,1.5].forEach((d,i)=>bell([392,523,659,784][i],d
 
 /* ---------- wake lock ---------- */
 let lock = null;
-async function keepAwake(){ try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>lock=null); } } catch(e){} }
+function keepAwake(){ IEAwake.start(); }
 document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible' && S.phase!=='setup') keepAwake(); });
 
 /* ---------- helpers ---------- */
