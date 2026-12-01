@@ -44,6 +44,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.25 | 1 Dec 2026 | The designer's Insurance card replaces the placeholder (Trade Register, Codex); the offline store is renewed so phones pick it up |
 | 0.24 | 1 Dec 2026 | Insurance in the Trade Register and the Codex (canon v1.10); FIRE! is held in hand |
 | 0.23 | 29 Nov 2026 | A confession is now at most 70 characters |
 | 0.22 | 29 Nov 2026 | **Confess to the Chairman**: from Year Two, one private line (140 characters) through the Port clock. Port gossip shows as a notice |
