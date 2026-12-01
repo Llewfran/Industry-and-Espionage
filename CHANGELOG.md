@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.13 | 1 Dec 2026 | Fix: the end screen ("The Great Reveal") had no Chairman's controls, so a clock reopened after a finished Decade, or without the Chairman's device, could not move on. The ⚙ now shows there too (Chairman's PIN): Farewell and close the Port, or New Decade |
 | 3.12 | 1 Dec 2026 | The Decade in Review notes each swap with Insurance; calamities show in Insurance's line in the Register |
 | 3.11 | 29 Nov 2026 | The Decade in Review, paced and with sound: **The Industrialists of Brasshaven** (each Industry card turns over beside its Warehouse number and the Industrialist's name, one at a time); the first-day cards and each year's cards are dealt one by one (a card sound each); the year's moments, gossip and confessions follow one at a time, each with its own sound (FIRE! crackle, calamity toll, Boom Time chimes, the confession chord). Larger cards on the year slides. The Register shows each Industrialist's name |
 | 3.10 | 29 Nov 2026 | The Register: an Iron Pact (two Warehouses on one step, including the Brass Torch) now sits side by side, so it fits a 16:9 TV screen |

@@ -418,6 +418,7 @@ body.dial-gauge .steam{display:block}
   <div class="kick">The Decade is over</div>
   <h1 style="font-size:clamp(34px,6vw,64px)">The Great Reveal</h1>
   <div class="plaque brass"><div class="t">The Herald's cue</div><p>Proclamation VII. All Industrialists to the Port of Ironreach.</p></div>
+  <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN) for the farewell, or a new Decade.</p>
 </section>
 
 <div class="open" id="open" aria-live="assertive"><div class="gate l"></div><div class="gate r"></div>
@@ -497,7 +498,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.12';
+const REV = '3.13';
 const REV_DATE = '29 Nov 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -615,7 +616,7 @@ function shuffled(n){
   for (let i=n-1;i>0;i--){ const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0]%(i+1); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); $('bGear').style.display = (id==='sRun'||id==='sLock') ? 'block':'none'; }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); $('bGear').style.display = (id==='sRun'||id==='sLock'||id==='sEnd') ? 'block':'none'; }
 
 /* rivets on the dial */
 $('rivets').innerHTML = Array.from({length:24},(_,i)=>{ const a=i/24*Math.PI*2, x=50+47.2*Math.cos(a), y=50+47.2*Math.sin(a);
