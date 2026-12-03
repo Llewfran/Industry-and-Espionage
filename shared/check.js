@@ -73,7 +73,7 @@
   /* record the Chairman's answer; returns 'ok' | 'bad' | 'swap' as the check result */
   function apply(d, s, y, v, handed) {
     d.SW = d.SW || {}; d.KX = d.KX || {}; d.KX[y] = d.KX[y] || {};
-    const I = d.INS; let w = d.SW[y]; if (!w) w = d.SW[y] = { claims: [] };
+    const I = d.INS; let w = d.SW[y]; if (!w) w = d.SW[y] = { claims: [] }; w.claims = w.claims || [];   // a Decade begun before this change
     let res = v;
     if (I && s === I) {
       if (v === 'ok') { w.claims.forEach(x => { punish(d, x, y); (w.voided = w.voided || []).push(x); }); w.closed = true; }      // nobody swapped: every claim was false
