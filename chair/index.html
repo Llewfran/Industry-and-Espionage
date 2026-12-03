@@ -261,6 +261,7 @@ details p{padding:0 14px 12px}
 <script src="../shared/link.js"></script>
 <script src="../shared/score.js"></script>
 <script src="../shared/awake.js"></script>
+<script src="../shared/check.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -435,14 +436,12 @@ function renderPort(){
   const prev = y > 1 ? handed(d, seat, y - 1) : undefined, chk = checkOf(d, seat, y);
   if (y === 1) h = '<p class="muted">Year One: they arrive empty-handed. Take their Order Pass; fix the Pin in silence.</p>';
   else if (prev === undefined || prev === null) h = '<p class="muted">No card was recorded at their last Call.</p>';
-  else if (prev === 'P') h = '<p class="muted">No In-Hand card: last year was a penalty year, and no card was given.</p>';
-  else h = `<div class="exp"><img class="card" src="${img(prev)}" alt=""><div><div class="muted">They should be holding</div><div class="t" style="font-size:17px">${nameOf(prev)}</div>
-    <p class="muted" style="font-size:14px;margin-top:4px">${prev === FIRE ? 'FIRE! was their In-Hand card. Once shown, it goes into the Warehouse.' : 'Theft or Espionage may already have been played from the hand.'}</p></div></div>
-    <div class="row ckrow" style="margin-top:10px">${checkButtons(d, seat, y, chk)}</div>`;
-  if (chk === 'swap') h += `<p class="muted" style="margin-top:8px">${d.INS === seat ? 'Insurance shows a calamity: it goes into its Warehouse and can never be shipped. Insurance may lay it in its Production Line.' : 'A swap with Insurance: the card they show is their In-Hand card now. Their calamity is Insurance\'s.'}</p>`;
+  else if (prev === 'P' && !(d.PEN && d.PEN[seat] === y)) h = '<p class="muted">No In-Hand card: last year was a penalty year, and no card was given.</p>';
+  else h = checkBlock(d, seat, y, chk);
   if (chk === 'bad') h += `<div class="pen"><b>The In-Hand penalty</b><p>Confiscate the card they show and remove it from the game. This year they may <b>not</b> Ship Through and may <b>not</b> ship from the Warehouse. Production only. <b>No new card</b> at the Iron Gate.</p></div>`;
   $('pCheck').innerHTML = h;
   $('pCheck').querySelectorAll('[data-ck]').forEach(b => b.onclick = () => setCheck(b.dataset.ck));
+  const vb = voidBox(d, y); if (vb) $('pCheck').insertAdjacentHTML('afterbegin', vb);
   // the Cardinal Rule
   const to = Array.from({length: n}, (_, i) => i + 1).filter(s => s % 2 !== seat % 2);
   $('pShip').innerHTML = y >= 10 ? '<p class="muted">Year Ten: no Ship Through and no shipping.</p>' : chk === 'bad' ? '<p class="muted">Penalty year: no shipping at all.</p>'
@@ -469,9 +468,12 @@ function renderPort(){
   const openPick = () => pick('Warehouse ' + seat + ' · Year ' + WORDS[y], c => { const d2 = D(); setHanded(d2, seat, y, c); saveD(d2); render(); });
   if ($('drRec')) $('drRec').onclick = openPick; if ($('drCh')) $('drCh').onclick = openPick;
 }
-function setCheck(v){ const d = D(), y = year(); d.K[seat] = { y, v }; d.KX = d.KX || {}; d.KX[y] = d.KX[y] || {}; d.KX[y][seat] = v;
-  if (v === 'bad') setHanded(d, seat, y, 'P'); else if (handed(d, seat, y) === 'P') setHanded(d, seat, y, null);
-  saveD(d); render(); }
+function setCheck(v){ const d = D(), y = year(); recordCheck(d, seat, y, v); saveD(d); render(); }
+function recordCheck(d, s, y, v){
+  const res = IECheck.apply(d, s, y, v, handed); d.K[s] = { y, v: res };
+  if (res === 'bad') setHanded(d, s, y, 'P'); else if (handed(d, s, y) === 'P') setHanded(d, s, y, null);
+  return res;
+}
 
 /* the card picker */
 let pickCb = null;
@@ -536,10 +538,9 @@ function promptCheck(){
   let body;
   if (prev === undefined || prev === null) body = `<p class="muted">No card was recorded at their last Call. Check as best you can.</p>
       <div class="pr"><button class="btn" data-v="ok">✓ It matches</button><button class="btn red" data-v="bad">✗ Wrong or missing</button></div>`;
-  else if (prev === 'P') body = `<p class="t" style="font-size:20px">No In-Hand card</p><p class="muted">Last year was a penalty year: no card was given.</p>
+  else if (prev === 'P' && !(d.PEN && d.PEN[s] === y)) body = `<p class="t" style="font-size:20px">No In-Hand card</p><p class="muted">Last year was a penalty year: no card was given.</p>
       <div class="pr"><button class="btn" data-v="x">Understood</button></div>`;
-  else body = `<div class="muted">They should be holding</div><img class="pc" src="${img(prev)}" alt=""><div class="t" style="font-size:20px">${nameOf(prev)}</div>
-      <div class="pr ckrow">${checkButtons(d, s, y, null).replace(/data-ck=/g, 'data-v=')}</div>`;
+  else body = checkBlock(d, s, y, null, true);
   showPrompt('check', `<div class="kick">The In-Hand check</div><div class="pw">Warehouse ${s}</div>` + body, 15);
 }
 function promptDraw(){
@@ -557,9 +558,7 @@ function showPrompt(kind, html, secs){
 }
 $('prompt').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.v === 'ok' || b.dataset.v === 'bad' || b.dataset.v === 'swap') { const d = D(), v = b.dataset.v; d.K[pSeat] = { y: pYear, v };
-    d.KX = d.KX || {}; d.KX[pYear] = d.KX[pYear] || {}; d.KX[pYear][pSeat] = v;
-    if (v === 'bad') setHanded(d, pSeat, pYear, 'P'); saveD(d); closePrompt(); return; }
+  if (b.dataset.v && b.dataset.v !== 'x' && !b.dataset.c) { const d = D(); recordCheck(d, pSeat, pYear, b.dataset.v); saveD(d); closePrompt(); return; }
   if (b.dataset.v === 'x') { closePrompt(); return; }
   if (b.dataset.c !== undefined) { const d = D(); setHanded(d, pSeat, pYear, +b.dataset.c); saveD(d); closePrompt(); }
 });
@@ -649,21 +648,27 @@ function insBox(p){
 $('suBody').addEventListener('click', e => { const b = e.target.closest('[data-ins]'); if (!b) return; const d = D(); d.INS = +b.dataset.ins; saveD(d); renderSetup(); });
 /* the In-Hand check, with Insurance's swap: Insurance may show the card it was handed or any calamity;
    another player may show the card it was handed, or the card handed to Insurance (once a year, never a calamity of Insurance's) */
-function swapOffer(d, s, y){
-  const ins = d.INS; if (!ins || ins === s || y < 2) return null;
-  const ip = handed(d, ins, y - 1);
-  if (typeof ip !== 'number' || ip > 20) return null;                        // Insurance may not swap away a calamity
-  const KY = (d.KX || {})[y] || {};
-  if (KY[ins] === 'ok') return null;                                         // Insurance showed its own card: no swap this year
-  if (Object.entries(KY).some(([k, v]) => v === 'swap' && +k !== ins && +k !== s)) return null;   // one swap a year
-  return ip;
-}
-function checkButtons(d, s, y, chk){
-  let h = `<button class="btn ${chk === 'ok' ? '' : 'ghost'}" data-ck="ok">✓ It matches</button><button class="btn ${chk === 'bad' ? 'red' : 'ghost'}" data-ck="bad">✗ Wrong or missing</button>`;
-  if (d.INS && d.INS === s && y >= 2) h += `<button class="btn ${chk === 'swap' ? '' : 'ghost'}" data-ck="swap">✓ A calamity (Insurance's swap)</button>`;
-  const ip = swapOffer(d, s, y);
-  if (ip !== null) h += `<div class="swp"><img src="${img(ip)}" alt=""><div><div class="muted" style="font-size:13px">Or the card handed to Insurance (Warehouse ${d.INS}): accept only this exact card</div><button class="btn ${chk === 'swap' ? '' : 'ghost'}" data-ck="swap">✓ ${nameOf(ip)} (a swap)</button></div></div>`;
+function checkBlock(d, s, y, chk, prompt){
+  const o = IECheck.options(d, s, y, handed), ck = prompt ? 'data-v' : 'data-ck';
+  const show = o.expect;
+  let h = '';
+  if (o.pen) return `<div class="pen"><b>A void swap</b><p>${o.note}</p></div><div class="row ckrow" style="margin-top:10px"><button class="btn red" ${ck}="bad">${o.buttons[0].label}</button></div>`;
+  if (show !== undefined && show !== null && show !== 'P') h += `<div class="exp"><img class="${prompt ? 'pc' : 'card'}" src="${img(show)}" alt=""><div><div class="muted">They should be holding</div><div class="t" style="font-size:${prompt ? 20 : 17}px">${nameOf(show)}</div>
+    ${prompt ? '' : `<p class="muted" style="font-size:14px;margin-top:4px">${show === FIRE ? 'FIRE! was their In-Hand card. Once shown, it goes into the Warehouse.' : 'Theft or Espionage may already have been played from the hand.'}</p>`}</div></div>`;
+  if (o.note) h += `<p class="muted" style="font-size:14px;margin-top:6px">${o.note}</p>`;
+  const main = o.buttons.filter(b => !b.cal && !b.card), cals = o.buttons.filter(b => b.cal), swp = o.buttons.find(b => b.card !== undefined);
+  h += `<div class="row ckrow" style="margin-top:10px">${main.map(b => `<button class="btn ${b.v === 'bad' ? (chk === 'bad' ? 'red' : 'ghost') : (chk === b.v ? '' : 'ghost')}" ${ck}="${b.v}">${b.label}</button>`).join('')}</div>`;
+  if (cals.length) h += `<div class="swp" style="flex-direction:column;align-items:stretch"><div class="muted" style="font-size:13px">Or a calamity it took in a swap. Ask Insurance quietly which Warehouse gave it, then tap that one:</div><div class="row ckrow">${cals.map(b => `<button class="btn ${chk === 'swap' ? '' : 'ghost'}" ${ck}="${b.v}"><img src="${img(b.cal)}" alt="" style="width:30px;vertical-align:middle;border-radius:3px"> ${b.label}${b.claimed ? ' ✓' : ''}</button>`).join('')}</div></div>`;
+  if (swp) h += `<div class="swp"><img src="${img(swp.card)}" alt=""><div><div class="muted" style="font-size:13px">They were handed a calamity. They may show instead the card handed to Insurance (Warehouse ${d.INS}): accept only this exact card</div><button class="btn ${chk === 'swap' ? '' : 'ghost'}" ${ck}="swap">✓ ${nameOf(swp.card)} (a swap)</button></div></div>`;
+  if (chk === 'swap') h += `<p class="muted" style="margin-top:8px">${d.INS === s ? 'Insurance shows a calamity: it goes into its Warehouse and can never be shipped. Insurance may lay it in its Production Line.' : 'A swap with Insurance: the card they show is their In-Hand card now. Their calamity is Insurance\'s.'}</p>`;
   return h;
+}
+/* void swaps: settle earlier years, and remind the Chairman of any penalty still to come */
+function voidBox(d, y){
+  const fresh = IECheck.settle(d, y, handed); if (fresh.length) saveD(d);
+  const P = Object.entries(d.PEN || {}).filter(([, yy]) => yy >= y || yy === 11);
+  if (!P.length) return '';
+  return `<div class="pen"><b>Void swaps</b><p>${P.map(([s, yy]) => yy === 11 ? `Warehouse ${s}: the swap of Year Ten was void. Before the Reveal, take the card they claimed out of their Warehouse.` : `Warehouse ${s}: at their Call in Year ${WORDS[yy]}, take back the card they hold. No shipping, no draw.`).join('<br>')}</p></div>`;
 }
 /* the starting Warehouses: the three Resource cards dealt into each, recorded for the Chronicle (while the Herald gives the Welcome) */
 function startBox(p){
@@ -697,8 +702,9 @@ function renderReveal(){
   if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('nmIn')) return;   // never redraw under the Chairman's typing
   const r = R(), n = players(), el = $('rv');
   if (!r.started) {
-    const over = ST && ST.phase === 'done';
-    el.innerHTML = `<div class="box"><h3>The Great Reveal</h3><p>${over ? 'The Decade is over. When everyone has passed the Iron Gate into the Port, begin.' : 'The Decade is not yet over.'}</p>
+    const over = ST && ST.phase === 'done', d0 = D();
+    if (IECheck.settle(d0, 11, handed).length) saveD(d0);
+    el.innerHTML = `${voidBox(d0, 11)}<div class="box"><h3>The Great Reveal</h3><p>${over ? 'The Decade is over. When everyone has passed the Iron Gate into the Port, begin.' : 'The Decade is not yet over.'}</p>
       <button class="btn" style="margin-top:12px;width:100%" id="rvBegin">${over ? 'Begin the Great Reveal' : 'Begin anyway (tap twice)'}</button></div>`;
     $('rvBegin').onclick = () => { if (!over && Date.now() - beginAsk > 4000) { beginAsk = Date.now(); $('rvBegin').textContent = 'Tap again to begin'; return; }
       const r2 = R(); r2.started = true; saveR(r2); render(); };
@@ -853,7 +859,7 @@ function reviewSlides(){
   for (let y = 1; y <= 10; y++) {
     const dr = Object.entries(HX[y] || {}).filter(([, c]) => typeof c === 'number').map(([s, c]) => [+s, c]).sort((a, b) => a[0] - b[0]);
     const x = Object.entries(KX[y] || {}).filter(([, v]) => v === 'bad').map(([s]) => +s).sort((a, b) => a - b);
-    const sw = Object.entries(KX[y] || {}).filter(([k, v]) => v === 'swap' && +k !== d.INS).map(([k]) => +k);
+    const sw = (((d.SW || {})[y] || {}).closed && (d.SW[y].from)) ? [d.SW[y].from] : [];   // only the one true swap, never a void claim
     const g = G.filter(e => e.y === y).map(e => e.text), f = F.filter(c => c.y === y).map(c => [c.seat, c.text]);
     if (!dr.length && !x.length && !g.length && !f.length && !sw.length) continue;
     const seats = dr.map(([s]) => s);
