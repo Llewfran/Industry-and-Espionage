@@ -610,12 +610,13 @@ const SETUP = p => [
     ['boom', `Add <b>${p} Boom Time</b>.`],
     ['fm', `Draw <b>${p} Force Majeure</b> blind from the case of ten and add them. Do not look. ${p < 10 ? 'The other ' + (10 - p) + ' go back unopened.' : 'All ten are used.'}`],
     ['shuffle', `Shuffle. The deck now holds <b>${9*p} cards</b>: one draw for each player at the end of Years One to Nine. Set it <b>Land-side up</b>.`],
+    ['hard', '<b>The two hardest Industries: the Philanthropist and Insurance.</b> A win with either is an achievement. With new players you may <b>leave them out</b> (put them back in the box before the next step), or place one <b>on purpose</b> for a skilled player: place it in a Warehouse yourself, then deal the rest, then keep that Warehouse\'s Order Pass aside (check it on this device) and hand it to that player.'],
     ['ind', p <= 6 ? `Return <b>International Trade</b> and the <b>Industrial Wonder</b> to the box: at ${p} players they are not used. Shuffle the other <b>12 Industries</b> (Insurance included) face down and place <b>one in each Warehouse</b>. The other ${12 - p} stay unseen.`
       : `Shuffle the <b>14 Industries</b> (Insurance included) face down and place <b>one in each Warehouse</b>. The other ${14 - p} stay unseen.`],
     ['insrec', 'Note below whether <b>Insurance</b> was dealt, and into which Warehouse. Only you and this device know: the room is never told.'],
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
-    ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately, with a Reference Sheet. Not even you know which is which.`],
+    ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately, with a Reference Sheet. Not even you know which is which (unless you kept one aside for a skilled player).`],
     ['fmsheet', 'Keep the <b>Force Majeure sheets</b> (or the board) <b>covered</b>. They are shown only at the Honour of the Pin, after Year One.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
     ['welcome', p <= 6 ? 'The Herald reads the Welcome, and tells the room that <b>International Trade and the Industrial Wonder are not in play</b> this Decade.' : 'The Herald reads the Welcome.']]]];
