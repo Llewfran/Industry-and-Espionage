@@ -246,6 +246,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="facts" id="wFacts"><div><b id="fBefore">–</b><span id="fBeforeL">Calls before yours</span></div><div><b id="fLeft">10</b><span>Calls left in the Decade</span></div></div>
   <button class="btn" id="bArm">Begin the watch</button>
   <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
+  <button class="btn herald" id="bHOpen" hidden>Open the year</button>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Codex <span class="badge" id="cBadge" hidden></span></button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
@@ -303,6 +304,14 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <input id="nmText" maxlength="30" autocomplete="off" placeholder="e.g. Lady Ada Brasswick">
   <div class="cnt" id="nmCnt">30 left</div>
   <div class="row"><button class="btn ghost" id="nmSkip">Not now</button><button class="btn" id="nmSave">This is my name</button></div>
+</div></div>
+<div class="confess" id="hPinBox" hidden><div>
+  <div class="kick">The Herald</div>
+  <div class="t" style="font-size:24px" id="hPinT">Open the year</div>
+  <p class="how">Enter the Herald's PIN. The Port clock opens the year at once: the order is drawn and the settling minute begins.</p>
+  <input id="hPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="• • • •" style="text-align:center;letter-spacing:12px">
+  <div class="cnt" id="hPinMsg">&nbsp;</div>
+  <div class="row"><button class="btn ghost" id="hPinNo">Not yet</button><button class="btn" id="hPinGo">Open it</button></div>
 </div></div>
 <div class="confess" id="confess" hidden><div>
   <div class="kick">For the Chairman alone</div>
@@ -367,7 +376,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.27';
+const REV = '0.28';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -414,6 +423,7 @@ function onLink(m){
   if (m.t === 'closed') portClosed();
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
   if (m.t === 'heraldok' && m.dev === dev) heraldSent = true;
+  if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'unherald' && m.dev === dev && isHerald()) { store.set('ie-herald', null); $('bHerald').hidden = true; info('The Herald\'s card has moved', 'Another phone has scanned the Herald\'s card, so the proclamations will show there now.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
@@ -438,6 +448,9 @@ const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · 
   p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
 const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
 function heraldCue(fresh){
+  const canOpen = isHerald() && held() && ST && ST.phase === 'locked' && ST.year >= 2 && ST.year <= 10;
+  $('bHOpen').hidden = !canOpen; if (canOpen) $('bHOpen').textContent = 'Herald · open Year ' + WORDS[ST.year];
+  if (!canOpen && !$('hPinBox').hidden) $('hPinBox').hidden = true;
   if (!isHerald() || !held()) { $('bHerald').hidden = true; return; }
   const c = cueNow(); $('bHerald').hidden = !c;
   if (!c) return;
@@ -451,11 +464,31 @@ function heraldCue(fresh){
     ALARMS.herald = { kick: 'Your cue, Herald', title: CUE_NAME[c].replace(' · ', '<br>'), cls: 'title', auto: 0, btn: 'Read it now',
       text: c === 'p7' ? 'Read it aloud to the Chamber when the Chairman is ready. Then all pass the Iron Gate.'
           : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber.'
-          : 'Read it aloud to the Chamber. Then open the year on the Port clock with the Herald\'s PIN.' };
+          : 'Read it aloud to the Chamber. Then open the year with the Herald\'s PIN, here or on the Port clock.' };
     $('alarm').dataset.cue = c; alarm('herald');
   }
 }
 $('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) openCodex(c); });
+/* the Herald opens the year from this phone: the PIN never leaves it, only a hash of it with a fresh nonce */
+let hNonce = null;
+$('bHOpen').addEventListener('click', () => { $('hPinT').textContent = 'Open Year ' + WORDS[ST.year]; $('hPin').value = ''; $('hPinMsg').innerHTML = '&nbsp;'; $('hPinBox').hidden = false; setTimeout(() => $('hPin').focus(), 50); });
+$('hPinNo').addEventListener('click', () => { $('hPinBox').hidden = true; });
+$('hPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('hPinGo').click(); });
+$('hPinGo').addEventListener('click', async () => {
+  const p = $('hPin').value.trim(); if (!/^\d{4}$/.test(p)) { $('hPinMsg').textContent = 'Four digits.'; return; }
+  hNonce = IE.Link.newId() + IE.Link.newId();
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(hNonce + '|' + p));
+  const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+  await linkReady; if (!LINK) { $('hPinMsg').textContent = 'Not linked to the Port.'; return; }
+  $('hPinMsg').textContent = 'Asking the Port…'; $('hPinGo').disabled = true;
+  LINK.send({ t: 'hopen', dev, year: ST.year, nonce: hNonce, h });
+  setTimeout(() => { if ($('hPinGo').disabled) { $('hPinGo').disabled = false; $('hPinMsg').textContent = 'No answer from the Port. Try again, or use the Port clock.'; } }, 8000);
+});
+function heraldReply(m){
+  if (m.nonce !== hNonce) return; $('hPinGo').disabled = false; $('hPin').value = '';
+  if (m.ok) { $('hPinBox').hidden = true; toast('The year is open'); return; }
+  $('hPinMsg').textContent = { pin: 'That is not the Herald\'s PIN.', wait: 'Too many tries. Wait half a minute.', notnow: 'The year cannot be opened from here now.', notherald: 'This phone no longer holds the Herald\'s card.' }[m.why] || 'Refused.';
+}
 function heraldScanned(){
   if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the iPad) and your Order Pass first, then scan the Herald\'s card again.'); return; }
   store.set('ie-herald', { g: GAME, at: Date.now() });

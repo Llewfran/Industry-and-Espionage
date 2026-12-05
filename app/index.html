@@ -499,7 +499,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.15';
+const REV = '3.16';
 const REV_DATE = '5 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -961,6 +961,20 @@ function takeHerald(m){
   if (was !== m.dev) { S.herald = { dev: m.dev, at: Date.now() }; save(); renderSeats(); clank(0, .6); }
   LINK.send({ t: 'heraldok', dev: m.dev, nonce: m.nonce });
 }
+/* the Herald opens the year from the Herald's phone, with the Herald's PIN (Years Two to Ten).
+   The PIN never travels: the phone sends a hash of it with a fresh nonce. Three wrong PINs lock the phone out for 30 s. */
+let hTries = 0, hLockUntil = 0;
+async function heraldOpens(m){
+  const reply = (ok, why) => LINK.send({ t: 'hopen-r', dev: m.dev, nonce: m.nonce, ok, why });
+  if (!S.herald || S.herald.dev !== m.dev) return reply(false, 'notherald');
+  if (S.phase !== 'locked' || S.year < 2 || S.year > 10 || +m.year !== S.year) return reply(false, 'notnow');
+  if (Date.now() < hLockUntil) return reply(false, 'wait');
+  const h = async p => { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m.nonce + '|' + p)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); };
+  const good = [S.hpin, S.pin].filter(Boolean);
+  for (const p of good) if (await h(p) === m.h) { hTries = 0; reply(true); openYear(); return; }
+  if (++hTries >= 3) { hTries = 0; hLockUntil = Date.now() + 30000; return reply(false, 'wait'); }
+  reply(false, 'pin');
+}
 /* a player's name, given on their phone (their own or their persona): for the Chairman and the Decade in Review, never shown in the Chamber before */
 function takeName(m){
   const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev) return;
@@ -1199,6 +1213,7 @@ function onLink(m){
   if (m.t === 'hello' && LINK) { if (Date.now() - lastHello > 3000) { lastHello = Date.now(); stateSoon(true); } return; }
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }
   if (m.t === 'herald' && LINK) { takeHerald(m); return; }
+  if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
   if (m.t === 'name' && LINK) { takeName(m); return; }
   if (m.t !== 'claim' || !LINK) return;
   if (S.seen.includes(m._id)) return;           // replayed from the relay after a reload: already answered
