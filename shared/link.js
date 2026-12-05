@@ -151,8 +151,10 @@ async function open(gameKey, onMsg, opts){
    a QR (or the address it opens) can tell which Pass it is. Pass N carries PASSES[N-1]. */
 const PASSES = ['YJJu1i17','Qy2j1Zf7','2pRVM83X','Q3WLzdvI','A8V78iTA','hVO5ffW4','726TXYc5','ZlRXJblh','8G8PxlUh','cB2IrHkl'];
 const passOf = t => PASSES.indexOf(t) + 1;   // 0 if not a Pass
+/* the Herald's card: one printed code (#h=…). The phone that scans it, once it has joined, becomes the Herald's phone */
+const HERALD = 'F88KPpT7';
 
-root.IE = { QR: { matrix: qrMatrix, svg: qrSvg }, Link: { open, newKey, newId, local: localMode, account, onProblem: f => problems.add(f) }, PASSES, passOf };
+root.IE = { QR: { matrix: qrMatrix, svg: qrSvg }, Link: { open, newKey, newId, local: localMode, account, onProblem: f => problems.add(f) }, PASSES, passOf, HERALD };
 /* a plain-words account of what went wrong, for every screen */
 root.IE.Link.problemText = (kind, detail) => kind === 'limit' ? (detail === 'account' ? 'The relay refused a message: your account\'s daily allowance is used up.' : 'The relay refused a message: today\'s free allowance for this Wi-Fi is used up. Add your relay token on the clock\'s setup screen.')
   : kind === 'auth' ? 'The relay did not accept the token. Check it on the clock\'s setup screen.' : kind === 'net' ? 'The relay could not be reached. Check the internet connection.' : '';

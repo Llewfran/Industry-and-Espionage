@@ -25,7 +25,7 @@ body{background:#3a2210;font:16px/1.4 "Crimson Text",Georgia,serif;color:#2a1606
 <body>
 <div class="bar">
   <div><h1>Order Pass QR codes · test sheet</h1>
-  <p>Print, cut along the dashes and stick each code on its Order Pass. The small number beside each code is only for matching it to the right Pass: it falls outside the cut, so trim it off and nothing on the code tells anyone which Pass it is.</p></div>
+  <p>Print, cut along the dashes and stick each code on its Order Pass (the last code is the Herald's card). The small number beside each code is only for matching it to the right Pass: it falls outside the cut, so trim it off and nothing on the code tells anyone which Pass it is.</p></div>
   <button onclick="print()">Print</button>
 </div>
 <div class="sheet" id="sheet"></div>
@@ -36,7 +36,9 @@ const here = /github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const base = (here ? new URL('./', location.href).href.split('?')[0] : 'https://llewfran.github.io/Industry-and-Espionage/join/') + (/[?&]relay=local\b/.test(location.search) ? '?relay=local' : '');
 document.getElementById('sheet').innerHTML = IE.PASSES.map((t, i) => `
   <div class="pass"><div class="cut">${IE.QR.svg(base + '#t=' + t, { margin: 1, dark: '#1a0e04' })}</div>
-  <div class="tab">Pass <b>${i+1}</b> · trim off</div></div>`).join('');
+  <div class="tab">Pass <b>${i+1}</b> · trim off</div></div>`).join('')
+  + `<div class="pass"><div class="cut">${IE.QR.svg(base + '#h=' + IE.HERALD, { margin: 1, dark: '#1a0e04' })}</div>
+  <div class="tab"><b>The Herald</b> · trim off</div></div>`;
 </script>
 </body>
 </html>

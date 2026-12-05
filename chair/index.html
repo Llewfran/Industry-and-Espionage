@@ -265,7 +265,7 @@ details p{padding:0 14px 12px}
 <script>
 {
 const $ = id => document.getElementById(id);
-document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.nm) return; const d = D(); d.NM = d.NM || {}; const v = t.value.trim(); if (v) d.NM[t.dataset.nm] = v; else delete d.NM[t.dataset.nm]; saveD(d); });
+document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.nm) return; const d = D(); d.NM = d.NM || {}; d.NMc = d.NMc || {}; d.NMc[t.dataset.nm] = 1; const v = t.value.trim(); if (v) d.NM[t.dataset.nm] = v; else delete d.NM[t.dataset.nm]; saveD(d); });
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
@@ -342,6 +342,8 @@ function backupSoon(){ clearTimeout(bakT); bakT = setTimeout(async () => { if (!
 async function proof(pin){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ie-chair|' + C.ckey + '|' + pin)); return Array.from(new Uint8Array(d), x => x.toString(16).padStart(2,'0')).join(''); }
 function onLink(m){
   if (m.t === 'paired' && waitPair && m.nonce === waitPair.nonce) { const w = waitPair; waitPair = null; w.done(m); }
+  if (m.t === 'names' && m.names) { const d = D(); d.NM = d.NM || {}; d.NMc = d.NMc || {}; let ch = false;      // names the players gave on their phones; a name the Chairman typed wins
+    Object.entries(m.names).forEach(([s, v]) => { v = String(v).slice(0, 40); if (!d.NMc[s] && d.NM[s] !== v) { d.NM[s] = v; ch = true; } }); if (ch) saveD(d); }
   if (m.t === 'conf' && m.c && m.c.id) { const d = D(); d.CF = d.CF || {}; if (!d.CF[m.c.id]) { d.CF[m.c.id] = Object.assign({ ok: null }, m.c); saveD(d); renderChamber(); } }
   if (m.t === 'closed' && !document.querySelector('.closedbar')) document.body.insertAdjacentHTML('afterbegin', '<div class="closedbar">The clock has closed the Port: the Decade is over. Thank you, Chairman. The scores stay here until you sign out (Setup).</div>');
   if (m.t === 'state') { if (ST && m._at && ST._at && m._at < ST._at) return; const first = !ST; ST = m;
@@ -616,6 +618,7 @@ const SETUP = p => [
     ['insrec', 'Note below whether <b>Insurance</b> was dealt, and into which Warehouse. Only you and this device know: the room is never told.'],
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
+    ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their phone shows each proclamation, privately, when its cue comes.'],
     ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately, with a Reference Sheet. Not even you know which is which (unless you kept one aside for a skilled player).`],
     ['fmsheet', 'Keep the <b>Force Majeure sheets</b> (or the board) <b>covered</b>. They are shown only at the Honour of the Pin, after Year One.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
@@ -791,7 +794,7 @@ function renderScores(r){
       : `<div class="box"><h3>The Brass Torch</h3><p class="t" style="font-size:20px">Warehouse ${A.torch.seats.join(' & ')}</p>${r.torchPick ? '<p class="muted">Chosen by a show of hands.</p>' : ''}</div>
       <div class="box"><h3>4 · The Decade in Review</h3><p class="muted">When your scoring is complete: the run-through of the whole game on the iPad, year by year, with the gossip and the confessions you approved. Then the Register.</p>
         <details style="margin-top:8px"${Object.keys(D().NM || {}).length ? '' : ' open'}><summary>The Industrialists' names (optional)</summary>
-          <p class="muted" style="margin:6px 0">Their persona names, shown as each Industry is introduced and in the Register.</p>
+          <p class="muted" style="margin:6px 0">Their persona names, shown as each Industry is introduced and in the Register. Names the players gave on their phones are filled in already; change any you like.</p>
           ${Object.keys(r.W).map(Number).sort((a, b) => a - b).map(s => `<div class="row" style="margin-top:6px;align-items:center"><span class="t" style="width:34px;text-align:center">${s}</span><input class="nmIn" data-nm="${s}" maxlength="40" value="${esc((D().NM || {})[s] || '')}" placeholder="${IND[r.W[s].ind] ? IND[r.W[s].ind].name : ''}" style="flex:1;min-height:42px;border-radius:8px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px 'Crimson Text',serif;padding:0 10px"></div>`).join('')}
         </details>
         <p style="margin-top:8px" id="rvRtNext"></p>

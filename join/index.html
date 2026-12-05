@@ -119,6 +119,8 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .confess[hidden]{display:none}
 .confess>div{width:100%;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .confess textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:18px/1.4 "Crimson Text",serif;padding:12px;resize:vertical}
+.confess input{width:100%;min-height:52px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:20px "Crimson Text",serif;padding:0 12px}
+.btn.herald{background:linear-gradient(#e9c46a,#a8742a);color:#2a1606;border-color:#f2d48a;box-shadow:0 0 18px rgba(242,212,138,.55)}
 .confess .cnt{font-size:13px;color:#a88452;text-align:right}
 .notice{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.9);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 .notice>div{display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -243,9 +245,11 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <p class="how" id="wMsg"></p>
   <div class="facts" id="wFacts"><div><b id="fBefore">–</b><span id="fBeforeL">Calls before yours</span></div><div><b id="fLeft">10</b><span>Calls left in the Decade</span></div></div>
   <button class="btn" id="bArm">Begin the watch</button>
+  <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Codex <span class="badge" id="cBadge" hidden></span></button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
+  <button class="textbtn" id="bName">Your name</button>
   <div class="lnk" id="wLink"></div>
   <button class="textbtn" id="bWFly">Fly to my Warehouse</button>
 </section>
@@ -292,6 +296,14 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 </section>
 <div class="demo-note" id="revNote">Rev 0.4</div>
 <button class="sound" id="bSound" hidden>🔊 Tap for sound</button>
+<div class="confess" id="nameBox" hidden><div>
+  <div class="kick">For the Chairman and the Register</div>
+  <div class="t" style="font-size:24px">How shall the Port call you?</div>
+  <p class="how">Your own name, or the name of your persona. The Chairman sees it, and it is told with your Warehouse when the Decade is reviewed. Nobody in the Chamber sees it before then.</p>
+  <input id="nmText" maxlength="30" autocomplete="off" placeholder="e.g. Lady Ada Brasswick">
+  <div class="cnt" id="nmCnt">30 left</div>
+  <div class="row"><button class="btn ghost" id="nmSkip">Not now</button><button class="btn" id="nmSave">This is my name</button></div>
+</div></div>
 <div class="confess" id="confess" hidden><div>
   <div class="kick">For the Chairman alone</div>
   <div class="t" style="font-size:24px">A confession</div>
@@ -355,12 +367,13 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.26';
+const REV = '0.27';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const HOURS16 = 16*3600e3;
 const hash = new URLSearchParams(location.hash.slice(1));
+const HSCAN = !!hash.get('h') && hash.get('h') === IE.HERALD;      // the Herald's card was just scanned
 // the Chairman's own device checking a Pass with its camera app: hand the Pass to the Chairman's page, which shows its number
 { const ch = store.get('ie-chair'), t = hash.get('t');
   if (t && ch && ch.dev && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
@@ -374,14 +387,14 @@ const PASS = IE.passOf(PASSTOKEN);
 const BADPASS = !!hash.get('t') && !PASS;
 let dev = store.get('ie-dev'); if (!dev) { dev = IE.Link.newId(); store.set('ie-dev', dev); }
 const held = () => { const h = store.get('ie-seat'); return h && h.g === GAME ? h : null; };
-const DEMO = hash.has('demo') || (!hash.get('g') && !hash.get('t') && !held());
+const DEMO = hash.has('demo') || (!hash.get('g') && !hash.get('t') && !hash.get('h') && !held());
 document.body.classList.toggle('demo', DEMO);
 $('revNote').textContent = 'Rev ' + REV + (DEMO ? ' · demo' : '') + (IE.Link.local() ? ' · local relay' : '');
 // a scan may land in a tab that already has this page open: only the #code changes and the page
 // does not reload by itself, so reload it to read the new code
-addEventListener('hashchange', () => { if (/[#&](t|g)=/.test(location.hash)) location.reload(); });
+addEventListener('hashchange', () => { if (/[#&](t|g|h)=/.test(location.hash)) location.reload(); });
 // keep the code out of the address bar once read
-if (hash.get('t') || hash.get('g')) history.replaceState(null, '', location.pathname + location.search);
+if (hash.get('t') || hash.get('g') || hash.get('h')) history.replaceState(null, '', location.pathname + location.search);
 
 /* sound needs one touch on phones; the page may have been opened by the camera */
 const soundOn = () => { const a = ac(); return !!a && a.state === 'running'; };
@@ -400,11 +413,65 @@ function onLink(m){
   if (m.t === 'state') onState(m);
   if (m.t === 'closed') portClosed();
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
+  if (m.t === 'heraldok' && m.dev === dev) heraldSent = true;
+  if (m.t === 'unherald' && m.dev === dev && isHerald()) { store.set('ie-herald', null); $('bHerald').hidden = true; info('The Herald\'s card has moved', 'Another phone has scanned the Herald\'s card, so the proclamations will show there now.'); }
+  if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
     $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
-$('bNotice').addEventListener('click', () => { $('notice').hidden = true; show('sScan'); renderPicker(); });
+$('bNotice').addEventListener('click', () => { $('notice').hidden = true;
+  if ($('notice').dataset.k === 'info') { $('notice').dataset.k = ''; if (held()) { toWatch(); heraldCue(true); } return; }
+  show('sScan'); renderPicker(); });
+/* a plain message that leaves the player where they were */
+function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.querySelector('.t').textContent = title; n.querySelector('.how').innerHTML = text; $('bNotice').textContent = btn || 'Understood'; n.hidden = false; }
+
+/* ---------- the Herald's phone ----------
+   The Herald scans the Herald's card after joining. From then on, when the Port clock waits on a proclamation
+   (before Years One, Two, Three, Five, Six and Ten, and at the end), this phone alone opens it to be read aloud.
+   The other phones receive each proclamation in their Codex once the year it belongs to has opened, as before. */
+const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
+let heraldSent = false;
+const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
+const CUE_PAGES = { p1: [6,7,8,9,10], p2: [11,12,13,14,15], p3: [16], p4: [17], p5: [18], p6: [19], p7: [20] };
+const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · The Honour of the Pin', p3: 'Proclamation III · The Warning',
+  p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
+const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
+function heraldCue(fresh){
+  if (!isHerald() || !held()) { $('bHerald').hidden = true; return; }
+  const c = cueNow(); $('bHerald').hidden = !c;
+  if (!c) return;
+  $('bHerald').textContent = 'Herald · read ' + CUE_NAME[c].split(' · ')[0];
+  const had = myPages(), add = CUE_PAGES[c].filter(p => !had.includes(p));
+  if (add.length) { store.set(gkey('ie-pages'), had.concat(add).sort((a, b) => a - b)); setTimeout(keepPages, 800); }
+  if (!$('notice').hidden || (!$('alarm').hidden && $('alarm').dataset.kind !== 'herald')) return;   // after the notice or another alarm is closed
+  const done = store.get(gkey('ie-hcue')) || [];
+  if (!done.includes(c)) {
+    done.push(c); store.set(gkey('ie-hcue'), done);
+    ALARMS.herald = { kick: 'Your cue, Herald', title: CUE_NAME[c].replace(' · ', '<br>'), cls: 'title', auto: 0, btn: 'Read it now',
+      text: c === 'p7' ? 'Read it aloud to the Chamber when the Chairman is ready. Then all pass the Iron Gate.'
+          : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber.'
+          : 'Read it aloud to the Chamber. Then open the year on the Port clock with the Herald\'s PIN.' };
+    $('alarm').dataset.cue = c; alarm('herald');
+  }
+}
+$('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) openCodex(c); });
+function heraldScanned(){
+  if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the iPad) and your Order Pass first, then scan the Herald\'s card again.'); return; }
+  store.set('ie-herald', { g: GAME, at: Date.now() });
+  info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: the others receive each proclamation in their Codex once its year has opened.', 'Very good');
+  sendHerald();
+}
+async function sendHerald(){ await linkReady; if (LINK && isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 }); }
+
+/* ---------- the player's name: asked once, after the fly-over; changeable later ---------- */
+const myName = () => store.get(gkey('ie-name'));
+function askName(){ $('nmText').value = myName() || ''; $('nmCnt').textContent = (30 - $('nmText').value.length) + ' left'; $('nameBox').hidden = false; setTimeout(() => $('nmText').focus(), 50); }
+$('nmText').addEventListener('input', () => { $('nmCnt').textContent = (30 - $('nmText').value.length) + ' left'; });
+$('nmSkip').addEventListener('click', () => { if (myName() == null) store.set(gkey('ie-name'), ''); $('nameBox').hidden = true; renderWatch(); });
+$('nmSave').addEventListener('click', () => { const v = $('nmText').value.trim().slice(0, 30); store.set(gkey('ie-name'), v); store.set(gkey('ie-name-sent'), false); $('nameBox').hidden = true; sendName(); if (v) toast('The Port will know you as ' + v); renderWatch(); });
+$('bName').addEventListener('click', askName);
+async function sendName(){ const h = held(), v = myName(); if (!h || v == null) return; await linkReady; if (LINK) LINK.send({ t: 'name', seat: h.seat, dev, name: v, nonce: IE.Link.newId() }); }
 /* a confession: one line to the Chairman, through the Port clock; told at the review only if the Chairman approves it */
 let confWait = null;
 $('bConfess').addEventListener('click', () => { $('confess').hidden = false; $('cfText').focus(); });
@@ -593,6 +660,7 @@ function renderWatch(){
   $('bConfess').hidden = !(reg && titled);
   $('bStock').textContent = 'In Stock' + (lgList('stock').length ? ' · ' + lgList('stock').length : '');
   $('bOrder').textContent = 'On Order' + (lgList('order').length ? ' · ' + lgList('order').length : '');
+  $('bName').textContent = myName() ? 'Your name: ' + myName() : 'Give your name';
   $('wLink').textContent = linkState() ? 'Linked to the Port' : 'Reaching the Port…'; $('wLink').classList.toggle('live', linkState());
 }
 
@@ -609,8 +677,9 @@ function onState(m){
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);
-    if (fresh && prevST) { alarm('title'); renderWatch(); return; }
+    if (fresh && prevST) { alarm('title'); renderWatch(); heraldCue(fresh); return; }
   }
+  heraldCue(fresh);
   if (fresh && prevST) {
     if (k.inPort && !before.inPort) alarm('enter');
     else if (before.inPort && !k.inPort) alarm('out');
@@ -644,15 +713,18 @@ function alarm(kind){
   try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
   clearTimeout(alarmTimer); if (a.auto) alarmTimer = setTimeout(() => $('alarm').hidden = true, a.auto*1000);
 }
-$('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); });
+$('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); if (kind === 'herald') openCodex($('alarm').dataset.cue); else setTimeout(() => heraldCue(true), 400); });
 let toastT = null;
 function toast(t){ $('toast').dataset.undo = ''; $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 6000); renderWatch(); }
 $('toast').addEventListener('click', () => { $('toast').hidden = true; if ($('toast').dataset.undo) { $('toast').dataset.undo = ''; undoRemove(); } else openCodex(); });
 
 function stayAwake(){ IEAwake.start(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (armed) stayAwake(); hello(); } });
-const hello = () => { if (LINK) LINK.send({ t: 'hello' }); };
-function toWatch(){ $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sWatch'); renderWatch(); hello(); }
+const hello = () => { if (!LINK) return; LINK.send({ t: 'hello' });
+  if (isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 });
+  if (held() && myName() && !store.get(gkey('ie-name-sent'))) sendName(); };
+function toWatch(){ $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sWatch'); renderWatch(); hello();
+  if (myName() == null && $('notice').hidden) setTimeout(askName, 600); }
 function arm(){ wake(); armed = true; stayAwake(); softChime(true); renderWatch(); hello(); }
 $('bWatch').addEventListener('click', () => { toWatch(); arm(); });
 $('bArm').addEventListener('click', arm);
@@ -669,9 +741,9 @@ function callMe(m){
 }
 
 /* the Codex: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
-function openCodex(){
+function openCodex(start){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
-  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players,
+  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players, start: typeof start === 'string' ? start : undefined,
     onSeen(p){ const seen = store.get(gkey('ie-seen')) || []; if (!seen.includes(p)) { seen.push(p); store.set(gkey('ie-seen'), seen); } },
     onClose(){ renderWatch(); } });
 }
@@ -752,6 +824,8 @@ $('bRestart').addEventListener('click', () => { $('sFly').classList.remove('arri
 if (PASS) present(PASS);
 else if (BADPASS) { show('sGate'); gateView('no', 'That code is not an Order Pass of the Port.'); $('bPresent').hidden = true; }
 else if (!DEMO && !hash.get('g')) { if (held()) toWatch(); else { show('sScan'); renderPicker(); } }
+if (HSCAN) heraldScanned();
+else if (hash.get('h')) info('Not the Herald\'s card', 'That code is not the Herald\'s card of the Port.');
 $('fSecret').innerHTML = '<b>Your first secret.</b> Tell no one your number, not by word or look, until it is called and you report to the Iron Gate.'
   + '<small>Scanned the wrong Pass? Scan the right one with your camera before the Chairman opens Year One.</small>';
 
