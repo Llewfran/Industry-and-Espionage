@@ -129,6 +129,9 @@ details p{padding:0 14px 12px}
 .sc td.s{font:900 20px "Cinzel Decorative",serif;color:var(--brass-l);text-align:right}
 .sc tr.torch td{background:rgba(242,212,138,.12)}
 /* the two prompts of every Call: the In-Hand check (first 15 s) and the draw (last 15 s) */
+.procdial{position:relative;width:220px;height:220px;margin:6px auto}.procdial svg{width:100%;height:100%}
+#procT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 54px Cinzel,serif;color:#f2d48a}
+.procban{border-color:#e9c46a;box-shadow:0 0 16px rgba(233,196,106,.25)}
 .prompt{position:fixed;inset:0;z-index:25;background:radial-gradient(ellipse at 50% 30%,#3a2210,#0b0603 80%);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .prompt .pbar{position:sticky;top:0;width:100%;height:6px;border-radius:3px;background:rgba(201,151,63,.2);overflow:hidden;flex:none}
 .prompt .pbar i{display:block;height:100%;background:var(--brass-l);transform-origin:left;transition:transform .25s linear}
@@ -178,6 +181,7 @@ details p{padding:0 14px 12px}
 
   <!-- THE CALL -->
   <section class="tab on" id="tabPort">
+    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five sweep and Proclamation V: lead every Industrialist into the Port for one minute.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
     <div class="box">
       <h3>In Port</h3>
       <div class="row" style="justify-content:space-between"><div class="big" id="pSeat">–</div><label class="muted"><input type="checkbox" id="pFollow" checked> Follow the clock</label></div>
@@ -200,7 +204,10 @@ details p{padding:0 14px 12px}
       <button class="btn red wide" id="kEnd">End the year now</button>
     </div>
     <p class="muted" style="margin-top:10px" id="kNote"></p>
-    <div class="box" style="margin-top:14px"><h3>Port gossip</h3>
+    <div class="box" style="margin-top:14px"><h3>The Silent Procession</h3>
+      <p class="muted">Between Year Five and Year Six. Everyone enters the Port and stands in silence for one minute, looking at the Production Lines. Notes may be taken; nothing is touched. A whistle starts it and a whistle ends it.</p>
+      <button class="btn wide" id="procOpen2">The Procession timer</button></div>
+    <div class="box"><h3>Port gossip</h3>
       <p class="muted">Shown in the Chamber on the Port clock and on every phone. Set the theme, the pace, the excitement. Never a secret: no numbers, no names, no Industries.</p>
       <div class="gpre" id="gPre"></div>
       <textarea id="gText" maxlength="140" placeholder="Rumour has it…"></textarea>
@@ -243,6 +250,17 @@ details p{padding:0 14px 12px}
 </nav>
 
 <div class="prompt" id="prompt" hidden></div>
+<div class="prompt" id="oProc" hidden>
+  <div class="kick" style="font:700 12px Cinzel,serif;letter-spacing:.3em;color:#c9973f;margin-top:10px">Between Year Five and Year Six</div>
+  <h2 style="font:700 26px Cinzel,serif;color:#f2d48a;margin:4px 0">The Silent Procession</h2>
+  <p class="muted" id="procHow" style="max-width:420px">When everyone stands inside the Port, blow the whistle. They look in silence for one minute; notes may be taken; nothing is touched. At the whistle they return to the Chamber.</p>
+  <div class="procdial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#3a2610" stroke-width="12"/><circle id="procArc" cx="100" cy="100" r="88" fill="none" stroke="#e9c46a" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="0"/></svg><div id="procT">1:00</div></div>
+  <p id="procSay" style="font:italic 18px 'Crimson Text',serif;color:#f3e3bd;min-height:26px"></p>
+  <div class="row" id="procAdj" style="gap:8px"><button class="btn ghost" id="procLess">−15 s</button><button class="btn ghost" id="procMore">+15 s</button></div>
+  <button class="btn wide" id="procGo">Blow the whistle · begin</button>
+  <button class="btn ghost wide" id="procStop" hidden>End it now</button>
+  <button class="btn ghost wide" id="procClose">Close</button>
+</div>
 <!-- checking an Order Pass: the number, large, on this device only -->
 <div class="prompt" id="oPassChk" hidden>
   <div class="kick" style="margin-top:8vh">Order Pass</div>
@@ -585,6 +603,44 @@ function bell(){                       // a small brass bell: a few struck parti
   const t = AC.currentTime + 0.02, f = 660;
   [[1, 0.22, 2.4], [2.0, 0.12, 1.6], [2.76, 0.09, 1.2], [5.4, 0.05, 0.7], [0.5, 0.06, 2.8]].forEach(([r, v, d]) => tone(f * r, t, d, v));
 }
+/* the steam whistle: three pipes in a chord, a breath of steam, a little waver */
+function whistle(len){
+  if (!audio() || AC.state !== 'running') return;
+  const a = AC, t = a.currentTime + 0.03, L = len || 1.8, out = a.createGain();
+  out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.5, t + 0.09); out.gain.setValueAtTime(0.5, t + L - 0.25); out.gain.exponentialRampToValueAtTime(0.0001, t + L);
+  out.connect(a.destination);
+  const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 5.5; lg.gain.value = 4; lfo.connect(lg);
+  [[587, .34], [740, .28], [880, .24], [1174, .08]].forEach(([f, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12); lg.connect(o.frequency); g.gain.value = v; o.connect(g).connect(out); o.start(t); o.stop(t + L + 0.05); });
+  const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * (L + 0.1), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const bp = a.createBiquadFilter(), ng = a.createGain(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.8; ng.gain.value = 0.07; n.buffer = b; n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t + L + 0.05);
+  lfo.start(t); lfo.stop(t + L + 0.05);
+}
+/* ---------- the Silent Procession: one minute in the Port, a whistle to begin and a whistle to end ---------- */
+let procSec = 60, procEnd = 0, procTimer = null;
+function procDraw(left){
+  const sec = Math.max(0, Math.ceil(left)); $('procT').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  $('procArc').setAttribute('stroke-dashoffset', String(553 * (1 - Math.max(0, left) / procSec)));
+}
+function procShow(){ audio(); if (!procEnd) { procDraw(procSec); $('procSay').textContent = ''; } $('oProc').hidden = false; }
+function procTick(){
+  const left = (procEnd - Date.now()) / 1000; procDraw(left);
+  if (left <= 10 && left > 9.7 && soundOn) bell();
+  if (left <= 0) procFinish();
+}
+function procFinish(){
+  clearInterval(procTimer); procTimer = null; procEnd = 0; whistle(2.4); if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+  procDraw(0); $('procSay').textContent = 'The Procession is over. Lead them back to the Chamber.';
+  $('procGo').hidden = false; $('procGo').textContent = 'Again'; $('procStop').hidden = true; $('procAdj').hidden = false;
+  const d = D(); d.PROC = { at: Date.now(), sec: procSec }; saveD(d); renderProcBan();
+}
+$('procGo').onclick = () => { audio(); whistle(0.9); procEnd = Date.now() + procSec * 1000; $('procSay').textContent = 'Silence. Look, and remember.'; $('procGo').hidden = true; $('procStop').hidden = false; $('procAdj').hidden = true; clearInterval(procTimer); procTimer = setInterval(procTick, 200); };
+$('procStop').onclick = () => procFinish();
+$('procLess').onclick = () => { procSec = Math.max(30, procSec - 15); procDraw(procSec); };
+$('procMore').onclick = () => { procSec = Math.min(180, procSec + 15); procDraw(procSec); };
+$('procClose').onclick = () => { $('oProc').hidden = true; };   // the timer runs on, and still whistles
+$('procOpen1').onclick = procShow; $('procOpen2').onclick = procShow;
+function renderProcBan(){ const d = D(); $('procBan').hidden = !(ST && ST.phase === 'locked' && ST.year === 6 && !d.PROC); }
+setInterval(renderProcBan, 1500);
 let shownBell = null;
 function watchPrompts(){
   if (!ST || ST.phase !== 'call' || ST.paused || !ST.inPort || $('app').hidden) return;
@@ -892,7 +948,7 @@ const RULES = [
   ['Landsides and the sweep', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse.'],
   ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Land may be seen inside Ironreach.'],
   ['Counsel', 'In the Chamber you speak only for all to hear. A private question may be put in the Port, on their own Call; answer at your discretion: “Is this allowed?”, never “Is this wise?”'],
-  ['The Silent Procession', 'Silence, hands at rest, keep walking. An offender is sent back alone; the Herald names them on the return.'],
+  ['The Silent Procession', 'Everyone stands in the Port for one minute (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone; the Herald names them on the return.'],
   ['Iron Pacts', 'One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after calamities; if either is at 0, both score 0.'],
   ['The Brass Torch', 'Iron Pact partners at the top share it. An individual beats an equal Pact. Individuals tied: fewest cards (Warehouse + Production Line), then a show of hands by the others; you do not vote.']];
 /* signing out: tell the clock to release this device, then forget everything on it */
