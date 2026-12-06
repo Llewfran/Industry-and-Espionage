@@ -1062,7 +1062,7 @@ async function heraldOpens(m){
 /* a player's name, given on their phone (their own or their persona): for the Chairman and the Decade in Review, never shown in the Chamber before */
 function takeName(m){
   const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev) return;
-  S.names = S.names || {}; const v = String(m.name || '').trim().slice(0, 30);
+  S.names = S.names || {}; const v = String(m.name || '').trim().slice(0, 40);
   if (v) S.names[+m.seat] = v; else delete S.names[+m.seat];
   save(); LINK.send({ t: 'named', dev: m.dev, nonce: m.nonce });
   if (CLINK) CLINK.send({ t: 'names', names: S.names });

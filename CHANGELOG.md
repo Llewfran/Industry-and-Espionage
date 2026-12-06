@@ -52,6 +52,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.31 | 6 Dec 2026 | **The name maker**: on the name screen, *A gentleman*, *A lady* or *Surprise me* fills the box with a Brasshaven name (a title, a Christian name and a foundry surname, now and then double-barrelled, e.g. Inspector Rupert Bellowick, Duchess Perpetua Emberbottom). Each tap gives a new one; the player may edit it, use their own, or leave it blank. Names may now be up to 40 characters (the Year Clock keeps 40) |
 | 0.30 | 6 Dec 2026 | Canon v1.11a in the phone Codex: the Philanthropist and the Pawnbroker lay in Year Five and may stop from Year Six (Scoring Reference); lines are public from Year Six (Proclamation V). Offline cache v6 |
 | 0.29 | 6 Dec 2026 | Canon v1.11: the phone Codex rebuilt (the Welcome no longer says which Industries are left out; the four Industries that stand alone; the foundation may lie anywhere in the Line; the new Great Reveal; the Scoring Reference with the three tiers, the Pawnbroker and the Detective Agency). The Trade Register lists the Pawnbroker and the Detective Agency. Offline cache v5 |
 | 0.28 | 5 Dec 2026 | **Herald · open Year …**: while the Port waits between years (Years Two to Ten), the Herald's phone shows a gold button that asks for the Herald's PIN and opens the year on the Port clock |

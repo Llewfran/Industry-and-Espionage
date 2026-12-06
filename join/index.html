@@ -139,6 +139,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .facts div{min-width:120px;padding:8px 12px;border:1px solid #6b4517;border-radius:12px;background:rgba(201,151,63,.07);display:flex;flex-direction:column;align-items:center}
 .facts b{font:900 26px/1.1 "Cinzel Decorative",serif;color:var(--brass-l)}
 .facts span{font:600 11px "Cinzel",serif;letter-spacing:.1em;text-transform:uppercase;color:#b48a45;text-align:center}
+.nmGen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0 2px}.nmGen span{width:100%;text-align:center;font:italic 15px "Crimson Text",serif;color:#c9a35a}.nmGen .btn{padding:8px 12px;font-size:14px;min-height:0}
 .textbtn{background:none;border:0;color:#9c7a45;font:italic 15px "Crimson Text",serif;text-decoration:underline;cursor:pointer;padding:6px}
 .badge{display:inline-block;min-width:22px;padding:1px 6px;margin-left:6px;border-radius:11px;background:#b5372e;color:#fff;font:700 13px "Cinzel",serif}
 .atimer{font:900 46px/1 "Cinzel Decorative",serif;color:#2a1606}
@@ -301,8 +302,10 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="kick">For the Chairman and the Register</div>
   <div class="t" style="font-size:24px">How shall the Port call you?</div>
   <p class="how">Your own name, or the name of your persona. The Chairman sees it, and it is told with your Warehouse when the Decade is reviewed. Nobody in the Chamber sees it before then.</p>
-  <input id="nmText" maxlength="30" autocomplete="off" placeholder="e.g. Lady Ada Brasswick">
-  <div class="cnt" id="nmCnt">30 left</div>
+  <input id="nmText" maxlength="40" autocomplete="off" placeholder="Your name, or leave it blank">
+  <div class="nmGen"><span>Or let Brasshaven name you:</span>
+    <button class="btn ghost" data-gen="m">A gentleman</button><button class="btn ghost" data-gen="f">A lady</button><button class="btn ghost" data-gen="x">Surprise me</button></div>
+  <div class="cnt" id="nmCnt">40 left</div>
   <div class="row"><button class="btn ghost" id="nmSkip">Not now</button><button class="btn" id="nmSave">This is my name</button></div>
 </div></div>
 <div class="confess" id="hPinBox" hidden><div>
@@ -376,7 +379,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.30';
+const REV = '0.31';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -499,10 +502,34 @@ async function sendHerald(){ await linkReady; if (LINK && isHerald() && !heraldS
 
 /* ---------- the player's name: asked once, after the fly-over; changeable later ---------- */
 const myName = () => store.get(gkey('ie-name'));
-function askName(){ $('nmText').value = myName() || ''; $('nmCnt').textContent = (30 - $('nmText').value.length) + ' left'; $('nameBox').hidden = false; setTimeout(() => $('nmText').focus(), 50); }
-$('nmText').addEventListener('input', () => { $('nmCnt').textContent = (30 - $('nmText').value.length) + ' left'; });
+function askName(){ $('nmText').value = myName() || ''; $('nmCnt').textContent = (40 - $('nmText').value.length) + ' left'; $('nameBox').hidden = false; setTimeout(() => $('nmText').focus(), 50); }
+$('nmText').addEventListener('input', () => { $('nmCnt').textContent = (40 - $('nmText').value.length) + ' left'; });
+/* the name maker: a title, a Christian name and a surname from the foundries and back streets of Brasshaven.
+   Each tap gives a new one; the player may still edit it, or clear it. */
+const NG = {
+  tm: ['Lord', 'Sir', 'Captain', 'Professor', 'Doctor', 'Colonel', 'Baron', 'Admiral', 'Commodore', 'Mr', 'Reverend', 'Inspector', 'Count', 'Major'],
+  tf: ['Lady', 'Dame', 'Madame', 'Professor', 'Doctor', 'Countess', 'Baroness', 'Miss', 'Mrs', 'Captain', 'Duchess', 'Matron', 'Inspector', 'Lady'],
+  fm: ['Ambrose', 'Barnaby', 'Cornelius', 'Erasmus', 'Fitzwilliam', 'Horatio', 'Ignatius', 'Jasper', 'Lucius', 'Mortimer', 'Octavius', 'Percival', 'Quentin',
+       'Rupert', 'Silas', 'Thaddeus', 'Ulysses', 'Wendell', 'Zebedee', 'Alaric', 'Bartholomew', 'Cuthbert', 'Phineas', 'Septimus', 'Leopold', 'Augustin', 'Mordecai', 'Hezekiah'],
+  ff: ['Adelaide', 'Beatrix', 'Clementine', 'Delphine', 'Euphemia', 'Florentine', 'Henrietta', 'Isadora', 'Lavinia', 'Millicent', 'Ophelia', 'Philippa', 'Rosalind',
+       'Seraphina', 'Theodora', 'Ursula', 'Violetta', 'Wilhelmina', 'Araminta', 'Cordelia', 'Ermengarde', 'Hortensia', 'Prudence', 'Temperance', 'Perpetua', 'Drusilla', 'Hepzibah', 'Lucinda'],
+  s1: ['Brass', 'Cog', 'Copper', 'Gear', 'Steam', 'Rivet', 'Soot', 'Ember', 'Tinker', 'Quill', 'Thistle', 'Grim', 'Crank', 'Bellow', 'Lantern', 'Pewter', 'Ash',
+       'Smog', 'Whistle', 'Bolt', 'Gaslight', 'Clinker', 'Spindle', 'Ratchet', 'Furnace', 'Tallow', 'Cinder', 'Sprocket', 'Kettle', 'Mercury'],
+  s2: ['wick', 'worth', 'shaw', 'bottom', 'wright', 'ington', 'by', 'croft', 'hollow', 'field', 'thorne', 'ford', 'more', 'combe', 'well', 'stone', 'hurst', 'lock', 'gate', 'ridge']
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function makeName(g){
+  if (g === 'x') g = Math.random() < .5 ? 'm' : 'f';
+  const sur = () => { const a = pick(NG.s1), b = pick(NG.s2); return a + (a.endsWith(b[0]) ? b.slice(1) : b); };
+  let s = sur(); if (Math.random() < .2) s += '-' + sur();       // now and then, a double-barrelled family
+  let n = pick(g === 'm' ? NG.tm : NG.tf) + ' ' + pick(g === 'm' ? NG.fm : NG.ff) + ' ' + s;
+  return n.length <= 40 ? n : makeName(g);
+}
+document.querySelectorAll('[data-gen]').forEach(b => b.addEventListener('click', () => {
+  $('nmText').value = makeName(b.dataset.gen); $('nmCnt').textContent = (40 - $('nmText').value.length) + ' left';
+}));
 $('nmSkip').addEventListener('click', () => { if (myName() == null) store.set(gkey('ie-name'), ''); $('nameBox').hidden = true; renderWatch(); });
-$('nmSave').addEventListener('click', () => { const v = $('nmText').value.trim().slice(0, 30); store.set(gkey('ie-name'), v); store.set(gkey('ie-name-sent'), false); $('nameBox').hidden = true; sendName(); if (v) toast('The Port will know you as ' + v); renderWatch(); });
+$('nmSave').addEventListener('click', () => { const v = $('nmText').value.trim().slice(0, 40); store.set(gkey('ie-name'), v); store.set(gkey('ie-name-sent'), false); $('nameBox').hidden = true; sendName(); if (v) toast('The Port will know you as ' + v); renderWatch(); });
 $('bName').addEventListener('click', askName);
 async function sendName(){ const h = held(), v = myName(); if (!h || v == null) return; await linkReady; if (LINK) LINK.send({ t: 'name', seat: h.seat, dev, name: v, nonce: IE.Link.newId() }); }
 /* a confession: one line to the Chairman, through the Port clock; told at the review only if the Chairman approves it */
