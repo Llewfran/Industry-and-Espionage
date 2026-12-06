@@ -29,6 +29,11 @@ h1,.t{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.06em;color:var(
 h1{font-size:clamp(26px,4.2vw,44px);line-height:1.05;text-wrap:balance}
 .sub{font-style:italic;color:#d9c08c;text-align:center;font-size:clamp(17px,2.2vw,22px);max-width:40em}
 .kick{font-family:"Cinzel",serif;font-size:14px;letter-spacing:.32em;text-transform:uppercase;color:var(--brass)}
+.ylen{font:600 clamp(18px,2.4vw,26px) "Cinzel",serif;letter-spacing:.08em;color:#e8d6ae;margin:1.2vh 0 .4vh}
+.ylen b{font:900 clamp(46px,7vw,88px)/1 "Cinzel",serif;color:#f2d48a;margin-left:.35em;vertical-align:-.12em;text-shadow:0 2px 0 #3a2210,0 0 24px rgba(242,212,138,.35)}
+.ylen.small{font-size:15px;margin:.4vh 0}.ylen.small b{font-size:34px;margin-left:.25em}
+.pacetbl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 22px;margin-top:2px;grid-column:1/-1;width:100%;font:14px "Crimson Text",serif;color:#5a3410}
+.pacetbl span{display:flex;justify-content:space-between}.pacetbl i{font-style:normal}.pacetbl b{color:#2a1606;font:700 15px "Cinzel",serif}
 .brass{background:linear-gradient(180deg,#f6dc96 0%,#c99a45 42%,#8d5e1f 100%);color:#2a1606;border:2px solid #3b210b;
   box-shadow:inset 0 0 0 2px #f7e3ad,inset 0 0 12px rgba(60,30,5,.5),0 4px 12px rgba(0,0,0,.55)}
 button{font:700 18px "Cinzel",serif;letter-spacing:.06em;border-radius:12px;min-height:56px;padding:0 26px;cursor:pointer}
@@ -367,9 +372,10 @@ body.dial-gauge .steam{display:block}
     <p class="sub" style="color:#5a3a1a;margin:6px auto 8px">Set by the Chairman before the Welcome.</p>
     <div class="field"><label>Initiates<small>Warehouses in play, 4 to 10</small></label>
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
-    <div class="field"><label>Length of a Call<small>Warning tone 30 seconds before the end</small></label>
-      <div class="step"><button class="brass" data-adj="call:-15" aria-label="Shorter">−</button><output id="oCall">3:00</output><button class="brass" data-adj="call:15" aria-label="Longer">+</button></div></div>
-    <div class="field"><label>Settling time<small>Before the first Call of each year</small></label>
+    <div class="field" style="flex-wrap:wrap"><label>Pace of the Calls<small>Set for each year (warning tone 30 seconds before the end). The Chairman may change a year's Calls during play</small></label>
+      <div class="seg" id="paceSeg"><button data-pace="relaxed">Relaxed</button><button data-pace="standard">Standard</button><button data-pace="brisk">Brisk</button></div>
+      <div id="paceTbl" class="pacetbl"></div></div>
+    <div class="field"><label>Settling time<small>Before the first Call of each year; Year One gets a minute more</small></label>
       <div class="step"><button class="brass" data-adj="settle:-15" aria-label="Shorter">−</button><output id="oSettle">1:00</output><button class="brass" data-adj="settle:15" aria-label="Longer">+</button></div></div>
     <div class="field"><label>Begin at Year<small>Every year’s order is drawn at random</small></label>
       <div class="step"><button class="brass" data-adj="year:-1" aria-label="Earlier">−</button><output id="oYear">1</output><button class="brass" data-adj="year:1" aria-label="Later">+</button></div></div>
@@ -397,6 +403,7 @@ body.dial-gauge .steam{display:block}
   <div class="kick" id="lKick">The Port is being swept</div>
   <h1 id="lTitle">Year One awaits</h1>
   <p class="sub" id="lSub">The Chairman will open the year.</p>
+  <div class="ylen" id="lLen"></div>
   <div class="joinrow" id="lJoin">
     <div class="qr" id="lQr" role="button" aria-label="Show the join code full screen"></div>
     <div class="jtext"><div class="t" id="lJoinT">Initiates, report to the Port</div>
@@ -411,7 +418,7 @@ body.dial-gauge .steam{display:block}
 <!-- RUNNING -->
 <section class="screen" id="sRun">
   <aside class="side" id="side">
-    <div class="status"><div class="t" id="rYear">Year One</div><div class="s" id="rCall">Call 1 of 6</div></div>
+    <div class="status"><div class="t" id="rYear">Year One</div><div class="ylen small" id="rLen"></div><div class="s" id="rCall">Call 1 of 6</div></div>
     <div class="paused-tag">Paused by the Chairman</div>
     <div class="kick">Order of Access</div>
     <div class="railbox" id="railbox"><div class="rail" id="rail"></div></div>
@@ -596,7 +603,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.23';
+const REV = '3.24';
 const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -609,10 +616,11 @@ const CUES = {
   10: 'Proclamation VI, Year Ten. No shipping, and no new card.'
 };
 const KEY = 'ie-yearclock-v1';
-let S = { phase:'setup', players:6, callSec:180, settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
+let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (typeof stateSoon === 'function') stateSoon(); };
 try { const v = JSON.parse(localStorage.getItem(KEY)||'null'); if (v && v.phase) S = Object.assign(S, v); } catch(e){}
 if (S.settleSec===undefined) S.settleSec = 60;
+if (!S.pace) { S.pace = 'standard'; }
 if (!S.dial) S.dial = 'gauge';
 if (!S.hpin) S.hpin = S.pin;
 if (S.cdev === undefined) S.cdev = '';
@@ -807,16 +815,27 @@ $('bReload').addEventListener('click',()=>{ location.replace(location.pathname +
 checkUpdate();
 
 /* ---------- setup ---------- */
+/* ---------- the length of a Call, year by year (6 Dec 2026). Standard: One 2:00, Two 1:45, Three to Four 1:30, Five 3:00,
+   Six to Eight 1:30, Nine 1:45, Ten 1:15. Relaxed: +15 s every year. Brisk: -15 s, except Years One and Five.
+   The Chairman's -15/+15 during play changes the current year only; the next year opens at its own length. ---------- */
+const YEAR_CALL = [0, 120, 105, 90, 90, 180, 90, 90, 90, 105, 75];
+function presetCall(y){ const b = YEAR_CALL[Math.min(10, Math.max(1, y))], p = S.pace || 'standard';
+  return b + (p === 'relaxed' ? 15 : p === 'brisk' && y !== 1 && y !== 5 ? -15 : 0); }
+const settleFor = y => S.settleSec > 0 ? S.settleSec + (y === 1 ? 60 : 0) : 0;
+function renderPace(){
+  document.querySelectorAll('[data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === (S.pace || 'standard')));
+  $('paceTbl').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(y => `<span><i>${WORDS[y]}</i><b>${fmt(presetCall(y))}</b></span>`).join('');
+}
+document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
 function renderSetup(){
   $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin);
   $('sHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Set ✓' : 'Not set'; $('sHPin').classList.toggle('set', !!S.hpin && S.hpin !== S.pin);
   $('bSetHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Herald: change PIN' : 'Herald: choose PIN';
   if (!S.pin && !$('oPin').classList.contains('on')) setTimeout(chairFirst, 200);
-  $('oPlayers').textContent=S.players; $('oCall').textContent=fmt(S.callSec); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
+  $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;
   if (k==='players') S.players = Math.min(10, Math.max(4, S.players+n));
-  if (k==='call') S.callSec = Math.min(600, Math.max(60, S.callSec+n));
   if (k==='settle') S.settleSec = Math.min(180, Math.max(0, S.settleSec+n));
   if (k==='year') S.year = Math.min(10, Math.max(1, S.year+n));
   renderSetup();
@@ -836,6 +855,7 @@ function renderLock(){
   const y = S.year;
   $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman sweeps the Port';
   $('lTitle').textContent = 'Year ' + WORDS[y] + ' awaits';
+  $('lLen').innerHTML = 'Calls this year <b>' + fmt(S.adjYear === y ? S.callSec : presetCall(y)) + '</b>';
   $('lSub').textContent = y===1 ? 'Who is first? Who is last? When every Initiate has reported, the Chairman opens Year One.' : 'A new Order of Access will be drawn when the Herald opens the year.';
   const c = CUES[y]; $('lCue').style.display = c ? 'block':'none'; $('lCueText').textContent = c||'';
   $('bUnlock').textContent = y === 1 ? 'Chairman: open Year One' : 'Herald: open Year ' + WORDS[y];
@@ -845,7 +865,8 @@ $('bUnlock').addEventListener('click',()=> S.year === 1 ? askPin('Chairman: open
 function openYear(){
   S.order = shuffled(S.players); S.seatLock = true; renderSeats();
   S.idx = 0; S.warned=false;
-  if (S.settleSec > 0) { S.phase='settle'; S.endAt = Date.now() + S.settleSec*1000; }
+  if (S.adjYear !== S.year) S.callSec = presetCall(S.year);   // the year's own length, unless the Chairman already changed it
+  if (settleFor(S.year) > 0) { S.phase='settle'; S.endAt = Date.now() + settleFor(S.year)*1000; }
   else { S.phase='call'; S.endAt = Date.now() + S.callSec*1000; }
   save(); yearTone(); keepAwake(); callPhone(S.order[0]);
   render(true);
@@ -887,6 +908,7 @@ function renderRail(deal){
 }
 function renderRun(deal){
   $('rYear').textContent = 'Year ' + WORDS[S.year];
+  $('rLen').innerHTML = 'Calls <b>' + fmt(S.callSec) + '</b>';
   const settling = isSettle();
   $('rCall').textContent = settling ? 'Settling · Call 1 next' : 'Call ' + (S.idx+1) + ' of ' + S.players;
   $('rLbl').textContent = settling ? 'First to the Gate' : 'In Port';
@@ -929,8 +951,9 @@ function advance(silent){
 }
 function endYear(){
   nextBanner(false); $('sRun').classList.remove('warn','paused');
-  S.year++; S.idx=0;
+  S.year++; S.idx=0; S.adjYear = 0;
   S.phase = S.year > 10 ? 'done' : 'locked';
+  if (S.year <= 10) S.callSec = presetCall(S.year);
   if (S.year === 2 && !S.lieG) { S.lieG = true; setTimeout(() => showGossip(LIE_GOSSIP), 8000); }   // before Year Two: the Chairman's word on lies
   save(); render();
 }
@@ -940,9 +963,9 @@ function tick(){
   if (S.phase==='settle' && left <= 0) { startCalls(); return; }
   if (S.phase==='call' && left <= 0) { advance(false); return; }
   $('rTime').textContent = fmt(left);
-  gaugeSet(left, isSettle() ? Math.max(1,S.settleSec) : S.callSec);
+  gaugeSet(left, isSettle() ? Math.max(1,settleFor(S.year)) : S.callSec);
   if (isSettle()) {
-    $('burn').style.strokeDashoffset = C * (1 - Math.max(0,left)/Math.max(1,S.settleSec));
+    $('burn').style.strokeDashoffset = C * (1 - Math.max(0,left)/Math.max(1,settleFor(S.year)));
     $('sRun').classList.remove('warn'); nextBanner(true); return;
   }
   $('burn').style.strokeDashoffset = C * (1 - Math.max(0,left)/S.callSec);
@@ -1002,7 +1025,7 @@ function openMenu(){
   $('mPause').textContent = S.phase==='paused' ? 'Resume' : 'Pause';
   $('mSkip').textContent = isSettle() ? 'Begin Call 1 now' : 'Next Call';
   $('mRestart').textContent = isSettle() ? 'Restart settling' : 'Restart this Call';
-  $('mInfo').textContent = 'Rev ' + REV + ' · Calls last ' + fmt(S.callSec) + ' · settling ' + fmt(S.settleSec) + ' · ' + S.players + ' ' + (S.year>1?'Industrialists':'Initiates') + ' · Year ' + WORDS[Math.min(S.year,10)];
+  $('mInfo').textContent = 'Rev ' + REV + ' · Year ' + WORDS[Math.min(S.year,10)] + ' Calls last ' + fmt(S.callSec) + ' (this year only) · settling ' + fmt(S.settleSec) + ' · ' + S.players + ' ' + (S.year>1?'Industrialists':'Initiates') + ' · Year ' + WORDS[Math.min(S.year,10)];
   // the Review and the Register can be started here too (Chairman's PIN), once the Chairman's device has sent the Decade
   $('mRv').hidden = $('mRg').hidden = !RVD;
   $('oMenu').classList.add('on');
@@ -1026,12 +1049,12 @@ $('mSkip').addEventListener('click',()=>{
   if (S.phase==='paused'){S.phase=S.pausedFrom||'call';$('sRun').classList.remove('paused');}
   closeMenu(); if (st) startCalls(); else advance(false); });
 $('mRestart').addEventListener('click',()=>{
-  const sec = isSettle() ? S.settleSec : S.callSec;
+  const sec = isSettle() ? settleFor(S.year) : S.callSec;
   S.endAt=Date.now()+sec*1000; S.left=sec; S.warned=false; if (!isSettle()) nextBanner(false); save(); closeMenu(); tick(); });
-$('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); save(); openMenu(); });
-$('mLonger').addEventListener('click',()=>{ S.callSec=Math.min(600,S.callSec+15); save(); openMenu(); });
+$('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); S.adjYear=S.year; save(); render(); openMenu(); });
+$('mLonger').addEventListener('click',()=>{ S.callSec=Math.min(600,S.callSec+15); S.adjYear=S.year; save(); render(); openMenu(); });
 $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!isSettle()) portOpen(S.order[S.idx], null); endYear(); });
-function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:S.callSec, settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
+function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
 /* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
@@ -1284,8 +1307,8 @@ async function onChair(m){
   if (m.t === 'cmd') {
     const run = S.phase === 'call' || S.phase === 'paused' || S.phase === 'settle';
     if (m.op === 'open' && S.phase === 'locked') openYear();
-    else if (m.op === 'shorter') { S.callSec = Math.max(60, S.callSec - 15); save(); }
-    else if (m.op === 'longer') { S.callSec = Math.min(600, S.callSec + 15); save(); }
+    else if (m.op === 'shorter') { S.callSec = Math.max(60, S.callSec - 15); S.adjYear = S.year; save(); render(); }
+    else if (m.op === 'longer') { S.callSec = Math.min(600, S.callSec + 15); S.adjYear = S.year; save(); render(); }
     else if (run && { pause:1, plus:1, skip:1, restart:1, endyear:1 }[m.op]) { const b = $({ pause:'mPause', plus:'mPlus', skip:'mSkip', restart:'mRestart', endyear:'mEndYear' }[m.op]); b.disabled = false; b.click(); }
     stateSoon(true);
   }
