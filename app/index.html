@@ -307,10 +307,13 @@ body.dial-gauge .steam{display:block}
 #rvStage .num{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d48a,#8a5a1c);color:#2a1606;font:900 16px "Cinzel",serif;display:flex;align-items:center;justify-content:center}
 #rvStage .who b{display:block;font:600 17px "Crimson Text",serif;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 #rvStage .who i{font:600 12px "Cinzel",serif;letter-spacing:.06em;color:#d9b56a;font-style:normal}
-#rvStage .c{position:absolute;width:var(--cw);height:var(--ch);border-radius:4px;box-shadow:0 2px 5px #000;opacity:0;transform:translateY(-10px) scale(.85);transition:opacity .45s,transform .45s;object-fit:cover}
+#rvStage .c{position:absolute;width:var(--cw);height:var(--ch);border-radius:4px;box-shadow:0 2px 5px #000;opacity:0;transform:translateY(-10px) scale(.85);transition:opacity .45s,transform .45s,left .8s;object-fit:cover}
 #rvStage .c.on{opacity:1;transform:none}
 #rvStage .c.boom{outline:3px solid #4caf50;outline-offset:1px}#rvStage .c.fm{outline:3px solid #d0342c;outline-offset:1px}#rvStage .c.land{outline:2px solid #6fa8dc}
 #rvStage .c.back{background:repeating-linear-gradient(45deg,#5a3a14 0 6px,#4a2f10 6px 12px);border:1px solid #8a6122}
+#rvStage .c.back span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 18px "Cinzel",serif;color:#f2d48a;text-shadow:0 1px 3px #000}
+#rvStage .c.from{outline:3px solid #3b8fe0;outline-offset:1px}
+#rvStage .c.gone{opacity:0!important;transform:translateY(-14px) scale(.7)!important}
 #rvStage .cnt{position:absolute;font:900 15px "Cinzel",serif;color:#f2d48a;opacity:0;transition:opacity .5s}
 #rvStage .brk{position:absolute;top:70px;bottom:80px;width:2px;background:linear-gradient(transparent,#8a6122,transparent);opacity:0;transition:opacity 1s}
 #rvStage .tag{position:absolute;left:288px;width:180px;top:50%;margin-top:-15px;height:30px;display:flex;align-items:center;justify-content:center;font:700 13px "Cinzel",serif;border-radius:6px;opacity:0;transform:scale(1.6);transition:all .35s;z-index:3;box-shadow:0 3px 10px #000;white-space:nowrap}
@@ -580,7 +583,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.19';
+const REV = '3.20';
 const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -1408,24 +1411,33 @@ function rvStamp(){ const ac = audio(); if (!ac) return; const t = ac.currentTim
     q.gain.setValueAtTime(.06 / (i + 1), t); q.gain.exponentialRampToValueAtTime(.0005, t + .7); p.connect(q).connect(ac.destination); p.start(t); p.stop(t + .8); }); }
 function rvBuild(){
   const R = RVD.rows, N = R.length, TOP = 78, H = 560, RH = H / N, CH = Math.min(56, RH - 10), CW = Math.round(CH * .75), GAP = Math.max(4, Math.round(CW * .14));
-  const X = { start: 318, line: 318 + 3 * (CW + GAP) + 24, left: 1040 }, st = $('rvStage');
+  const X = { line: 330, left: 900 }, st = $('rvStage');
   st.style.setProperty('--ch', CH + 'px'); st.style.setProperty('--cw', CW + 'px');
   let h = '';
-  [['Starting', X.start - 4, 3 * (CW + GAP), 'rvhS'], ['Year Five', X.line, 5 * (CW + GAP) - GAP, 'rvh5'], ['6 · 7 · 8 · 9 · 10', X.line + 5 * (CW + GAP) + 10, 5 * (CW + GAP), 'rvh6'], ['Left in the Warehouse', X.left - 6, 220, 'rvhL']]
+  [['Year Five', X.line, 5 * (CW + GAP) - GAP, 'rvh5'], ['6 · 7 · 8 · 9 · 10', X.line + 5 * (CW + GAP) + 10, 5 * (CW + GAP), 'rvh6'], ['The Warehouse', X.left - 6, 300, 'rvhL']]
     .forEach(([t, x, w, id]) => h += `<div class="colh" id="${id}" style="left:${x}px;width:${w}px">${t}</div>`);
   R.forEach((w, i) => {
     const y = TOP + i * RH + (RH - CH) / 2;
     h += `<div class="row" id="rvr${w.s}" style="top:${TOP + i * RH}px;height:${RH}px">
       <div class="id" id="rvid${w.s}"><span class="num">${w.s}</span><img src="../chair/img/ind/${w.img}.jpg" alt=""><span class="who"><b>${esc(w.nm || 'Warehouse ' + w.s)}</b><i>${esc(w.iname)}</i></span></div>
       <span class="tag" id="rvtg${w.s}"></span>${w.failed ? `<div class="fail" id="rvf${w.s}">Foundation failed</div>` : ''}</div>`;
-    (w.start || []).forEach((c, k) => h += `<img class="c${rvKind(c)}" id="rvs${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${X.start + k * (CW + GAP)}px;top:${y}px">`);
-    (w.line || []).forEach((c, k) => { const x = k < 10 ? X.line + k * (CW + GAP) + (k >= 5 ? 10 : 0) : X.line + 9 * (CW + GAP) + 10 + (k - 9) * 8;
+    // a starting card that exactly matches a card in the line is taken to have been laid from the Warehouse (blue frame)
+    const start = w.start || [], line = w.line || [], used = new Set(); w.from = {};
+    start.forEach((c, k) => { const j = line.findIndex((x, jj) => x === c && !used.has(jj)); if (j >= 0) { used.add(j); w.from[j] = k; } });
+    line.forEach((c, k) => { const x = k < 10 ? X.line + k * (CW + GAP) + (k >= 5 ? 10 : 0) : X.line + 9 * (CW + GAP) + 10 + (k - 9) * 8;
       h += `<img class="c${rvKind(c)}" id="rvl${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${x}px;top:${y}px">`; });
+    // the Warehouse: the three starting cards from the first; at the end, the starting cards still there, every calamity, the rest as one stack
+    start.forEach((c, k) => h += `<img class="c${rvKind(c)}" id="rvws${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${X.left + k * (CW + GAP)}px;top:${y}px">`);
     const wh = w.wh || {}, cal = []; [['fire', 25], ['war', 23], ['dep', 24], ['theft', 21], ['esp', 22]].forEach(([k, c]) => { for (let j = 0; j < (wh[k] || 0); j++) cal.push(c); });
-    const plain = Math.max(0, (wh.total || 0) - cal.length), show = cal.slice(0, 4).concat(Array(Math.min(plain, Math.max(1, 4 - cal.length))).fill('B')), step = Math.min(CW + GAP, 150 / Math.max(1, show.length));
-    show.forEach((c, k) => h += c === 'B' ? `<div class="c back" id="rvw${w.s}_${k}" style="left:${X.left + k * step}px;top:${y}px"></div>` : `<img class="c fm" id="rvw${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${X.left + k * step}px;top:${y}px">`);
-    if (!show.length) h += `<div class="cnt" id="rvw${w.s}_0" style="left:${X.left}px;top:${y + CH / 2 - 10}px">empty</div>`;
-    else if ((wh.total || 0) > show.length) h += `<div class="cnt" id="rvwc${w.s}" style="left:${X.left + (show.length - 1) * step + CW + 8}px;top:${y + CH / 2 - 10}px">${wh.total} cards</div>`;
+    const total = wh.total || 0, fromK = Object.values(w.from);
+    const kept = start.map((c, k) => k).filter(k => !fromK.includes(k)).slice(0, Math.max(0, total - cal.length));
+    const others = Math.max(0, total - cal.length - kept.length), n = kept.length + cal.length + (others ? 1 : 0);
+    const step = n > 1 ? Math.min(CW + GAP, (330 - CW) / (n - 1)) : 0;
+    w.kept = kept; w.endPos = {}; kept.forEach((k, p) => w.endPos[k] = X.left + p * step); w.home = start.map((c, k) => X.left + k * (CW + GAP));
+    cal.forEach((c, p) => h += `<img class="c fm" id="rvw${w.s}_${p}" src="${rvImg(c)}" alt="" style="left:${X.left + (kept.length + p) * step}px;top:${y}px">`);
+    if (others) h += `<div class="c back" id="rvw${w.s}_${cal.length}" style="left:${X.left + (n - 1) * step}px;top:${y}px"><span>${others}</span></div>`;
+    w.shown = cal.length + (others ? 1 : 0);
+    if (!total) { h += `<div class="cnt" id="rvw${w.s}_0" style="left:${X.left}px;top:${y + CH / 2 - 10}px">empty</div>`; w.shown = 1; }
   });
   h += `<div class="brk" id="rvbrk" style="left:${X.left - 22}px"></div>`;
   $('rvBoard').innerHTML = h;
@@ -1437,14 +1449,16 @@ function rvBuild(){
       return `<g class="chain" id="rvch${i}">${l}<line x1="${x}" x2="44" y1="${y1}" y2="${y1}" stroke="#c9973f" stroke-width="2"/><line x1="${x}" x2="44" y1="${y2}" y2="${y2}" stroke="#c9973f" stroke-width="2"/></g>`; }).join('');
   return { R, N, pacts };
 }
+function rvLay(w, k){ const e = $('rvl' + w.s + '_' + k); if (!e) return; e.classList.add('on');
+  if (k in w.from) { e.classList.add('from'); const s = $('rvws' + w.s + '_' + w.from[k]); if (s) s.classList.add('gone'); } }
 function rvPlan(B){
   const E = [], at = (t, f) => E.push({ t, f }), lbl = t => $('rvLbl').textContent = t, R = B.R, N = B.N;
   at(0, () => { rvOn('rvTitle'); lbl(''); });
   at(3.5, () => $('rvTitle').classList.remove('on'));
   R.forEach((w, i) => at(4.5 + i * (18 / N), () => { rvOn('rvid' + w.s); lbl('The Industrialists'); }));
   at(22.5, () => B.pacts.forEach((p, i) => rvOn('rvch' + i)));
-  at(25, () => { rvOn('rvhS'); lbl('The starting Warehouses'); });
-  R.forEach((w, i) => (w.start || []).forEach((c, k) => at(25.3 + i * (6 / N) + k * .25, () => rvOn('rvs' + w.s + '_' + k))));
+  at(25, () => { rvOn('rvhL'); rvOn('rvbrk'); lbl('The starting Warehouses'); });
+  R.forEach((w, i) => (w.start || []).forEach((c, k) => at(25.3 + i * (6 / N) + k * .25, () => rvOn('rvws' + w.s + '_' + k))));
   // the lines and the Port Gazette: each year's confessions scroll before the next column appears
   const meas = document.createElement('canvas').getContext('2d'); meas.font = '22px "Crimson Text"';
   const trackW = 1280 - 36 - 190, msgW = t => meas.measureText(t).width + 100;
@@ -1457,8 +1471,8 @@ function rvPlan(B){
   years.forEach((y, yi) => {
     const t0 = t;
     at(t0, () => { lbl('Year ' + RV_WORDS[y]); rvOn(y === 5 ? 'rvh5' : 'rvh6'); rvOn('rvTick');
-      R.forEach((w, i) => { if (y === 5) for (let k = 0; k < 5; k++) setTimeout(() => rvOn('rvl' + w.s + '_' + k), (i * 5 + k) * 25);
-        else { rvOn('rvl' + w.s + '_' + (y - 1)); if (y === 10) for (let k = 10; k < (w.line || []).length; k++) rvOn('rvl' + w.s + '_' + k); } }); });
+      R.forEach((w, i) => { if (y === 5) for (let k = 0; k < 5; k++) setTimeout(() => rvLay(w, k), (i * 5 + k) * 25);
+        else { rvLay(w, y - 1); if (y === 10) for (let k = 10; k < (w.line || []).length; k++) rvLay(w, k); } }); });
     const dur = len[yi] ? len[yi] / v : EMPTY;
     if (len[yi]) { const msgs = []; let x = 0;
       byYear(y).forEach(c => { const wd = msgW(rvName(c[1]) + c[2]); msgs.push({ n: c[1], from: x, to: x + wd, html: `<span><b>${esc(rvName(c[1]))}</b>${esc(c[2])}</span>` }); x += wd; });
@@ -1467,9 +1481,9 @@ function rvPlan(B){
   });
   at(Math.min(t, 100.5), () => { rvTick = null; $('rvStrip').innerHTML = ''; rvLit(0); });
   // left in the Warehouses, after a break; then the Detective; then failed foundations on the Finale's last big hit
-  at(101, () => { $('rvTick').classList.remove('on'); rvOn('rvbrk'); rvOn('rvhL'); lbl('Left in the Warehouses'); });
-  R.forEach((w, i) => { const k = document.querySelectorAll(`[id^="rvw${w.s}_"]`).length;
-    for (let j = 0; j < k; j++) at(101.5 + i * (5.5 / N) + j * .15, () => rvOn('rvw' + w.s + '_' + j)); at(101.5 + i * (5.5 / N) + k * .15, () => rvOn('rvwc' + w.s)); });
+  at(101, () => { $('rvTick').classList.remove('on'); $('rvhL').textContent = 'Left in the Warehouse'; lbl('Left in the Warehouses');
+    R.forEach(w => w.kept.forEach(k => $('rvws' + w.s + '_' + k).style.left = w.endPos[k] + 'px')); });
+  R.forEach((w, i) => { for (let j = 0; j < w.shown; j++) at(101.8 + i * (5.5 / N) + j * .15, () => rvOn('rvw' + w.s + '_' + j)); });
   const det = R.find(w => w.det);
   if (det) {
     at(108.5, () => { lbl('The Detective’s names'); rvLit(det.s); });
