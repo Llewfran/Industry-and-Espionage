@@ -168,7 +168,7 @@ details p{padding:0 14px 12px}
 <section class="pair" id="pNone" hidden>
   <div class="kick">The Chairman's device</div>
   <div class="t" style="font-size:24px">Not paired</div>
-  <p class="muted">On the iPad, open the Chairman's controls and choose <b>Chairman's device</b>. Scan its code with this device's camera.</p>
+  <p class="muted">On the Chamber Device, open the Chairman's controls and choose <b>Chairman's device</b>. Scan its code with this device's camera.</p>
 </section>
 
 <!-- THE APP -->
@@ -300,7 +300,7 @@ const GROUPS = [['Sapphire Coast', [0,1,2,3]], ['Argent Peaks', [4,5,6,7]], ['Ve
   ['Boom Time', [20]], ['Calamities', [21,22,23,24,25]]];
 
 
-/* ---------- checking an Order Pass: scan it here (Android Chrome), or with the camera app (iPhone, iPad),
+/* ---------- checking an Order Pass: scan it here (Android Chrome), or with the camera app (iPhone, Chamber Device),
    which opens the players' page; that page sees this is the Chairman's device and sends the Pass here ---------- */
 let pcStream = null;
 const pcCanScan = 'BarcodeDetector' in window && !!navigator.mediaDevices;
@@ -338,7 +338,7 @@ $('pcDone').addEventListener('click', () => { pcStop(); $('oPassChk').hidden = t
 { const t = new URLSearchParams(location.hash.slice(1)).get('pass');
   if (t) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => pcShow(IE.passOf(t), 'That code is not an Order Pass'), 300); } }
 
-/* ---------- pairing: the code from the iPad, then the PIN; the first device to pair is locked to the Decade ---------- */
+/* ---------- pairing: the code from the Chamber Device, then the PIN; the first device to pair is locked to the Decade ---------- */
 const hash = new URLSearchParams(location.hash.slice(1));
 // a scan may land in a tab that already has this page open: only the #code changes, so reload to read it
 addEventListener('hashchange', () => { if (/[#&](c|pass)=/.test(location.hash)) location.reload(); });
@@ -346,9 +346,9 @@ let C = store.get('ie-chair');
 if (hash.get('c') && (!C || C.ckey !== hash.get('c'))) { C = { ckey: hash.get('c'), dev: (C && C.dev) || IE.Link.newId(), paired: false }; store.set('ie-chair', C); }
 if (hash.get('c') && C) { C.k = hash.get('k') || ''; store.set('ie-chair', C); }   // the relay account token, carried in the Chairman's code
 if (hash.get('c')) history.replaceState(null, '', location.pathname + location.search);
-// on the iPad itself (from the Port clock's own controls): no pairing, no relay; messages go straight to the clock around this frame
+// on the Chamber Device itself (from the Port clock's own controls): no pairing, no relay; messages go straight to the clock around this frame
 const LOCAL = hash.get('local') && window.parent !== window ? hash.get('local') : '';
-if (LOCAL) { C = { ckey: 'local-' + LOCAL, dev: 'ipad', paired: true, local: true }; }
+if (LOCAL) { C = { ckey: 'local-' + LOCAL, dev: 'chamber', paired: true, local: true }; }
 let LINK = null, ST = null, stAt = 0, waitPair = null, relayProblem = '';
 IE.Link.onProblem((k, d) => { relayProblem = k ? IE.Link.problemText(k, d) : ''; try { render(); } catch(e){} });
 const D = () => store.get('ie-chair-data-' + (C && C.ckey)) || { H: {}, K: {}, P: [], at: 0 };   // H the card handed (this year and last only), K this year's check, P pacts
@@ -405,9 +405,9 @@ $('pKeys').addEventListener('click', async e => {
     start(); return;
   }
   pinBuf = ''; dots(); $('pDots').classList.remove('shake'); void $('pDots').offsetWidth; $('pDots').classList.add('shake');
-  $('pErr').textContent = { pin: 'That is not the Chairman\'s PIN.', locked: 'This Decade already has a Chairman\'s device. Release it in the iPad\'s Chairman\'s controls first.',
+  $('pErr').textContent = { pin: 'That is not the Chairman\'s PIN.', locked: 'This Decade already has a Chairman\'s device. Release it in the Chamber Device\'s Chairman\'s controls first.',
     relay: relayProblem,
-    timeout: relayProblem || 'The clock did not answer. Is the iPad showing the Port clock?' }[r.why] || 'The clock refused.';
+    timeout: relayProblem || 'The clock did not answer. Is the Chamber Device showing the Port clock?' }[r.why] || 'The clock refused.';
 });
 
 /* ---------- the app ---------- */
@@ -781,7 +781,7 @@ $('suBody').addEventListener('change', e => { const c = e.target; if (!c.dataset
 
 /* ---------- the Great Reveal ----------
    Pacts closed → each Warehouse revealed (Industry, line card by card, the Warehouse) → Complete shows only pass or fail →
-   the Chairman scores alone → the Formal Register on the iPad, lowest to highest, holding the winner and the runner-up to the end. */
+   the Chairman scores alone → the Formal Register on the Chamber Device, lowest to highest, holding the winner and the runner-up to the end. */
 const SC = window.IEScore, IND = SC.INDUSTRIES;
 const R = () => D().R || { started: false, closed: false, W: {}, torchPick: null, reg: -1, sent: false };
 const saveR = r => { const d = D(); d.R = r; saveD(d); };
@@ -898,12 +898,12 @@ function renderScores(r){
           <p class="muted" style="margin:6px 0">Shown in the Review and the Register. Names the players gave on their phones are filled in already; change any you like.</p>
           ${Object.keys(r.W).map(Number).sort((a, b) => a - b).map(s => `<div class="row" style="margin-top:6px;align-items:center"><span class="t" style="width:34px;text-align:center">${s}</span><input class="nmIn" data-nm="${s}" maxlength="40" value="${esc((d.NM || {})[s] || '')}" placeholder="${IND[r.W[s].ind] ? IND[r.W[s].ind].name : ''}" style="flex:1;min-height:42px;border-radius:8px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px 'Crimson Text',serif;padding:0 10px"></div>`).join('')}
         </details>
-        <p class="muted" style="margin-top:10px">1. Send the Review to the iPad (it plays only once it has every part). 2. Start it: it runs with the music to the end, then holds. 3. When the room has taken it in, begin the Register.</p>
+        <p class="muted" style="margin-top:10px">1. Send the Review to the Chamber Device (it plays only once it has every part). 2. Start it: it runs with the music to the end, then holds. 3. When the room has taken it in, begin the Register.</p>
         <p style="margin-top:8px" id="rvSendSt"></p>
-        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvSend">Send the Review to the iPad</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvSend">Send the Review to the Chamber Device</button></div>
         <div class="row" style="margin-top:8px"><button class="btn" style="flex:1;min-height:60px;font-size:19px" id="rvGo">Start the Decade in Review</button></div>
         <div class="row" style="margin-top:8px"><button class="btn" style="flex:1;min-height:60px;font-size:19px" id="rgGo">Begin the Register</button></div>
-        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvEnd">Farewell on the iPad</button></div></div>`}`;
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvEnd">Farewell on the Chamber Device</button></div></div>`}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
   el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const r2 = R(); r2.torchPick = A.hands[+b.dataset.h].seats; saveR(r2); render(); });
   if (!A.register) return;
@@ -911,13 +911,13 @@ function renderScores(r){
   $('rvSend').onclick = () => sendReview(A);
   $('rvGo').onclick = () => { if (!LINK) return; const r2 = R(); if (!r2.rvid) return sendReview(A); LINK.send({ t: 'rvgo', dev: C.dev, id: r2.rvid }); r2.rvStarted = Date.now(); saveR(r2); sendState(); };
   $('rgGo').onclick = () => { if (!LINK) return; const r2 = R(); if (!r2.rvid) return; LINK.send({ t: 'rggo', dev: C.dev, id: r2.rvid }); r2.rgStarted = Date.now(); saveR(r2); sendState(); };
-  $('rvEnd').onclick = () => { if (LINK) LINK.send({ t: 'regstep', dev: C.dev, i: -3 }); $('rvSendSt').innerHTML = '<span class="muted">On the iPad now:</span> the farewell. Close the Port there, with your PIN.'; };
+  $('rvEnd').onclick = () => { if (LINK) LINK.send({ t: 'regstep', dev: C.dev, i: -3 }); $('rvSendSt').innerHTML = '<span class="muted">On the Chamber Device now:</span> the farewell. Close the Port there, with your PIN.'; };
 }
 let rvHave = { id: '', got: 0, of: 0 };
 function sendState(){ const r = R(), e = $('rvSendSt'); if (!e) return;
-  e.innerHTML = !r.rvid ? '<span class="muted">Not yet sent.</span>' : rvHave.id === r.rvid && rvHave.got === rvHave.of && rvHave.of ? '✓ The iPad has the Review (' + rvHave.of + ' parts).' + (r.rgStarted ? ' The Register is playing.' : r.rvStarted ? ' The Review is playing, or holding for the Register.' : '')
-    : rvHave.id === r.rvid ? 'The iPad has ' + rvHave.got + ' of ' + rvHave.of + ' parts. Send again if it stays short.' : 'Sent. Waiting for the iPad to confirm…'; }
-/* the Review for the iPad: built from what this device recorded, sent in small parts */
+  e.innerHTML = !r.rvid ? '<span class="muted">Not yet sent.</span>' : rvHave.id === r.rvid && rvHave.got === rvHave.of && rvHave.of ? '✓ The Chamber Device has the Review (' + rvHave.of + ' parts).' + (r.rgStarted ? ' The Register is playing.' : r.rvStarted ? ' The Review is playing, or holding for the Register.' : '')
+    : rvHave.id === r.rvid ? 'The Chamber Device has ' + rvHave.got + ' of ' + rvHave.of + ' parts. Send again if it stays short.' : 'Sent. Waiting for the Chamber Device to confirm…'; }
+/* the Review for the Chamber Device: built from what this device recorded, sent in small parts */
 function reviewData(A){
   const r = R(), d = D(), NM = d.NM || {}, n = players(), seats = Array.from({length: n}, (_, i) => i + 1);
   const pactOf = s => { const p = (A.P || []).find(p => p.valid && (+p.a === s || +p.b === s)); return p ? (+p.a === s ? +p.b : +p.a) : 0; };
@@ -962,7 +962,7 @@ const RULES = [
   ['The foundation', 'An Industry\'s foundation cards may lie anywhere in its Production Line, in any order: they need not come first or together.'],
   ['The Pawnbroker', 'Scores every card it holds (Warehouse + Production Line) minus 5. Calamities count as cards, with no penalty. Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
   ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal Production Line. No Trade Block partner.'],
-  ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s calamities face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the iPad.'],
+  ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s calamities face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the Chamber Device.'],
   ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it is swept into their Warehouse. Stuck in a Warehouse: −1.'],
   ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded. Stuck in a Warehouse: no penalty.'],
   ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
@@ -987,7 +987,7 @@ $('bSignOut').addEventListener('click', async () => {
   LINK = null; C = null; ST = null;
   $('app').hidden = true; $('tabs').hidden = true; $('prompt').hidden = true; $('pick').hidden = true; $('pNone').hidden = false;
   $('pNone').querySelector('p').innerHTML = (told ? 'Signed out. The clock has released this device.' : 'Signed out and cleared. If the clock still shows a paired device, use <b>Release the Chairman\'s device</b> there.')
-    + '<br><br>To pair again, open the Chairman\'s controls on the iPad and scan the code.';
+    + '<br><br>To pair again, open the Chairman\'s controls on the Chamber Device and scan the code.';
 });
 function renderRules(){ $('rList').innerHTML = RULES.map(([t, p]) => `<details><summary>${t}</summary><p>${p}</p></details>`).join(''); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && LINK && C && C.paired) LINK.send({ t: 'hello', dev: C.dev }); });

@@ -379,7 +379,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.31';
+const REV = '0.32';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -493,7 +493,7 @@ function heraldReply(m){
   $('hPinMsg').textContent = { pin: 'That is not the Herald\'s PIN.', wait: 'Too many tries. Wait half a minute.', notnow: 'The year cannot be opened from here now.', notherald: 'This phone no longer holds the Herald\'s card.' }[m.why] || 'Refused.';
 }
 function heraldScanned(){
-  if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the iPad) and your Order Pass first, then scan the Herald\'s card again.'); return; }
+  if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the Chamber Device) and your Order Pass first, then scan the Herald\'s card again.'); return; }
   store.set('ie-herald', { g: GAME, at: Date.now() });
   info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: the others receive each proclamation in their Codex once its year has opened.', 'Very good');
   sendHerald();
@@ -612,7 +612,7 @@ async function present(n){
   gateN = n; show('sGate'); $('gKick').textContent = 'The Iron Gate'; $('gTitle').textContent = 'Your Order Pass';
   if (!GAME) {
     $('gKick').textContent = 'First, the Port clock';
-    gateView('need', 'Scan the QR code on the <b>Port clock</b> (the iPad) with your camera first. Then scan your Order Pass again.'
+    gateView('need', 'Scan the QR code on the <b>Port clock</b> (the Chamber Device) with your camera first. Then scan your Order Pass again.'
       + '<br><br><a href="../chair/#pass=' + encodeURIComponent(PASSTOKEN) + '" style="color:#d8b97a;font-size:15px">Chairman checking this Pass? Open it on the Chairman\'s page.</a>');
     return;
   }
@@ -630,7 +630,7 @@ async function present(n){
     sealed: 'This Order Pass is already sealed to another phone. Show it to the Chairman.',
     range: 'This Order Pass is not in play tonight. Hand it back to the Chairman.',
     hold: 'This phone is already sealed to its own Order Pass. The Passes were sealed when the Chairman opened the year.',
-    timeout: relayProblem || 'The Port clock did not answer. Make sure the iPad is showing the Port clock, then try again.',
+    timeout: relayProblem || 'The Port clock did not answer. Make sure the Chamber Device is showing the Port clock, then try again.',
     nolink: 'This phone could not reach the Port. Check its connection, then try again.'
   }[r.why] || 'The Iron Gate stays shut.';
   gateView('no', why, r.why === 'hold' ? { label: 'Fly to my Warehouse', go(){ const k = held(); if (k) flyTo(k.seat, k.players); } } : mineAlt);

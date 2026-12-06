@@ -1,6 +1,6 @@
 /* Industry & Espionage — shared link layer
    QR:   a small QR Code encoder (byte mode, error correction M, versions 1–15).
-   Link: an encrypted message channel between the Port clock (iPad) and the phones.
+   Link: an encrypted message channel between the Port clock (the Chamber Device) and the phones.
          Messages travel through the public ntfy.sh relay, the same service Prosperitas Arcana uses.
          Every message is sealed with AES-GCM; the key comes from tonight's game key, which only
          lives inside the join QR. The relay sees a random-looking topic and unreadable text.

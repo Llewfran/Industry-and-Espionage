@@ -377,9 +377,9 @@ body.dial-gauge .steam{display:block}
       <div class="seg"><button data-dial="gauge">Steam gauge</button><button data-dial="ring">Brass ring</button></div></div>
     <div class="field"><label>Chairman's PIN<small>Chosen in private before setup; the Chairman's controls (pause and more)</small></label>
       <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
-    <div class="field"><label>Herald's PIN<small>Hand the iPad to the Herald, who chooses it in private; the Herald opens each year</small></label>
+    <div class="field"><label>Herald's PIN<small>Hand the Chamber Device to the Herald, who chooses it in private; the Herald opens each year</small></label>
       <div class="pinst"><span id="sHPin">Not set</span><button class="ghost" id="bSetHPin" type="button">Herald: choose PIN</button></div></div>
-    <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this iPad; leave empty to use the free allowance</small></label>
+    <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
       <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
     <div class="err" id="setupErr"></div>
@@ -487,12 +487,12 @@ body.dial-gauge .steam{display:block}
   <div class="plaque brass"><div class="t">The Herald's cue</div><p>Proclamation VII. All Industrialists to the Port of Ironreach.</p></div>
   <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN) for the farewell, or a new Decade.</p>
   <div id="endLocal" hidden style="margin-top:3vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 10px" id="endLocalT">No Decade in Review has come from the Chairman's device yet.</p>
-    <button class="ghost" id="bLocalEnd">Score the Great Reveal on this iPad</button></div>
+    <button class="ghost" id="bLocalEnd">Score the Great Reveal on this Chamber Device</button></div>
 </section>
-<!-- THE CHAIRMAN'S DEVICE, ON THE IPAD (when the Chairman's own device is missing or failed) -->
+<!-- THE CHAIRMAN'S DEVICE, ON THE CHAMBER DEVICE (when the Chairman's own device is missing or failed) -->
 <div id="oLocal" hidden style="position:fixed;inset:0;z-index:55;background:#0d0805;display:flex;flex-direction:column">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #6b4517">
-    <span style="font:700 16px 'Cinzel',serif;letter-spacing:.1em;color:#e9c46a">The Chairman's device · on this iPad</span>
+    <span style="font:700 16px 'Cinzel',serif;letter-spacing:.1em;color:#e9c46a">The Chairman's device · on this Chamber Device</span>
     <button class="ghost" id="bLocalClose" style="min-height:40px;padding:0 16px;font-size:15px">Back to the clock</button></div>
   <iframe id="fLocal" title="The Chairman's device" style="flex:1;border:0;width:100%;max-width:760px;margin:0 auto;background:#0d0805"></iframe>
 </div>
@@ -583,7 +583,7 @@ body.dial-gauge .steam{display:block}
       <button class="ghost" id="mReset">New Decade</button>
       <button class="brass wide" id="mRv" hidden>Play the Decade in Review</button>
       <button class="brass wide" id="mRg" hidden>Begin the Formal Register</button>
-      <button class="ghost wide" id="mLocal">Score the Great Reveal on this iPad</button>
+      <button class="ghost wide" id="mLocal">Score the Great Reveal on this Chamber Device</button>
       <button class="ghost wide" id="mFarewell">Farewell and close the Port</button>
       <button class="brass wide" id="mClose">Close</button>
     </div>
@@ -596,7 +596,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.22';
+const REV = '3.23';
 const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -825,7 +825,7 @@ $('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(gateSo
 $('bOpen').addEventListener('click',()=>{
   const p = S.pin, h = S.hpin;
   if (!p) { chairFirst(); return; }
-  if (!h || h === p) { $('setupErr').textContent = 'Hand the iPad to the Herald to choose the Herald’s PIN in private.'; return; }
+  if (!h || h === p) { $('setupErr').textContent = 'Hand the Chamber Device to the Herald to choose the Herald’s PIN in private.'; return; }
   const tk = $('iTok').value.trim(); try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
   audio(); S.phase='locked'; S.order=[]; S.idx=0; newGame(); save(); render(); keepAwake();
   setTimeout(() => showChair(true), 300);   // setup, step 2: pair the Chairman's device straight away
@@ -1084,7 +1084,7 @@ function takeName(m){
 }
 /* the Chairman's word before Year Two, posted by itself as Port gossip */
 const LIE_GOSSIP = 'An Industrialist need not tell the truth at all times. But a lie found out may cost you dearly. Take care, and weigh the risk.';
-/* closing the Port: every phone and the Chairman's device is told, then this iPad forgets the Decade (its settings stay) */
+/* closing the Port: every phone and the Chairman's device is told, then this Chamber Device forgets the Decade (its settings stay) */
 function closePort(){
   const m = { t: 'closed', game: S.game };
   try { if (LINK) LINK.send(m); } catch(e){}
@@ -1228,7 +1228,7 @@ function regShow(i, st){
     return; }
   if (i === -4) { o.hidden = false; o.classList.remove('torch');
     box.innerHTML = `<div class="rk">The Decade is closed</div><div class="rt" style="font-size:clamp(34px,4.6vw,64px)">The Port is closed</div>
-      <div class="rs2">This iPad has let go of the Decade: the players' phones and the Chairman's device have been told, and nothing of this game is kept here. You may close this page now.</div>
+      <div class="rs2">This Chamber Device has let go of the Decade: the players' phones and the Chairman's device have been told, and nothing of this game is kept here. You may close this page now.</div>
       <button class="ghost bye" id="bNewDecade">Set up a new Decade</button>`;
     $('bNewDecade').onclick = () => { o.hidden = true; render(); setTimeout(chairFirst, 200); };
     return; }
@@ -1298,7 +1298,7 @@ function renderChair(){
   $('chKick').textContent = chSetup ? 'Setup · step 2 of 2 · for the Chairman\'s eyes only' : 'For the Chairman\'s eyes only';
   $('chOk').hidden = !S.cdev; $('chQr').classList.toggle('done', !!S.cdev);
   $('chTxt').textContent = S.cdev ? (chSetup ? 'The Chairman\'s device is ready. Continue to the Decade.' : 'To move to another device, release this one first.')
-                                  : 'Scan with the Chairman\'s phone or iPad camera, then enter the Chairman\'s PIN on it. The first device to pair is locked to this Decade.';
+                                  : 'Scan with the Chairman\'s phone or tablet camera, then enter the Chairman\'s PIN on it. The first device to pair is locked to this Decade.';
   $('chRelease').style.display = S.cdev && !chSetup ? '' : 'none';
   $('chClose').textContent = chSetup ? (S.cdev ? 'Continue' : 'Waiting for the Chairman\'s device…') : 'Close';
   $('chClose').disabled = chSetup && !S.cdev;
@@ -1337,7 +1337,7 @@ function onLink(m){
   save(); renderSeats();
   LINK.send({ t: 'seat', seat: n, dev: m.dev, nonce: m.nonce, ok, why, held: other && why === 'hold' ? +other : 0, players: S.players, year: S.year, sealed: !!S.seatLock });
 }
-// the private reminder: the phone holding this seat chimes, glows and vibrates (the iPad still shows the number to all)
+// the private reminder: the phone holding this seat chimes, glows and vibrates (the Chamber Device still shows the number to all)
 /* the state of the year for the phones: sent whenever it changes (a Call starts, a pause, +30 s, a year opens or ends)
    and to any phone that says hello. Each phone works out its own countdown, its place in the order and its Codex pages. */
 let lastSig = '', stateT = null, lastHello = 0;
@@ -1389,7 +1389,7 @@ function render(deal){
   else {
     show('sRun'); $('sRun').classList.toggle('paused', S.phase==='paused');
     if (S.phase==='settle' && S.endAt <= Date.now()) { S.phase='call'; S.idx=0; S.endAt += S.callSec*1000; S.warned=false; }
-    // catch up silently if the iPad slept through whole Calls
+    // catch up silently if the Chamber Device slept through whole Calls
     while (S.phase==='call' && S.endAt + 0 <= Date.now() - S.callSec*1000 && S.idx < S.players-1) { S.idx++; S.endAt += S.callSec*1000; S.warned=false; }
     renderRun(deal);
     layoutRun();
@@ -1400,7 +1400,7 @@ function render(deal){
    and holds; the Register runs to "Steampunk Winner Fanfare" (1:07): the last two at 0:35, the winner at 0:40,
    second place's score at 0:50, thanks from 0:58. The music plays exactly as made: the screen follows it. */
 let RVD = null, rvParts = null;
-/* ---------- the Chairman's device on the iPad: the same app, in a frame, talking to the clock directly ----------
+/* ---------- the Chairman's device on the Chamber Device: the same app, in a frame, talking to the clock directly ----------
    For a Decade played without the Chairman's device, or when it fails: the Chairman enters the Reveal here,
    the scoring is the same, and the Review and Register play as if the device had sent them. */
 let LOCALCH = false;
@@ -1422,7 +1422,7 @@ addEventListener('message', e => {
   else if (m.t === 'rggo') { if (RVD && RVD.id === m.id) { closeLocal(); startRegister(); } }
   else if (m.t === 'regstep') { closeLocal(); regShow(m.i, m.st); }
 });
-try { RVD = JSON.parse(localStorage.getItem('ie-rvd') || 'null'); } catch (e) { RVD = null; }   // kept through a reload of the iPad
+try { RVD = JSON.parse(localStorage.getItem('ie-rvd') || 'null'); } catch (e) { RVD = null; }   // kept through a reload of the Chamber Device
 document.addEventListener('click', e => {
   const id = e.target && e.target.id;
   if (id === 'mRv') { closeMenu(); startReview(); }
@@ -1447,7 +1447,7 @@ const rvKind = c => typeof c === 'string' ? ' land' : c === 20 ? ' boom' : c > 2
 const RV_WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const rvFit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 720); $('rvStage').style.transform = 'scale(' + s + ')'; };
 addEventListener('resize', rvFit);
-// prime the two music players on any touch, so the Chairman's device can start them later (iPad rule)
+// prime the two music players on any touch, so the Chairman's device can start them later (the browsers' sound rule)
 let rvPrimed = false;
 document.addEventListener('pointerdown', () => { if (rvPrimed) return; rvPrimed = true;
   ['mFin', 'mFan'].forEach(id => { const a = $(id); a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; rvPrimed = false; }); }); }, { capture: true });
