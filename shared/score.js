@@ -1,4 +1,4 @@
-/* Industry & Espionage — the Great Reveal scoring engine (Canon v1.9).
+/* Industry & Espionage — the Great Reveal scoring engine (Canon v1.11).
    Pure functions: give it what was recorded at the Reveal and it returns every score, the Iron Pacts,
    the Brass Torch and the order of the Formal Register. Used by the Chairman's device. */
 (function (root) {
@@ -27,13 +27,22 @@ const INDUSTRIES = {
   trade:     { name: 'International Trade', img: 'i_trade', need: { agriculture: 1, currency: 2, literacy: 1, medicine: 1, trade: 1, ore: 1, food: 1, textile: 1, exotics: 1 }, flat: 20 },
   wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 25 },
   phil:      { name: 'Philanthropist', img: 'i_phil', phil: true },
-  insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 }   // 1 Dec 2026: calamities are its legal cards, 5 each
+  insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 },  // 1 Dec 2026: calamities are its legal cards, 5 each
+  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 5 },        // v1.11: every card it holds, less 5; no calamity penalties
+  det:       { name: 'Detective Agency', img: 'i_det', det: true }             // v1.11: names every Industry at its Year Ten Call
 };
+/* the tiers (v1.11): Standard always; International Trade and the Industrial Wonder only at 7 or more players;
+   the Advanced Industries are the Chairman's choice: at most one at 6 players or fewer, at most two at 7 or more */
+const TIER = { trade: 'number', wonder: 'number', phil: 'advanced', insurance: 'advanced', pawn: 'advanced', det: 'advanced' };
+const tierOf = k => TIER[k] || 'standard';
+const ADV_LIMIT = p => p <= 6 ? 1 : 2;
 /* the Philanthropist's target by table size (canon v1.9) */
 const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28 };
 const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 28);
 /* at 6 players or fewer International Trade and the Industrial Wonder stay in the box (canon v1.9) */
-const inPlay = p => Object.keys(INDUSTRIES).filter(k => !(p <= 6 && (k === 'trade' || k === 'wonder')));
+const inPlay = p => Object.keys(INDUSTRIES).filter(k => !(p <= 6 && tierOf(k) === 'number'));
+/* the Detective: each correct name is worth the Philanthropist's target shared over the other Warehouses, rounded; each wrong one costs 1 */
+const DET_PTS = p => Math.round(PHIL_TARGET(p) / Math.max(1, p - 1));
 const BLOCKS = [['trade', 'wonder'], ['retail', 'fashion'], ['hotels', 'cruise'], ['property', 'news'], ['politics', 'weapons'], ['oil', 'banking']];
 const validPair = (a, b) => BLOCKS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
 const face = c => { const [r, d] = CARDS[c].split('-'); return { kind: 'face', r, d, land: LAND_OF[r], c }; };
@@ -71,7 +80,13 @@ function scoreOne(w, players){
     r.note = target + ' − ' + cards + ' cards';
     r.final = r.base; return r;                                    // the Philanthropist counts cards only: no calamities
   }
-  if (ind.ins) {
+  if (ind.pawn) {
+    r.base = Math.max(0, cards - ind.off); r.note = cards + ' cards − ' + ind.off;
+    r.final = r.base; return r;                                    // calamities count as cards, with no penalty
+  }
+  if (ind.det) {
+    r.base = 0; r.note = 'the names';                              // scored in scoreAll, where every Industry is known
+  } else if (ind.ins) {
     const n = items.filter(i => i.kind === 'cal').length;
     r.base = ind.per*n; r.note = n + ' calamit' + (n === 1 ? 'y' : 'ies') + ' × ' + ind.per;
   } else if (ind.wonder) {
@@ -100,6 +115,17 @@ function scoreOne(w, players){
 function scoreAll(W, pacts, players, torchPick){
   const S = {};
   for (const [seat, w] of Object.entries(W)) { const r = scoreOne(w, players); if (r) S[seat] = r; }
+  // the Detective Agency: its names against every other Warehouse's Industry. All right: it wins outright
+  let detWin = null;
+  for (const [seat, w] of Object.entries(W)) {
+    const r = S[seat]; if (!r || !INDUSTRIES[w.ind].det) continue;
+    const g = w.guess || {}, others = Object.keys(W).filter(s => s !== seat);
+    const right = others.filter(s => g[s] && g[s] === W[s].ind).length, wrong = others.filter(s => g[s] && g[s] !== W[s].ind).length;
+    r.det = { right, wrong, of: others.length, per: DET_PTS(players), marks: Object.fromEntries(others.map(s => [s, g[s] ? (g[s] === W[s].ind ? 1 : -1) : 0])) };
+    r.base = Math.max(0, r.det.per * right - wrong); r.note = right + ' right × ' + r.det.per + (wrong ? ', ' + wrong + ' wrong' : '');
+    r.final = Math.max(0, r.base + r.cal);
+    if (right === others.length && others.length) { r.outright = true; detWin = +seat; r.note += ' · every name right: wins outright'; }
+  }
   // Iron Pacts: only the six Trade Blocks count; both partners receive the combined total, or both 0
   const P = [];
   for (const p of pacts || []) {
@@ -118,7 +144,7 @@ function scoreAll(W, pacts, players, torchPick){
   }
   // the Brass Torch: highest score; an individual beats an equal pact; then fewest cards; then a show of hands
   const top = Math.max(...groups.map(g => g.score));
-  let contenders = groups.filter(g => g.score === top);
+  let contenders = detWin ? groups.filter(g => g.seats.includes(detWin)) : groups.filter(g => g.score === top);   // a perfect Detective wins outright
   if (contenders.some(g => !g.pact)) contenders = contenders.filter(g => !g.pact);
   const fewest = Math.min(...contenders.map(g => g.cards));
   contenders = contenders.filter(g => g.cards === fewest);
@@ -138,5 +164,5 @@ function scoreAll(W, pacts, players, torchPick){
   return { S, P, groups, torch, hands, register };
 }
 
-root.IEScore = { CARDS, BOOM, LANDS, INDUSTRIES, BLOCKS, PHIL, PHIL_TARGET, inPlay, validPair, resolve, scoreOne, scoreAll };
+root.IEScore = { CARDS, BOOM, LANDS, INDUSTRIES, BLOCKS, PHIL, PHIL_TARGET, TIER, tierOf, ADV_LIMIT, DET_PTS, inPlay, validPair, resolve, scoreOne, scoreAll };
 })(typeof window !== 'undefined' ? window : globalThis);

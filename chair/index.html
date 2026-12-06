@@ -39,6 +39,8 @@ html,body{min-height:100%;background:radial-gradient(ellipse at 50% 0%,#3a2210,v
 .chk b{color:var(--brass-l)}
 .tabs button.on{background:rgba(201,151,63,.16);color:var(--brass-l)}
 .tab{display:none}.tab.on{display:block}
+.warnl{margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(160,40,30,.25);border:1px solid #a0392b;color:#ffd0c4;font-size:15px}
+.s0c.s0i{border-color:#c9973f;font:700 13px "Cinzel",serif}
 .box{border:1px solid #5a3a14;border-radius:14px;background:rgba(201,151,63,.06);padding:14px;margin-bottom:12px}
 .box h3{font:700 13px "Cinzel",serif;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .big{font:900 38px/1 "Cinzel Decorative",serif;color:var(--brass-l)}
@@ -190,6 +192,7 @@ details p{padding:0 14px 12px}
     <div class="box" id="bxCheck"><h3>The In-Hand check</h3><div id="pCheck"></div></div>
     <div class="box"><h3>The Cardinal Rule</h3><div id="pShip"></div></div>
     <div class="box"><h3>This year</h3><div id="pDuty"></div></div>
+    <div class="box" id="bxDet" hidden><h3>The Detective's names</h3><div id="pDet"></div></div>
     <div class="box" id="bxDraw"><h3>At the Iron Gate · the draw</h3><div id="pDraw"></div></div>
   </section>
 
@@ -363,6 +366,7 @@ function onLink(m){
   if (m.t === 'names' && m.names) { const d = D(); d.NM = d.NM || {}; d.NMc = d.NMc || {}; let ch = false;      // names the players gave on their phones; a name the Chairman typed wins
     Object.entries(m.names).forEach(([s, v]) => { v = String(v).slice(0, 40); if (!d.NMc[s] && d.NM[s] !== v) { d.NM[s] = v; ch = true; } }); if (ch) saveD(d); }
   if (m.t === 'conf' && m.c && m.c.id) { const d = D(); d.CF = d.CF || {}; if (!d.CF[m.c.id]) { d.CF[m.c.id] = Object.assign({ ok: null }, m.c); saveD(d); renderChamber(); } }
+  if (m.t === 'rvhave') { rvHave = { id: m.id, got: m.got, of: m.of }; sendState(); }
   if (m.t === 'closed' && !document.querySelector('.closedbar')) document.body.insertAdjacentHTML('afterbegin', '<div class="closedbar">The clock has closed the Port: the Decade is over. Thank you, Chairman. The scores stay here until you sign out (Setup).</div>');
   if (m.t === 'state') { if (ST && m._at && ST._at && m._at < ST._at) return; const first = !ST; ST = m;
     if (first && m.phase === 'locked' && m.year === 1) document.querySelector('#tabs [data-tab="tabSetup"]').click(); stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now(); render(); }
@@ -474,7 +478,9 @@ function renderPort(){
     : y === 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then the <b>Production Line: place 5 cards</b> (or all they have), Land-side up, in order. Then the draw.'
     : y < 10 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then <b>place exactly 1 card</b> in the Production Line. Then the draw.' + (y === 9 ? ' <b>The last draw of the Decade.</b>' : '')
     : '<b>No Ship Through, no shipping.</b> Open the Warehouse; the In-Hand card goes inside. Place <b>1 compulsory</b> card, then any optional cards. <b>No draw.</b>';
-  $('pDuty').innerHTML = `<p>${duty}</p>` + (d.INS && d.INS === seat ? `<p class="muted" style="margin-top:6px"><b>Insurance</b> (secret): calamities are its legal cards${y >= 5 ? '; it must lay them first' : ''}. Any calamity it holds goes into its Warehouse and is never shipped.</p>` : '') + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
+  const IK = (d.IND || {})[seat];
+  $('pDuty').innerHTML = `<p>${duty}</p>` + (IK === 'pawn' && y >= 5 ? '<p class="muted" style="margin-top:6px"><b>Pawnbroker</b> (secret): it need not lay any card in its Production Line. It may if it wishes.</p>' : '')
+    + (IK === 'det' && y === 10 ? '<p class="muted" style="margin-top:6px"><b>Detective Agency</b>: before it leaves, it names the Industry of every other Warehouse to you, privately. Record them below.</p>' : '') + (d.INS && d.INS === seat ? `<p class="muted" style="margin-top:6px"><b>Insurance</b> (secret): calamities are its legal cards${y >= 5 ? '; it must lay them first' : ''}. Any calamity it holds goes into its Warehouse and is never shipped.</p>` : '') + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
   // the draw
   const cur = handed(d, seat, y);
   let dr = '';
@@ -485,6 +491,13 @@ function renderPort(){
       <button class="btn ghost" style="margin-top:8px" id="drCh">Change</button></div></div>`;
   else dr = '<p class="muted">As they leave, hand them the top card at the Iron Gate, then record it.</p><button class="btn" style="margin-top:8px" id="drRec">Record the card</button>';
   $('pDraw').innerHTML = dr;
+  // the Detective Agency names every other Warehouse's Industry, privately, at its Year Ten Call
+  $('bxDet').hidden = !(IK === 'det' && y >= 10);
+  if (IK === 'det' && y >= 10) { const G = (d.DG || {}), others = Array.from({length: n}, (_, i) => i + 1).filter(s => s !== seat);
+    $('pDet').innerHTML = `<p class="muted">Ask quietly: “Warehouse 1?”, and so on. Every Industry may be named, the Advanced ones too. Leave one blank if they will not say. ${others.filter(s => G[s]).length} of ${others.length} named.</p>
+      <div class="s0" style="margin-top:8px">${others.map(s => `<div class="s0r"><span class="s0n">${s}</span><button class="s0c s0i${G[s] ? ' on' : ''}" data-dg="${s}" style="width:auto;min-width:54px;padding:0 4px">${G[s] ? `<img src="img/ind/${IND[G[s]].img}.jpg" alt="" style="width:50px">` : 'Name'}</button><span class="muted" style="font-size:14px">${G[s] ? IND[G[s]].name : ''}</span></div>`).join('')}</div>`;
+    $('pDet').querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { const s2 = +b.dataset.dg;
+      pickInd('The Detective names Warehouse ' + s2, v => { const d2 = D(); d2.DG = d2.DG || {}; if (v === null) delete d2.DG[s2]; else d2.DG[s2] = String(v).replace('ind:', ''); saveD(d2); render(); }); }); }
   const openPick = () => pick('Warehouse ' + seat + ' · Year ' + WORDS[y], c => { const d2 = D(); setHanded(d2, seat, y, c); saveD(d2); render(); });
   if ($('drRec')) $('drRec').onclick = openPick; if ($('drCh')) $('drCh').onclick = openPick;
 }
@@ -504,7 +517,7 @@ function pick(title, cb){
   $('pick').hidden = false; $('pick').scrollTop = 0;
 }
 $('pkB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.c;
-  $('pick').hidden = true; if (pickCb) pickCb(v === 'P' ? 'P' : v === 'X' ? null : +v); });
+  $('pick').hidden = true; if (pickCb) pickCb(v === 'P' ? 'P' : v === 'X' ? null : String(v).startsWith('ind:') ? v : +v); });
 $('pkX').addEventListener('click', () => { $('pick').hidden = true; });
 
 /* ---------- the clock remote ---------- */
@@ -668,17 +681,15 @@ const SETUP = p => [
     ['boom', `Add <b>${p} Boom Time</b>.`],
     ['fm', `Draw <b>${p} Force Majeure</b> blind from the case of ten and add them. Do not look. ${p < 10 ? 'The other ' + (10 - p) + ' go back unopened.' : 'All ten are used.'}`],
     ['shuffle', `Shuffle. The deck now holds <b>${9*p} cards</b>: one draw for each player at the end of Years One to Nine. Set it <b>Land-side up</b>.`],
-    ['hard', '<b>The two hardest Industries: the Philanthropist and Insurance.</b> A win with either is an achievement. With new players you may <b>leave them out</b> (put them back in the box before the next step), or place one <b>on purpose</b> for a skilled player: place it in a Warehouse yourself, then deal the rest, then keep that Warehouse\'s Order Pass aside (check it on this device) and hand it to that player.'],
-    ['ind', p <= 6 ? `Return <b>International Trade</b> and the <b>Industrial Wonder</b> to the box: at ${p} players they are not used. Shuffle the other <b>12 Industries</b> (Insurance included) face down and place <b>one in each Warehouse</b>. The other ${12 - p} stay unseen.`
-      : `Shuffle the <b>14 Industries</b> (Insurance included) face down and place <b>one in each Warehouse</b>. The other ${14 - p} stay unseen.`],
-    ['insrec', 'Note below whether <b>Insurance</b> was dealt, and into which Warehouse. Only you and this device know: the room is never told.'],
+    ['ind', `<b>The Industries.</b> Take the <b>ten Standard</b> Industries${p >= 7 ? ', with <b>International Trade</b> and the <b>Industrial Wonder</b> (7 or more players)' : ' (International Trade and the Industrial Wonder stay in the box below 7 players)'}. Add the <b>Advanced</b> Industries you want, <b>at most ${p <= 6 ? 'one' : 'two'}</b> at ${p} players: the Philanthropist, Insurance, the Pawnbroker, the Detective Agency. A win with any of them is an achievement: give them to skilled players. Shuffle and place <b>one in each Warehouse</b>, or place an Advanced one yourself for a chosen player (keep that Warehouse's Order Pass aside, check it on this device, and hand it to them). The rest stay unseen; the room is never told which are in play.`],
+    ['rec', 'Record each Warehouse below: its <b>Industry</b> and its <b>three starting cards</b>. This device then knows every Industry (Insurance\'s swap, the Detective, the scoring). It can wait until the Herald gives the Welcome.'],
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
     ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their phone shows each proclamation, privately, when its cue comes.'],
     ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately, with a Reference Sheet. Not even you know which is which (unless you kept one aside for a skilled player).`],
     ['fmsheet', 'Keep the <b>Force Majeure sheets</b> (or the board) <b>covered</b>. They are shown only at the Honour of the Pin, after Year One.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
-    ['welcome', p <= 6 ? 'The Herald reads the Welcome, and tells the room that <b>International Trade and the Industrial Wonder are not in play</b> this Decade.' : 'The Herald reads the Welcome.']]]];
+    ['welcome', 'The Herald reads the Welcome. Nothing is said about which Industries are in play: the players work it out for themselves.']]]];
 const setupDone = () => (D().setup || {});
 function renderSetup(){
   const p = players(), done = setupDone(), joined = ST ? ST.joined || 0 : 0;
@@ -686,7 +697,6 @@ function renderSetup(){
   const canOpen = ST && ST.phase === 'locked' && ST.year === 1;
   $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Resource cards drawn</p>
     <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
-    + insBox(p)
     + startBox(p)
     + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
       ${canOpen ? '<p class="muted">When everyone is ready and the Welcome is read, open the year. Only you can open Year One.</p><button class="btn" style="width:100%;min-height:64px;font-size:20px;margin-top:10px" id="suOpen">Open Year One</button>'
@@ -697,15 +707,9 @@ function renderSetup(){
   if ($('suOpen')) $('suOpen').onclick = () => { if (Date.now() - suAsk > 4000) { suAsk = Date.now(); $('suOpen').textContent = 'Tap again to open Year One'; return; } cmd('open'); $('suOpen').disabled = true; $('suOpen').textContent = 'Opening…'; };
 }
 let suAsk = 0;
-/* Insurance: secret to everyone but the Chairman and this device */
-function insBox(p){
-  const v = D().INS;
-  return `<div class="box"><h3>Insurance</h3><p class="muted">Which Warehouse received Insurance? Only you and this device know. It lets the In-Hand check accept Insurance's swap.</p>
-    <div class="whg" style="margin-top:10px">${Array.from({length: p}, (_, i) => i + 1).map(s => `<button data-ins="${s}" class="${v === s ? 'ok' : ''}">${s}</button>`).join('')}</div>
-    <div class="row" style="margin-top:8px"><button class="btn ${v === 0 ? '' : 'ghost'}" data-ins="0">Not dealt this Decade</button></div>
-    <p style="margin-top:8px">${v === undefined ? '<b>Not yet recorded.</b>' : v === 0 ? 'Insurance is <b>not</b> in play.' : 'Insurance is in <b>Warehouse ' + v + '</b>.'}</p></div>`;
-}
-$('suBody').addEventListener('click', e => { const b = e.target.closest('[data-ins]'); if (!b) return; const d = D(); d.INS = +b.dataset.ins; saveD(d); renderSetup(); });
+/* Insurance's Warehouse comes from the Industry record: undefined until every Warehouse is recorded, 0 if not dealt */
+function syncIns(d){ const p = players(), I = d.IND || {}, ins = Object.keys(I).find(s => I[s] === 'insurance');
+  if (ins) d.INS = +ins; else if (Object.keys(I).filter(s => I[s]).length >= p) d.INS = 0; else delete d.INS; }
 /* the In-Hand check, with Insurance's swap: Insurance may show the card it was handed or any calamity;
    another player may show the card it was handed, or the card handed to Insurance (once a year, never a calamity of Insurance's) */
 function checkBlock(d, s, y, chk, prompt){
@@ -730,15 +734,31 @@ function voidBox(d, y){
   if (!P.length) return '';
   return `<div class="pen"><b>Void swaps</b><p>${P.map(([s, yy]) => yy === 11 ? `Warehouse ${s}: the swap of Year Ten was void. Before the Reveal, take the card they claimed out of their Warehouse.` : `Warehouse ${s}: at their Call in Year ${WORDS[yy]}, take back the card they hold. No shipping, no draw.`).join('<br>')}</p></div>`;
 }
-/* the starting Warehouses: the three Resource cards dealt into each, recorded for the Chronicle (while the Herald gives the Welcome) */
+/* each Warehouse: its Industry and the three cards dealt into it (recorded while the Herald gives the Welcome) */
 function startBox(p){
-  const S0 = D().S0 || {}, got = Object.values(S0).reduce((a, v) => a + v.filter(c => c !== null && c !== undefined).length, 0);
-  return `<div class="box"><h3>The starting Warehouses</h3>
-    <p class="muted">Record the three cards you deal into each Warehouse. It is only for the Chronicle of the Decade, so it can wait until the Herald gives the Welcome. Tap a space to choose its card.</p>
-    <p style="margin-top:6px"><b>${got} of ${3*p}</b> recorded</p>
-    <div class="s0">${Array.from({length: p}, (_, i) => i + 1).map(s => `<div class="s0r"><span class="s0n">${s}</span>${[0,1,2].map(j => { const c = (S0[s] || [])[j];
+  const d = D(), S0 = d.S0 || {}, I = d.IND || {}, got = Object.values(S0).reduce((a, v) => a + v.filter(c => c !== null && c !== undefined).length, 0);
+  const inds = Object.values(I).filter(Boolean), adv = inds.filter(k => SC.tierOf(k) === 'advanced').length, lim = SC.ADV_LIMIT(p);
+  const warn = [adv > lim ? `${adv} Advanced Industries recorded: at ${p} players the limit is ${lim}.` : '', p <= 6 && inds.some(k => SC.tierOf(k) === 'number') ? 'International Trade and the Industrial Wonder are not used below 7 players.' : '',
+    new Set(inds).size < inds.length ? 'The same Industry is recorded twice.' : ''].filter(Boolean);
+  return `<div class="box"><h3>The Warehouses: Industry and starting cards</h3>
+    <p class="muted">For each Warehouse tap the first space for its Industry, then the three cards you dealt into it. Only this device knows; it can wait until the Herald gives the Welcome.</p>
+    <p style="margin-top:6px"><b>${inds.length} of ${p}</b> Industries · <b>${got} of ${3*p}</b> cards</p>
+    ${warn.length ? `<p class="warnl">${warn.join(' ')}</p>` : ''}
+    <div class="s0">${Array.from({length: p}, (_, i) => i + 1).map(s => `<div class="s0r"><span class="s0n">${s}</span>
+      <button class="s0c s0i${I[s] ? ' on' : ''}" data-si="${s}">${I[s] ? `<img src="img/ind/${IND[I[s]].img}.jpg" alt="${IND[I[s]].name}">` : 'Ind.'}</button>${[0,1,2].map(j => { const c = (S0[s] || [])[j];
       return `<button class="s0c${c === undefined || c === null ? '' : ' on'}" data-s0="${s}-${j}">${c === undefined || c === null ? '+' : `<img src="${img(c)}" alt="${nameOf(c)}">`}</button>`; }).join('')}</div>`).join('')}</div></div>`;
 }
+/* the Industry picker, by tier */
+function pickInd(title, cb, keep){
+  pickCb = cb; $('pkT').textContent = title; const p = players();
+  const grp = (h, ks) => ks.length ? `<div class="land">${h}</div><div class="indg">${ks.map(k => `<button data-c="ind:${k}"><img src="img/ind/${IND[k].img}.jpg" alt=""><span>${IND[k].name}</span></button>`).join('')}</div>` : '';
+  const all = Object.keys(IND);
+  $('pkB').innerHTML = grp('Standard', all.filter(k => SC.tierOf(k) === 'standard')) + grp('7 or more players', p >= 7 ? all.filter(k => SC.tierOf(k) === 'number') : [])
+    + grp('Advanced', all.filter(k => SC.tierOf(k) === 'advanced')) + (keep ? '' : '<div class="land">Other</div><div class="row"><button class="btn ghost" data-c="X">Clear this space</button></div>');
+  $('pick').hidden = false; $('pick').scrollTop = 0;
+}
+$('suBody').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (!b) return; const s = +b.dataset.si;
+  pickInd('Warehouse ' + s + ' · its Industry', v => { const d = D(); d.IND = d.IND || {}; if (v === null) delete d.IND[s]; else d.IND[s] = String(v).replace('ind:', ''); syncIns(d); saveD(d); renderSetup(); }); });
 function pickStart(title, cb){
   pickCb = cb; $('pkT').textContent = title;
   $('pkB').innerHTML = GROUPS.slice(0, 5).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('')
@@ -760,19 +780,19 @@ let rvSeat = 0, rvView = 'home', lgAsk = 0, beginAsk = 0;
 const cardImg = e => e.land ? 'img/land-' + e.land + '.jpg' : img(e.c);
 function renderReveal(){
   if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('nmIn')) return;   // never redraw under the Chairman's typing
-  const r = R(), n = players(), el = $('rv');
+  const r = R(), n = players(), el = $('rv'), d = D(), seats = Array.from({length: n}, (_, i) => i + 1);
   if (!r.started) {
-    const over = ST && ST.phase === 'done', d0 = D();
-    if (IECheck.settle(d0, 11, handed).length) saveD(d0);
-    el.innerHTML = `${voidBox(d0, 11)}<div class="box"><h3>The Great Reveal</h3><p>${over ? 'The Decade is over. When everyone has passed the Iron Gate into the Port, begin.' : 'The Decade is not yet over.'}</p>
+    const over = ST && ST.phase === 'done';
+    if (IECheck.settle(d, 11, handed).length) saveD(d);
+    el.innerHTML = `${voidBox(d, 11)}<div class="box"><h3>The Great Reveal</h3><p>${over ? 'The Decade is over. When everyone stands round the Port, begin.' : 'The Decade is not yet over.'}</p>
       <button class="btn" style="margin-top:12px;width:100%" id="rvBegin">${over ? 'Begin the Great Reveal' : 'Begin anyway (tap twice)'}</button></div>`;
     $('rvBegin').onclick = () => { if (!over && Date.now() - beginAsk > 4000) { beginAsk = Date.now(); $('rvBegin').textContent = 'Tap again to begin'; return; }
       const r2 = R(); r2.started = true; saveR(r2); render(); };
     return;
   }
   if (!r.closed) {
-    const P = D().P;
-    el.innerHTML = `<div class="box"><h3>1 · The Iron Pacts</h3><p>Record any last handshakes on the Pacts page. When every declaration is in, close the ledger. After that, nothing changes.</p>
+    const P = d.P;
+    el.innerHTML = `<div class="box"><h3>1 · The Iron Pact handshakes</h3><p>Round the Port, in front of everyone, before any card is turned. Record them on the Pacts page, then close the ledger. After that, nothing changes.</p>
       <div>${P.length ? P.map(p => `<div class="pact"><b>${p.a}</b><span class="t">&amp;</span><b>${p.b}</b></div>`).join('') : '<p class="muted">No Iron Pacts.</p>'}</div>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="rvToPacts">Pacts page</button><button class="btn" id="rvClose">Close the ledger</button></div></div>`;
     $('rvToPacts').onclick = () => document.querySelector('#tabs [data-tab="tabPacts"]').click();
@@ -780,56 +800,70 @@ function renderReveal(){
     return;
   }
   if (rvView === 'wh' && rvSeat) return renderWh(r);
+  if (rvView === 'count' && rvSeat) return renderCount(r);
   if (rvView === 'scores') return renderScores(r);
-  const doneAll = Array.from({length: n}, (_, i) => i + 1).every(s => r.W[s] && r.W[s].done);
-  el.innerHTML = `<div class="box"><h3>2 · Reveal each Warehouse</h3><p class="muted">In number order: the lit Warehouse is next. Enter each card as it is turned; the app gives the foundation verdict.</p>
-    <div class="whg" style="margin-top:10px">${(() => { const nx = Array.from({length: n}, (_, i) => i + 1).find(s => !(r.W[s] && r.W[s].done)); return Array.from({length: n}, (_, i) => i + 1).map(s => { const w = r.W[s];
-      return `<button data-s="${s}" class="${w && w.done ? (w.failed ? 'fail' : 'ok') : w ? 'busy' : s === nx ? 'next' : ''}">${s}</button>`; }).join(''); })()}</div></div>
-    <div class="box"><h3>3 · The Chairman scores alone</h3><p class="muted">${doneAll ? 'Every Warehouse is revealed. When everyone has left the Port, score.' : 'When every Warehouse is revealed.'}</p>
-      <button class="btn" style="margin-top:10px;width:100%" id="rvScore" ${doneAll ? '' : 'disabled'}>Everyone has left · score</button></div>`;
-  el.querySelectorAll('.whg button').forEach(b => b.onclick = () => { rvSeat = +b.dataset.s; rvView = 'wh'; const r2 = R(); if (!r2.W[rvSeat]) { r2.W[rvSeat] = { ind: '', line: [], wh: { total: 0, war: 0, dep: 0, theft: 0 }, done: false }; saveR(r2); } render(); window.scrollTo(0, 0); });
+  const lined = seats.every(s => r.W[s] && r.W[s].done), counted = seats.every(s => r.W[s] && r.W[s].counted);
+  const det = seats.find(s => (d.IND || {})[s] === 'det'), G = d.DG || {};
+  const nx = seats.find(s => !(r.W[s] && r.W[s].done)), nc = seats.find(s => !(r.W[s] && r.W[s].counted));
+  el.innerHTML = `<div class="box"><h3>2 · The Herald turns each line</h3><p class="muted">In number order. The Herald turns each card and calls it; enter it here. No Industry card is turned and nobody leaves. Calamities in Insurance's line are turned face up. For the Industrial Wonder the Herald asks “Land or Resource?” before each card.</p>
+      <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-s="${s}" class="${w && w.done ? 'ok' : w && w.line.length ? 'busy' : s === nx ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
+    <div class="box"><h3>3 · In private: what is left in each Warehouse</h3><p class="muted">${lined ? 'Everyone is back in the Chamber. Open each Warehouse alone and count what is left inside.' : 'When every line is turned and everyone has gone back to the Chamber.'}</p>
+      <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-c="${s}" ${lined ? '' : 'disabled'} class="${w && w.counted ? 'ok' : lined && s === nc ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
+    ${det ? `<div class="box"><h3>The Detective's names</h3><p class="muted">Warehouse ${det} named ${Object.keys(G).filter(s => +s !== det).length} of ${n - 1} at its Year Ten Call.${Object.keys(G).length < n - 1 ? ' Missing names count as blanks (no points, no penalty).' : ''}</p>
+      <button class="btn ghost" style="margin-top:8px" id="rvDet">See or correct the names</button></div>` : ''}
+    <div class="box"><h3>4 · The scores</h3><p class="muted">${counted ? 'Every Warehouse is counted.' : 'When every Warehouse is counted.'}</p>
+      <button class="btn" style="margin-top:10px;width:100%" id="rvScore" ${counted ? '' : 'disabled'}>Score the Decade</button></div>`;
+  const newW = s => { const r2 = R(); if (!r2.W[s]) { r2.W[s] = { ind: (D().IND || {})[s] || '', line: [], wh: { total: 0, fire: 0, war: 0, dep: 0, theft: 0, esp: 0 }, done: false, counted: false }; saveR(r2); } };
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { rvSeat = +b.dataset.s; rvView = 'wh'; newW(rvSeat); render(); window.scrollTo(0, 0); });
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { rvSeat = +b.dataset.c; rvView = 'count'; newW(rvSeat); render(); window.scrollTo(0, 0); });
+  if ($('rvDet')) $('rvDet').onclick = () => { seat = det; follow = false; document.querySelector('#tabs [data-tab="tabPort"]').click(); };
   $('rvScore').onclick = () => { rvView = 'scores'; render(); window.scrollTo(0, 0); };
 }
+/* one Warehouse's line, card by card, as the Herald turns it (the Industry is already known from setup) */
 function renderWh(r){
   const w = r.W[rvSeat], el = $('rv'), ind = IND[w.ind], locked = w.done;
-  const stepper = (k, label) => `<div class="step"><span>${label}</span><div class="n"><button class="btn ghost" data-k="${k}" data-d="-1" ${locked ? 'disabled' : ''}>−</button><b>${w.wh[k] || 0}</b><button class="btn ghost" data-k="${k}" data-d="1" ${locked ? 'disabled' : ''}>+</button></div></div>`;
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="big">Warehouse ${rvSeat}</div><button class="btn ghost" id="rvBack">All Warehouses</button></div>
-    <div class="box"><h3>The Industry</h3>${w.ind ? `<div class="row"><img src="img/ind/${ind.img}.jpg" style="width:70px;border-radius:6px"><div class="t">${ind.name}</div>${locked || w.line.length ? '' : '<button class="btn ghost" id="rvIndCh">Change</button>'}</div>`
-      : `<div class="indg">${SC.inPlay(players()).map(k => [k, IND[k]]).map(([k, v]) => `<button data-i="${k}"><img src="img/ind/${v.img}.jpg" alt=""><span>${v.name}</span></button>`).join('')}</div>`}</div>
+    ${w.ind ? `<div class="box"><div class="row"><img src="img/ind/${ind.img}.jpg" style="width:54px;border-radius:6px"><div><div class="t">${ind.name}</div><div class="muted" style="font-size:13px">For your eyes only: the room is not told.</div></div>${locked || w.line.length ? '' : '<button class="btn ghost" id="rvIndCh">Change</button>'}</div></div>`
+      : `<div class="box"><h3>Its Industry</h3><p class="muted">Not recorded at setup. Look at the Industry card privately and tap it.</p><button class="btn" style="margin-top:8px" id="rvIndPick">Choose the Industry</button></div>`}
     ${w.ind ? `<div class="box"><h3>The Production Line · ${w.line.length} cards</h3>
-      <div class="line">${w.line.map(e => `<img src="${cardImg(e)}" alt="">`).join('') || '<span class="muted">Flip the first card.</span>'}</div>
+      <div class="line">${w.line.map(e => `<img src="${cardImg(e)}" alt="">`).join('') || '<span class="muted">The Herald turns the first card.</span>'}</div>
       ${locked ? '' : (ind.wonder ? `<p style="margin:12px 0 8px" class="t">Next card: “Land or Resource?”</p><div class="lr"><button class="btn" id="rvLand">Land</button><button class="btn" id="rvRes">Resource</button></div>
         <div class="landg" id="rvLands" hidden style="margin-top:10px">${SC.LANDS.map(l => `<button data-l="${l}"><img src="img/land-${l}.jpg" alt="${l}"></button>`).join('')}</div>`
         : `<button class="btn" style="margin-top:12px;width:100%" id="rvAdd">Next card</button>`)
         + (w.line.length ? '<button class="btn ghost" style="margin-top:8px" id="rvUndo">Remove the last card (entry error)</button>' : '')}</div>
-    <div class="box"><h3>The Warehouse</h3>${stepper('total', 'Cards left inside (all)')}${stepper('war', 'War')}${stepper('dep', 'Depression')}${stepper('theft', 'Theft (stuck)')}</div>
-    ${locked ? `<p class="muted" style="text-align:center">${w.failed ? 'Failed the foundation.' : 'Revealed.'}</p><button class="btn ghost" style="width:100%" id="rvReopen">Reopen (correct an entry)</button>`
-      : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">Complete</button>'}` : ''}`;
+    ${locked ? '<button class="btn ghost" style="width:100%" id="rvReopen">Reopen (correct an entry)</button>'
+      : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">The line is turned · next Warehouse</button>'}` : ''}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
-  el.querySelectorAll('.indg button').forEach(b => b.onclick = () => { const r2 = R(); r2.W[rvSeat].ind = b.dataset.i; saveR(r2); render(); });
-  if ($('rvIndCh')) $('rvIndCh').onclick = () => { const r2 = R(); r2.W[rvSeat].ind = ''; saveR(r2); render(); };
+  const setInd = v => { if (v === null) return; const r2 = R(); r2.W[rvSeat].ind = String(v).replace('ind:', ''); saveR(r2); const d = D(); d.IND = d.IND || {}; d.IND[rvSeat] = r2.W[rvSeat].ind; syncIns(d); saveD(d); render(); };
+  if ($('rvIndPick')) $('rvIndPick').onclick = () => pickInd('Warehouse ' + rvSeat + ' · its Industry', setInd, true);
+  if ($('rvIndCh')) $('rvIndCh').onclick = () => pickInd('Warehouse ' + rvSeat + ' · its Industry', setInd, true);
   const push = e => { const r2 = R(); r2.W[rvSeat].line.push(e); saveR(r2); render(); };
   if ($('rvAdd')) $('rvAdd').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1), c => push({ c }), !!ind.ins);
   if ($('rvLand')) { $('rvLand').onclick = () => { $('rvLands').hidden = false; }; $('rvRes').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1) + ' · Resource', c => push({ c })); }
   el.querySelectorAll('#rvLands button').forEach(b => b.onclick = () => push({ land: b.dataset.l }));
   if ($('rvUndo')) $('rvUndo').onclick = () => { const r2 = R(); r2.W[rvSeat].line.pop(); saveR(r2); render(); };
-  el.querySelectorAll('.step button').forEach(b => b.onclick = () => { const r2 = R(), k = b.dataset.k; r2.W[rvSeat].wh[k] = Math.max(0, (r2.W[rvSeat].wh[k] || 0) + +b.dataset.d); saveR(r2); render(); });
-  if ($('rvReopen')) $('rvReopen').onclick = () => { const r2 = R(); r2.W[rvSeat].done = false; r2.reg = -1; r2.sent = false; saveR(r2); render(); };
-  if ($('rvDone')) $('rvDone').onclick = () => {
-    const r2 = R(), w2 = r2.W[rvSeat], res = SC.scoreOne(w2, players());
-    w2.done = true; w2.failed = res.failed; saveR(r2);
-    verdict(res.failed ? 'fail' : 'ok', res);
-  };
+  if ($('rvReopen')) $('rvReopen').onclick = () => { const r2 = R(); r2.W[rvSeat].done = false; r2.sent = false; saveR(r2); render(); };
+  if ($('rvDone')) $('rvDone').onclick = () => { const r2 = R(); r2.W[rvSeat].done = true; r2.sent = false; saveR(r2);
+    const nx = Array.from({length: players()}, (_, i) => i + 1).find(s => !(r2.W[s] && r2.W[s].done));
+    if (nx) { rvSeat = nx; if (!r2.W[nx]) { r2.W[nx] = { ind: (D().IND || {})[nx] || '', line: [], wh: { total: 0, fire: 0, war: 0, dep: 0, theft: 0, esp: 0 }, done: false, counted: false }; saveR(r2); } }
+    else rvView = 'home';
+    render(); window.scrollTo(0, 0); };
 }
-function verdict(kind, res){
-  const v = document.createElement('div'); v.className = 'verdict ' + kind;
-  const nf = IND[res.ind].news || IND[res.ind].phil;
-  v.innerHTML = kind === 'fail'
-    ? `<div class="kick" style="color:#ffd0c4">The foundation fails</div><div class="v1">You failed and must depart the Port in haste</div><div class="v2">Your Industry does not stand.</div>
-       <div class="v3">Missing: ${res.missing.join(', ')}</div><button class="btn ghost" style="color:#fff;border-color:#ffd0c4">Next Warehouse</button>`
-    : `<div class="kick" style="color:#3b210b">${IND[res.ind].name}</div><div class="v1">${nf ? 'The Warehouse is revealed' : 'The foundation stands'}</div><div class="v2">You may remain in the Port.</div><button class="btn">Next Warehouse</button>`;
-  document.body.appendChild(v);
-  v.querySelector('button').onclick = () => { v.remove(); rvView = 'home'; render(); window.scrollTo(0, 0); };
+/* in private, after everyone has gone back to the Chamber: what is left in each Warehouse */
+function renderCount(r){
+  const w = r.W[rvSeat], el = $('rv'), locked = w.counted;
+  const stepper = (k, label) => `<div class="step"><span>${label}</span><div class="n"><button class="btn ghost" data-k="${k}" data-d="-1" ${locked ? 'disabled' : ''}>−</button><b>${w.wh[k] || 0}</b><button class="btn ghost" data-k="${k}" data-d="1" ${locked ? 'disabled' : ''}>+</button></div></div>`;
+  el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="big">Warehouse ${rvSeat}</div><button class="btn ghost" id="rvBack">All Warehouses</button></div>
+    <div class="box"><h3>Left inside the Warehouse</h3><p class="muted">Every card counts for the Philanthropist and the Pawnbroker; War, Depression and stuck Theft cost points; FIRE! and Espionage cost nothing but are shown in the Review.</p>
+      ${stepper('total', 'All cards inside (calamities included)')}${stepper('fire', 'of which FIRE!')}${stepper('war', 'War')}${stepper('dep', 'Depression')}${stepper('theft', 'Theft (stuck)')}${stepper('esp', 'Espionage (stuck)')}</div>
+    ${locked ? '<button class="btn ghost" style="width:100%" id="rvReopen">Recount</button>' : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">Counted · next Warehouse</button>'}`;
+  $('rvBack').onclick = () => { rvView = 'home'; render(); };
+  el.querySelectorAll('.step button').forEach(b => b.onclick = () => { const r2 = R(), k = b.dataset.k, wh = r2.W[rvSeat].wh; wh[k] = Math.max(0, (wh[k] || 0) + +b.dataset.d);
+    const cal = (wh.fire || 0) + (wh.war || 0) + (wh.dep || 0) + (wh.theft || 0) + (wh.esp || 0); if (wh.total < cal) wh.total = cal; saveR(r2); render(); });
+  if ($('rvReopen')) $('rvReopen').onclick = () => { const r2 = R(); r2.W[rvSeat].counted = false; r2.sent = false; saveR(r2); render(); };
+  if ($('rvDone')) $('rvDone').onclick = () => { const r2 = R(); r2.W[rvSeat].counted = true; r2.sent = false; saveR(r2);
+    const nx = Array.from({length: players()}, (_, i) => i + 1).find(s => !(r2.W[s] && r2.W[s].counted));
+    if (nx) { rvSeat = nx; } else rvView = 'home'; render(); window.scrollTo(0, 0); };
 }
 /* the faces and Boom Time only: what can be in a Production Line */
 function pickFace(title, cb, withCal){
@@ -837,58 +871,61 @@ function pickFace(title, cb, withCal){
   $('pkB').innerHTML = GROUPS.slice(0, withCal ? 7 : 6).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('');
   $('pick').hidden = false; $('pick').scrollTop = 0;
 }
-function results(r){ return SC.scoreAll(Object.fromEntries(Object.entries(r.W).filter(([, w]) => w.done)), D().P, players(), r.torchPick); }
+function scoringW(r){ const d = D(), G = d.DG || {};
+  return Object.fromEntries(Object.entries(r.W).filter(([, w]) => w.done && w.counted && w.ind).map(([s, w]) => [s, IND[w.ind].det ? Object.assign({}, w, { guess: G }) : w])); }
+function results(r){ return SC.scoreAll(scoringW(r), D().P, players(), r.torchPick); }
 function renderScores(r){
-  const A = results(r), el = $('rv');
+  const A = results(r), el = $('rv'), d = D();
   const rows = Object.entries(A.S).sort((a, b) => b[1].score - a[1].score);
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="t" style="font-size:20px">The scores</div><button class="btn ghost" id="rvBack">Back</button></div>
     <div class="box"><table class="sc"><tr><th>WH</th><th>INDUSTRY</th><th>NOTE</th><th style="text-align:right">SCORE</th></tr>
-    ${rows.map(([s, x]) => `<tr class="${A.torch && A.torch.seats.includes(+s) ? 'torch' : ''}" data-s="${s}"><td class="t">${s}</td><td>${x.name}</td><td class="muted" style="font-size:13px">${x.failed ? 'Failed' : x.note}${x.cal ? ' · calamities ' + (x.cal > 0 ? '+' : '') + x.cal : ''}${x.pact ? ' · Pact with ' + x.pact.with + ' (own ' + x.final + ')' : ''}</td><td class="s">${x.score}</td></tr>`).join('')}</table></div>
+    ${rows.map(([s, x]) => `<tr class="${A.torch && A.torch.seats.includes(+s) ? 'torch' : ''}" data-s="${s}"><td class="t">${s}</td><td>${x.name}</td><td class="muted" style="font-size:13px">${x.failed ? 'Failed: ' + x.missing.join(', ') : x.note}${x.cal ? ' · calamities ' + (x.cal > 0 ? '+' : '') + x.cal : ''}${x.pact ? ' · Pact with ' + x.pact.with + ' (own ' + x.final + ')' : ''}</td><td class="s">${x.score}</td></tr>`).join('')}</table></div>
     ${A.P.filter(p => !p.valid).map(p => `<p class="muted">The Pact of ${p.a} and ${p.b} is not a Trade Block and is ignored.</p>`).join('')}
     ${A.hands ? `<div class="box"><h3>The Brass Torch · a show of hands</h3><p>Tied: ${A.hands.map(g => g.seats.join(' & ')).join(', ')}. Call a show of hands by the other Industrialists (you do not vote), then record the choice:</p>
       <div class="row" style="margin-top:10px">${A.hands.map((g, i) => `<button class="btn" data-h="${i}">${g.seats.join(' & ')}</button>`).join('')}</div></div>`
-      : `<div class="box"><h3>The Brass Torch</h3><p class="t" style="font-size:20px">Warehouse ${A.torch.seats.join(' & ')}</p>${r.torchPick ? '<p class="muted">Chosen by a show of hands.</p>' : ''}</div>
-      <div class="box"><h3>4 · The Decade in Review</h3><p class="muted">When your scoring is complete: the run-through of the whole game on the iPad, year by year, with the gossip and the confessions you approved. Then the Register.</p>
-        <details style="margin-top:8px"${Object.keys(D().NM || {}).length ? '' : ' open'}><summary>The Industrialists' names (optional)</summary>
-          <p class="muted" style="margin:6px 0">Their persona names, shown as each Industry is introduced and in the Register. Names the players gave on their phones are filled in already; change any you like.</p>
-          ${Object.keys(r.W).map(Number).sort((a, b) => a - b).map(s => `<div class="row" style="margin-top:6px;align-items:center"><span class="t" style="width:34px;text-align:center">${s}</span><input class="nmIn" data-nm="${s}" maxlength="40" value="${esc((D().NM || {})[s] || '')}" placeholder="${IND[r.W[s].ind] ? IND[r.W[s].ind].name : ''}" style="flex:1;min-height:42px;border-radius:8px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px 'Crimson Text',serif;padding:0 10px"></div>`).join('')}
+      : `<div class="box"><h3>The Brass Torch</h3><p class="t" style="font-size:20px">Warehouse ${A.torch.seats.join(' & ')}</p>${r.torchPick ? '<p class="muted">Chosen by a show of hands.</p>' : ''}${Object.values(A.S).some(x => x.outright) ? '<p class="muted">The Detective named every Industry: it wins outright.</p>' : ''}</div>
+      <div class="box"><h3>5 · The Decade in Review and the Register</h3>
+        <details style="margin-top:4px"${Object.keys(d.NM || {}).length ? '' : ' open'}><summary>The Industrialists' names</summary>
+          <p class="muted" style="margin:6px 0">Shown in the Review and the Register. Names the players gave on their phones are filled in already; change any you like.</p>
+          ${Object.keys(r.W).map(Number).sort((a, b) => a - b).map(s => `<div class="row" style="margin-top:6px;align-items:center"><span class="t" style="width:34px;text-align:center">${s}</span><input class="nmIn" data-nm="${s}" maxlength="40" value="${esc((d.NM || {})[s] || '')}" placeholder="${IND[r.W[s].ind] ? IND[r.W[s].ind].name : ''}" style="flex:1;min-height:42px;border-radius:8px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px 'Crimson Text',serif;padding:0 10px"></div>`).join('')}
         </details>
-        <p style="margin-top:8px" id="rvRtNext"></p>
-        <div class="row" style="margin-top:10px"><button class="btn" style="flex:1;min-height:56px;font-size:18px" id="rvRtGo"></button></div>
-        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvRtBack">Back one</button></div></div>
-      <div class="box"><h3>5 · The Formal Register</h3><p class="muted">In the Chamber, on the iPad: lowest to highest, a pause before the winner, and second place last.</p>
-        <p style="margin-top:8px" id="rvRegNext"></p>
-        <div class="row" style="margin-top:10px"><button class="btn" style="flex:1;min-height:64px;font-size:20px" id="rvRegGo"></button></div>
-        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvRegBack">Back one</button><button class="btn ghost" id="rvRegEnd">Farewell on the iPad</button></div></div>`}`;
+        <p class="muted" style="margin-top:10px">1. Send the Review to the iPad (it plays only once it has every part). 2. Start it: it runs with the music to the end, then holds. 3. When the room has taken it in, begin the Register.</p>
+        <p style="margin-top:8px" id="rvSendSt"></p>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvSend">Send the Review to the iPad</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn" style="flex:1;min-height:60px;font-size:19px" id="rvGo">Start the Decade in Review</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn" style="flex:1;min-height:60px;font-size:19px" id="rgGo">Begin the Register</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="rvEnd">Farewell on the iPad</button></div></div>`}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
   el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const r2 = R(); r2.torchPick = A.hands[+b.dataset.h].seats; saveR(r2); render(); });
   if (!A.register) return;
-  { const sl = reviewSlides(), k = r.rt === undefined ? -1 : r.rt;
-    const nm = x => !x ? '' : x.k === 'rvT' ? 'The title: “The Decade in Review”' : x.k === 'rvI' ? 'The Industrialists, one by one' : x.k === 'rvS' ? 'The Warehouses on the first day' : 'Year ' + WORDS[x.y] + (x.d.length ? '' : ' (confessions, continued)');
-    $('rvRtNext').innerHTML = (k >= 0 ? '<span class="muted">On the iPad now:</span> ' + nm(sl[k]) + '<br>' : '') + (sl[k + 1] ? '<span class="muted">Next:</span> ' + nm(sl[k + 1]) : '<span class="muted">The review is complete: on to the Register.</span>');
-    $('rvRtGo').textContent = k < 0 ? 'Begin the review on the iPad' : sl[k + 1] ? 'Next' : 'Done';
-    $('rvRtGo').disabled = !sl[k + 1];
-    const goR = k2 => { const r2 = R(); r2.rt = k2; saveR(r2); LINK.send({ t: 'regstep', dev: C.dev, i: 0, st: sl[k2] }); render(); };
-    $('rvRtGo').onclick = () => { const k0 = R().rt === undefined ? -1 : R().rt; if (sl[k0 + 1]) goR(k0 + 1); };
-    $('rvRtBack').onclick = () => { const k0 = R().rt === undefined ? -1 : R().rt; if (k0 > 0) goR(k0 - 1); }; }
-  const steps = A.register, i = r.reg;
-  const label = s => !s ? 'The end' : s.kind === 'entry' ? 'Warehouse ' + s.group.seats.join(' & ') + ' · ' + s.group.score : s.kind === 'hold' ? 'The pause: “We will now reveal the winner”' : s.kind === 'torch' ? 'The Brass Torch: Warehouse ' + s.group.seats.join(' & ') : 'Second place, last: Warehouse ' + s.group.seats.join(' & ');
-  const now = i < 0 ? null : i === 0 ? 'The title: “The Formal Register”' : label(steps[i - 1]), next = i < 0 ? 'The title' : steps[i] ? label(steps[i]) : null;
-  $('rvRegNext').innerHTML = (now ? '<span class="muted">On the iPad now:</span> ' + now + '<br>' : 'Ready to open the Register on the iPad.<br>') + (next ? '<span class="muted">Next:</span> ' + next : '<span class="muted">The Register is complete.</span>');
-  $('rvRegGo').textContent = i < 0 ? 'Open the Register' : next ? 'Next' : 'Farewell on the iPad';
-  const go = i2 => { const r2 = R(); r2.reg = i2; saveR(r2); LINK.send({ t: 'regstep', dev: C.dev, i: i2 - 1, st: i2 - 1 >= 0 ? stepData(A, steps[i2 - 1]) : null }); render(); };
-  const farewell = () => { LINK.send({ t: 'regstep', dev: C.dev, i: -3 }); $('rvRegNext').innerHTML = '<span class="muted">On the iPad now:</span> the farewell. Close the Port there, with your PIN.'; };
-  $('rvRegGo').onclick = () => { if (R().reg >= steps.length) return farewell(); go(Math.min(steps.length, R().reg + 1)); };
-  $('rvRegBack').onclick = () => go(Math.max(0, R().reg - 1));
-  $('rvRegEnd').onclick = farewell;
+  sendState();
+  $('rvSend').onclick = () => sendReview(A);
+  $('rvGo').onclick = () => { if (!LINK) return; const r2 = R(); if (!r2.rvid) return sendReview(A); LINK.send({ t: 'rvgo', dev: C.dev, id: r2.rvid }); r2.rvStarted = Date.now(); saveR(r2); sendState(); };
+  $('rgGo').onclick = () => { if (!LINK) return; const r2 = R(); if (!r2.rvid) return; LINK.send({ t: 'rggo', dev: C.dev, id: r2.rvid }); r2.rgStarted = Date.now(); saveR(r2); sendState(); };
+  $('rvEnd').onclick = () => { if (LINK) LINK.send({ t: 'regstep', dev: C.dev, i: -3 }); $('rvSendSt').innerHTML = '<span class="muted">On the iPad now:</span> the farewell. Close the Port there, with your PIN.'; };
 }
-/* what the iPad needs to show for one step: each Warehouse's number, Industry, recorded line and score (one small message per step) */
-function stepData(A, st){
-  if (st.kind === 'hold') return { k: 'hold' };
-  const r = R(), NM = D().NM || {}, who = s => { const w = r.W[s], x = A.S[s]; return { s, nm: (NM[s] || '').slice(0, 40), ind: IND[w.ind].img, name: IND[w.ind].name, line: w.line.map(e => e.land ? 'L' + e.land : e.c), score: x.score, failed: x.failed }; };
-  return { k: st.kind, pact: st.group.pact, w: st.group.seats.map(who) };
+let rvHave = { id: '', got: 0, of: 0 };
+function sendState(){ const r = R(), e = $('rvSendSt'); if (!e) return;
+  e.innerHTML = !r.rvid ? '<span class="muted">Not yet sent.</span>' : rvHave.id === r.rvid && rvHave.got === rvHave.of && rvHave.of ? '✓ The iPad has the Review (' + rvHave.of + ' parts).' + (r.rgStarted ? ' The Register is playing.' : r.rvStarted ? ' The Review is playing, or holding for the Register.' : '')
+    : rvHave.id === r.rvid ? 'The iPad has ' + rvHave.got + ' of ' + rvHave.of + ' parts. Send again if it stays short.' : 'Sent. Waiting for the iPad to confirm…'; }
+/* the Review for the iPad: built from what this device recorded, sent in small parts */
+function reviewData(A){
+  const r = R(), d = D(), NM = d.NM || {}, n = players(), seats = Array.from({length: n}, (_, i) => i + 1);
+  const pactOf = s => { const p = (A.P || []).find(p => p.valid && (+p.a === s || +p.b === s)); return p ? (+p.a === s ? +p.b : +p.a) : 0; };
+  const rows = seats.filter(s => A.S[s]).map(s => { const w = r.W[s], x = A.S[s];
+    return { s, nm: (NM[s] || '').slice(0, 40), img: IND[w.ind].img, iname: IND[w.ind].name, start: ((d.S0 || {})[s] || []).filter(c => c !== null && c !== undefined),
+      line: w.line.map(e => e.land ? 'L' + e.land : e.c), wh: w.wh, failed: !!x.failed, pact: pactOf(s),
+      det: x.det ? { marks: x.det.marks, names: Object.fromEntries(Object.entries(d.DG || {}).filter(([, k]) => IND[k]).map(([t, k]) => [t, IND[k].name])) } : null }; });
+  const conf = Object.values(d.CF || {}).filter(c => c.ok === true).sort((a, b) => a.at - b.at).map(c => [c.y, c.seat, String(c.text).slice(0, 80)]);
+  const reg = A.register.filter(e => e.kind !== 'hold').map(e => ({ k: e.kind, seats: e.group.seats, score: e.group.score, pact: e.group.pact }));
+  return { n, rows, conf, reg };
 }
-
+function sendReview(A){
+  if (!LINK) return; const r = R(), body = JSON.stringify(reviewData(A)), id = IE.Link.newId();
+  const parts = []; for (let i = 0; i < body.length; i += 1200) parts.push(body.slice(i, i + 1200));
+  parts.forEach((p, i) => setTimeout(() => LINK.send({ t: 'rvd', dev: C.dev, id, i, n: parts.length, s: p }), i * 350));
+  r.rvid = id; r.rvStarted = 0; r.rgStarted = 0; saveR(r); rvHave = { id, got: 0, of: parts.length }; sendState();
+}
 /* ---------- the Chamber: Port gossip and confessions ---------- */
 const GOSSIP = ['The Port is restless tonight.', 'Rumour has it a promise was broken in the Chamber.', 'The conveyors run hot. The clock waits for no one.',
   'Somewhere, a Warehouse fills with something it never asked for.', 'Not every handshake in this room is honest.', 'The Herald has heard whispers.', 'Fortunes turn in the second half of a Decade.'];
@@ -905,32 +942,6 @@ function renderChamber(){
 }
 $('cfList').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (!b) return; const d = D(); const c = d.CF[b.dataset.cf]; if (!c) return;
   c.ok = b.dataset.v === '1' ? (c.ok === true ? null : true) : (c.ok === false ? null : false); saveD(d); renderChamber(); });
-/* the Decade in Review: slides for the iPad, built from what this device recorded (sent one small message at a time) */
-function reviewSlides(){
-  const d = D(), r = R(), n = players(), I = {};
-  Object.entries(r.W || {}).forEach(([s, w]) => { if (w.ind && IND[w.ind]) I[s] = IND[w.ind].img; });
-  const pick = seats => Object.fromEntries(seats.filter(s => I[s]).map(s => [s, I[s]]));
-  const out = [{ k: 'rvT', n }], NM = d.NM || {};
-  const iw = Object.keys(r.W || {}).map(Number).sort((a, b) => a - b).filter(s => I[s]).map(s => [s, I[s], (NM[s] || '').slice(0, 40), IND[r.W[s].ind].name]);
-  if (iw.length) out.push({ k: 'rvI', w: iw });
-  const S0 = d.S0 || {}, sw = Object.keys(S0).map(Number).sort((a, b) => a - b).map(s => [s, (S0[s] || []).filter(c => c !== null && c !== undefined)]).filter(([, cs]) => cs.length);
-  if (sw.length) out.push({ k: 'rvS', w: sw, i: pick(sw.map(([s]) => s)) });
-  const HX = d.HX || {}, KX = d.KX || {}, G = d.G || [], F = Object.values(d.CF || {}).filter(c => c.ok === true).sort((a, b) => a.at - b.at);
-  for (let y = 1; y <= 10; y++) {
-    const dr = Object.entries(HX[y] || {}).filter(([, c]) => typeof c === 'number').map(([s, c]) => [+s, c]).sort((a, b) => a[0] - b[0]);
-    const x = Object.entries(KX[y] || {}).filter(([, v]) => v === 'bad').map(([s]) => +s).sort((a, b) => a - b);
-    const sw = (((d.SW || {})[y] || {}).closed && (d.SW[y].from)) ? [d.SW[y].from] : [];   // only the one true swap, never a void claim
-    const g = G.filter(e => e.y === y).map(e => e.text), f = F.filter(c => c.y === y).map(c => [c.seat, c.text]);
-    if (!dr.length && !x.length && !g.length && !f.length && !sw.length) continue;
-    const seats = dr.map(([s]) => s);
-    // keep each message small: at most three confessions on a slide, the rest on following slides of the same year
-    const chunks = []; for (let i = 0; i < Math.max(1, f.length); i += 3) chunks.push(f.slice(i, i + 3));
-    const nm = fc => Object.fromEntries(fc.filter(([s]) => NM[s]).map(([s]) => [s, NM[s].slice(0, 40)]));
-    chunks.forEach((fc, j) => out.push(j === 0 ? { k: 'rvY', y, d: dr, x, g, f: fc, i: pick(seats), nm: nm(fc), sw, ins: d.INS || 0 } : { k: 'rvY', y, d: [], x: [], g: [], f: fc, nm: nm(fc) }));
-  }
-  return out;
-}
-
 /* ---------- quick rulings ---------- */
 const RULES = [
   ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no shipping from the Warehouse; production only; no new In-Hand card.'],
@@ -938,13 +949,17 @@ const RULES = [
   ['The shipping limit', 'Ship Through (Landside and the In-Hand card): no limit. From the Warehouse: up to 2 cards in a Call. A third is refused.'],
   ['The Force Majeure sheet', 'Covered in Year One; players learn only the five names, and a card drawn then explains itself. Uncovered at the Honour of the Pin and shown for the rest of the Decade.'],
   ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (calamities count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
-  ['Six players or fewer', 'International Trade and the Industrial Wonder stay in the box: 11 Industries, five Trade Blocks.'],
+  ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
+  ['The foundation', 'An Industry\'s foundation cards may lie anywhere in its Production Line, in any order: they need not come first or together.'],
+  ['The Pawnbroker', 'Scores every card it holds (Warehouse + Production Line) minus 5. Calamities count as cards, with no penalty. It need not lay its Production Line (it may if it wishes). No Trade Block partner.'],
+  ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal Production Line. No Trade Block partner.'],
+  ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s calamities face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the iPad.'],
   ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it is swept into their Warehouse. Stuck in a Warehouse: −1.'],
   ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded. Stuck in a Warehouse: no penalty.'],
   ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
   ['Insurance', 'Secret: only you and this device know if it is in play. Calamities are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a calamity copies it), no penalty for them. In the Chamber it may swap its In-Hand card for another player\'s In-Hand calamity, once a year, never a calamity of its own. At the check: Insurance may show its own card or any calamity; the other player may show the card handed to Insurance.'],
   ['War and Depression', 'Move by hand or Landside like any card; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3.'],
-  ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure (Insurance excepted). Year Five: 5 cards. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
+  ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure (Insurance excepted). The Pawnbroker need not lay one. Year Five: 5 cards. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
   ['Landsides and the sweep', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse.'],
   ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Land may be seen inside Ironreach.'],
   ['Counsel', 'In the Chamber you speak only for all to hear. A private question may be put in the Port, on their own Call; answer at your discretion: “Is this allowed?”, never “Is this wise?”'],

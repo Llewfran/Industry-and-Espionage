@@ -330,7 +330,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=ed5c8a8f30"></script>
+<script src="codex-reader.js?v=32dd18c235"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -376,7 +376,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.28';
+const REV = '0.29';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -793,7 +793,7 @@ const LANDS = [
   ['Boom Time', ['boom-time']]];
 const INDUSTRIES = [['Banking','i_banking'],['Cruise Lines','i_cruise'],['Fashion','i_fashion'],['Food Retail','i_retail'],['Hotels','i_hotels'],
   ['Industrial Wonder','i_wonder'],['International Trade','i_trade'],['Newspapers','i_news'],['Oil & Gas','i_oil'],['Philanthropist','i_phil'],
-  ['Insurance','i_insurance'],['Politics','i_politics'],['Property Development','i_property'],['Weapons Manufacture','i_weapons']];
+  ['Insurance','i_insurance'],['Pawnbroker','i_pawn'],['Detective Agency','i_det'],['Politics','i_politics'],['Property Development','i_property'],['Weapons Manufacture','i_weapons']];
 const cardName = c => c.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' · ');
 let lgMode = 'stock', lastRemoved = null;
 const lgKey = m => gkey(m === 'stock' ? 'ie-stock' : 'ie-order');

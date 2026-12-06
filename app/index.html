@@ -288,6 +288,67 @@ body.dial-gauge .steam{display:block}
 .update.on{display:block}
 .update button{min-height:46px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.next .n,.tok.nxt,.deal .tok{animation:none}}
+
+/* ---- the Decade in Review and the Formal Register (v1.11): a 1280x720 stage, timed to the music ---- */
+#oRv{position:fixed;inset:0;z-index:60;background:#050302;display:flex;align-items:center;justify-content:center}
+#oRv[hidden]{display:none}
+#rvStage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center;overflow:hidden;color:#f3e3bd;font:16px/1.4 "Crimson Text",Georgia,serif;
+ background:radial-gradient(ellipse at 50% 20%,#3a2210 0%,#1a0f07 55%,#070402 100%)}
+#rvStage::before{content:"";position:absolute;inset:8px;border:2px solid #6b4517;border-radius:6px;pointer-events:none;box-shadow:inset 0 0 0 4px #1a0f07,inset 0 0 0 5px #8a6122}
+#rvStage .hdr{position:absolute;left:28px;right:28px;top:16px;height:40px;display:flex;align-items:center;justify-content:space-between;font:700 22px "Cinzel",serif;letter-spacing:.14em;color:#e9c46a}
+#rvStage .hdr small{font:600 18px "Cinzel",serif;letter-spacing:.1em;color:#d9b56a}
+#rvStage .colh{position:absolute;top:60px;font:600 12px "Cinzel",serif;letter-spacing:.12em;color:#c9a35a;opacity:0;transition:opacity .8s;text-align:center}
+#rvStage .on{opacity:1}
+#rvStage .row{position:absolute;left:26px;right:26px;border-radius:8px;transition:background .4s,box-shadow .4s}
+#rvStage .row.lit{background:rgba(233,196,106,.16);box-shadow:0 0 0 1px rgba(233,196,106,.6),0 0 18px rgba(233,196,106,.3)}
+#rvStage .id{position:absolute;left:18px;width:270px;top:50%;transform:translate(-20px,-50%);display:flex;align-items:center;gap:10px;opacity:0;transition:all .7s}
+#rvStage .id.on{opacity:1;transform:translate(0,-50%)}
+#rvStage .id img{height:var(--ch);border-radius:4px;box-shadow:0 2px 6px #000}
+#rvStage .num{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d48a,#8a5a1c);color:#2a1606;font:900 16px "Cinzel",serif;display:flex;align-items:center;justify-content:center}
+#rvStage .who b{display:block;font:600 17px "Crimson Text",serif;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#rvStage .who i{font:600 12px "Cinzel",serif;letter-spacing:.06em;color:#d9b56a;font-style:normal}
+#rvStage .c{position:absolute;width:var(--cw);height:var(--ch);border-radius:4px;box-shadow:0 2px 5px #000;opacity:0;transform:translateY(-10px) scale(.85);transition:opacity .45s,transform .45s;object-fit:cover}
+#rvStage .c.on{opacity:1;transform:none}
+#rvStage .c.boom{outline:3px solid #4caf50;outline-offset:1px}#rvStage .c.fm{outline:3px solid #d0342c;outline-offset:1px}#rvStage .c.land{outline:2px solid #6fa8dc}
+#rvStage .c.back{background:repeating-linear-gradient(45deg,#5a3a14 0 6px,#4a2f10 6px 12px);border:1px solid #8a6122}
+#rvStage .cnt{position:absolute;font:900 15px "Cinzel",serif;color:#f2d48a;opacity:0;transition:opacity .5s}
+#rvStage .brk{position:absolute;top:70px;bottom:80px;width:2px;background:linear-gradient(transparent,#8a6122,transparent);opacity:0;transition:opacity 1s}
+#rvStage .tag{position:absolute;left:288px;width:180px;top:50%;margin-top:-15px;height:30px;display:flex;align-items:center;justify-content:center;font:700 13px "Cinzel",serif;border-radius:6px;opacity:0;transform:scale(1.6);transition:all .35s;z-index:3;box-shadow:0 3px 10px #000;white-space:nowrap}
+#rvStage .tag.on{transform:none}#rvStage .tag.ok{background:#1e3d1f;color:#bfe6c0;border:1px solid #6fbf73}#rvStage .tag.no{background:#45140f;color:#f3c2bb;border:1px solid #c0392b}#rvStage .tag.bl{background:#2a1a0c;color:#c9a35a;border:1px solid #6b4517}
+#rvStage .fail{position:absolute;left:330px;width:700px;top:50%;margin-top:-20px;height:40px;display:flex;align-items:center;justify-content:center;z-index:4;
+ font:900 22px "Cinzel",serif;letter-spacing:.3em;color:#fff3ea;background:linear-gradient(90deg,transparent,rgba(160,25,20,.92) 12%,rgba(160,25,20,.92) 88%,transparent);
+ transform:rotate(-2deg) scale(2.2);opacity:0;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s;text-shadow:0 2px 4px #000}
+#rvStage .fail.on{transform:rotate(-2deg) scale(1)}
+#rvChains{position:absolute;inset:0;pointer-events:none}#rvChains .chain{opacity:0;transition:opacity 1s}
+#rvTick{position:absolute;left:18px;right:18px;bottom:16px;height:50px;border-radius:6px;overflow:hidden;background:linear-gradient(#5a3a14,#2a1808);box-shadow:inset 0 1px 0 #c9973f,inset 0 -1px 0 #1a0f07,0 4px 12px #000;opacity:0;transition:opacity .8s}
+#rvTick .lb{position:absolute;left:0;top:0;bottom:0;width:190px;z-index:2;display:flex;align-items:center;justify-content:center;font:900 14px "Cinzel",serif;letter-spacing:.16em;color:#2a1606;background:linear-gradient(#f2d48a,#b8862f);box-shadow:4px 0 10px #000}
+#rvTick .tr{position:absolute;left:190px;right:0;top:0;bottom:0;overflow:hidden}
+#rvStrip{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;font:22px "Crimson Text",serif}
+#rvStrip span{padding:0 60px 0 0}#rvStrip b{color:#e9c46a;font:700 18px "Cinzel",serif;margin-right:10px}#rvStrip span::before{content:"✦";color:#b8862f;margin-right:24px}
+#rvHold{position:absolute;left:18px;right:18px;bottom:16px;height:50px;border-radius:6px;z-index:8;display:flex;align-items:center;gap:12px;background:linear-gradient(#5a3a14,#2a1808);box-shadow:inset 0 1px 0 #c9973f,0 4px 12px #000}
+#rvHold[hidden]{display:none}
+#rvHold .lb{align-self:stretch;width:190px;display:flex;align-items:center;justify-content:center;border-radius:6px 0 0 6px;font:900 14px "Cinzel",serif;letter-spacing:.16em;color:#2a1606;background:linear-gradient(#f2d48a,#b8862f)}
+#rvHold .ht{flex:1;font:italic 24px "Crimson Text",serif;color:#e9c46a}#rvHold .ht small{font:15px "Crimson Text",serif;color:#c9a35a;margin-left:14px;font-style:normal}
+#rvTitle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;opacity:0;transition:opacity 1s;pointer-events:none}
+#rvTitle h2{margin:0;font:900 64px "Cinzel",serif;color:#e9c46a;letter-spacing:.08em}#rvTitle div{font:italic 24px "Crimson Text",serif;color:#e8d6ae}
+#rvTap{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,3,2,.8)}#rvTap[hidden]{display:none}
+#rgBox{position:absolute;inset:0;z-index:10;display:none;background:radial-gradient(ellipse at 50% 25%,#4a2a10 0%,#1a0f07 60%,#070402 100%)}
+#rgBox.on{display:block}
+#rgBox h3{position:absolute;top:26px;left:0;right:0;margin:0;text-align:center;font:900 30px "Cinzel",serif;letter-spacing:.2em;color:#e9c46a}
+#rgBox .ent{position:absolute;left:250px;right:250px;height:var(--eh);display:flex;align-items:center;gap:16px;padding:0 18px;border-radius:10px;
+ background:linear-gradient(90deg,rgba(90,58,20,.55),rgba(40,24,10,.55));border:1px solid #6b4517;opacity:0;transform:translateY(20px);transition:top 1s,opacity .7s,transform .7s,background .6s}
+#rgBox .ent.on{opacity:1;transform:none}
+#rgBox .pl{width:56px;font:900 20px "Cinzel",serif;color:#d9b56a}
+#rgBox .nm{flex:1;font:600 21px "Crimson Text",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rgBox .nm i{font:600 13px "Cinzel",serif;color:#c9a35a;font-style:normal;margin-left:8px}
+#rgBox .sc{width:90px;text-align:right;font:900 30px "Cinzel",serif;color:#e9c46a}
+#rgBox .ent.win{background:linear-gradient(90deg,#b8862f,#f2d48a,#b8862f);border-color:#fff3c4;box-shadow:0 0 40px rgba(242,212,138,.7)}
+#rgBox .ent.win .pl,#rgBox .ent.win .nm,#rgBox .ent.win .nm i,#rgBox .ent.win .sc{color:#2a1606}
+#rgTorch{position:absolute;right:60px;top:110px;width:150px;opacity:0;transform:scale(.4) rotate(-8deg);transition:all 1.2s cubic-bezier(.3,1.4,.5,1)}
+#rgTorch.on{opacity:1;transform:none}
+#rgBye{position:absolute;left:0;right:0;bottom:40px;text-align:center;font:italic 26px "Crimson Text",serif;opacity:0;transition:opacity 1.5s}
+#rvStage .on,#rvChains .chain.on{opacity:1}
+#rgBye b{display:block;font:900 30px "Cinzel",serif;font-style:normal;color:#e9c46a;letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -457,6 +518,24 @@ body.dial-gauge .steam{display:block}
 <div class="gossip" id="gossip" hidden><div class="gk">Port gossip</div><div class="gt" id="gossipT"></div></div>
 <div class="reg" id="oReg" hidden><div class="regin" id="regIn"></div></div>
 
+<!-- THE DECADE IN REVIEW AND THE FORMAL REGISTER (v1.11) -->
+<div id="oRv" hidden><div id="rvStage">
+  <div class="hdr"><span>The Decade in Review</span><small id="rvLbl"></small></div>
+  <div id="rvBoard"></div><svg id="rvChains" viewBox="0 0 1280 720"></svg>
+  <div id="rvTick"><div class="lb">The Port Gazette</div><div class="tr"><div id="rvStrip"></div></div></div>
+  <div id="rvHold" hidden><div class="lb">The Port Gazette</div><div class="ht">The Port holds its breath<small>The Chairman will begin the Register</small></div></div>
+  <div id="rvTitle"><h2>The Decade in Review</h2><div>Ten years in the Port of Ironreach</div></div>
+  <div id="rgBox"><h3>The Formal Register</h3><div id="rgEnts"></div>
+    <svg id="rgTorch" viewBox="0 0 120 160" aria-label="The Brass Torch"><defs><linearGradient id="rgbr" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".45" stop-color="#f6dc95"/><stop offset="1" stop-color="#7a4a14"/></linearGradient>
+      <radialGradient id="rgfl" cx=".5" cy=".7"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#f2b13a"/><stop offset="1" stop-color="#c0392b" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="60" cy="34" rx="30" ry="30" fill="url(#rgfl)"/><path d="M22 52h76l-8 40c-3 14-15 22-30 22s-27-8-30-22z" fill="url(#rgbr)" stroke="#3a2210" stroke-width="2"/>
+      <path d="M22 60c-14 0-16 22 2 24M98 60c14 0 16 22-2 24" fill="none" stroke="url(#rgbr)" stroke-width="6"/><rect x="52" y="114" width="16" height="18" fill="url(#rgbr)"/><rect x="34" y="132" width="52" height="12" rx="3" fill="url(#rgbr)" stroke="#3a2210"/></svg>
+    <div id="rgBye"><b>Thank you, Industrialists of Brasshaven</b>The Brass Torch has found its keeper. Until the next Decade.</div></div>
+  <div id="rvTap"><button class="brass" id="bRvTap" style="font-size:22px;padding:18px 34px">Tap to start the music</button></div>
+</div></div>
+<audio id="mFin" src="music/review-finale.mp3" preload="auto"></audio>
+<audio id="mFan" src="music/register-fanfare.mp3" preload="auto"></audio>
+
 <!-- CHAIRMAN'S DEVICE -->
 <div class="overlay" id="oChair">
   <div class="jbox">
@@ -499,8 +578,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.17';
-const REV_DATE = '5 Dec 2026';
+const REV = '3.18';
+const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
   1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome.',
@@ -1177,6 +1256,9 @@ async function onChair(m){
   if (m.t === 'unpair') { S.cdev = ''; save(); renderChair(); return; }   // the Chairman's device signed itself out
   if (m.t === 'backup') { S.cblob = m.blob; save(); return; }
   if (m.t === 'regstep') { regShow(m.i, m.st); return; }
+  if (m.t === 'rvd') { rvPart(m); return; }
+  if (m.t === 'rvgo') { if (RVD && RVD.id === m.id) startReview(); return; }
+  if (m.t === 'rggo') { if (RVD && RVD.id === m.id) startRegister(); return; }
   if (m.t === 'gossip' && m.text) { showGossip(String(m.text).slice(0, 160)); return; }
   if (m.t === 'confsync') { (S.conf || []).forEach(c => CLINK.send({ t: 'conf', c })); if (S.names) CLINK.send({ t: 'names', names: S.names }); return; }
   if (m.t === 'cmd') {
@@ -1290,6 +1372,157 @@ function render(deal){
     renderRun(deal);
     layoutRun();
   }
+}
+/* ---------- the Decade in Review and the Formal Register (v1.11) ----------
+   The Chairman's device sends the whole Decade in small parts; the Review runs to "Steampunk Winners Finale" (2:00)
+   and holds; the Register runs to "Steampunk Winner Fanfare" (1:07): the last two at 0:35, the winner at 0:40,
+   second place's score at 0:50, thanks from 0:58. The music plays exactly as made: the screen follows it. */
+let RVD = null, rvParts = null;
+function rvPart(m){
+  if (!rvParts || rvParts.id !== m.id) rvParts = { id: m.id, n: m.n, p: {} };
+  rvParts.p[m.i] = m.s; const got = Object.keys(rvParts.p).length;
+  if (got === rvParts.n) { try { RVD = Object.assign({ id: m.id }, JSON.parse(Array.from({length: rvParts.n}, (_, i) => rvParts.p[i]).join(''))); } catch (e) { RVD = null; } }
+  if (CLINK) CLINK.send({ t: 'rvhave', dev: S.cdev, id: m.id, got, of: rvParts.n });
+}
+const RV_CARDS = ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency','food-agriculture','food-literacy','citizens-agriculture','citizens-literacy','timber-literacy','timber-weaponry','textile-literacy','textile-weaponry','oil-currency','oil-medicine','exotics-currency','exotics-medicine','boom-time'];
+const RV_FM = ['theft','espionage','war','depression','fire'];
+const rvImg = c => typeof c === 'string' && c[0] === 'L' ? '../chair/img/land-' + c.slice(1) + '.jpg' : c > 20 ? '../chair/img/' + RV_FM[c - 21] + '.jpg' : '../join/cards/' + RV_CARDS[c] + '.jpg';
+const rvKind = c => typeof c === 'string' ? ' land' : c === 20 ? ' boom' : c > 20 ? ' fm' : '';
+const RV_WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+const rvFit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 720); $('rvStage').style.transform = 'scale(' + s + ')'; };
+addEventListener('resize', rvFit);
+// prime the two music players on any touch, so the Chairman's device can start them later (iPad rule)
+let rvPrimed = false;
+document.addEventListener('pointerdown', () => { if (rvPrimed) return; rvPrimed = true;
+  ['mFin', 'mFan'].forEach(id => { const a = $(id); a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; rvPrimed = false; }); }); }, { capture: true });
+let rvEv = [], rvI = 0, rvMode = '', rvTick = null, rvRaf = 0;
+const rvOn = id => { const e = $(id); if (e) e.classList.add('on'); };
+const rvName = s => { const r = RVD.rows.find(x => x.s === s); return r && r.nm ? r.nm : 'Warehouse ' + s; };
+function rvLit(n){ document.querySelectorAll('#rvStage .row.lit').forEach(r => r.classList.remove('lit')); if (n) { const e = $('rvr' + n); if (e) e.classList.add('lit'); } }
+function rvStamp(){ const ac = audio(); if (!ac) return; const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .3);
+  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .5);
+  [523, 1320, 2093].forEach((f, i) => { const p = ac.createOscillator(), q = ac.createGain(); p.type = 'square'; p.frequency.value = f;
+    q.gain.setValueAtTime(.06 / (i + 1), t); q.gain.exponentialRampToValueAtTime(.0005, t + .7); p.connect(q).connect(ac.destination); p.start(t); p.stop(t + .8); }); }
+function rvBuild(){
+  const R = RVD.rows, N = R.length, TOP = 78, H = 560, RH = H / N, CH = Math.min(56, RH - 10), CW = Math.round(CH * .75), GAP = Math.max(4, Math.round(CW * .14));
+  const X = { start: 318, line: 318 + 3 * (CW + GAP) + 24, left: 1040 }, st = $('rvStage');
+  st.style.setProperty('--ch', CH + 'px'); st.style.setProperty('--cw', CW + 'px');
+  let h = '';
+  [['Starting', X.start - 4, 3 * (CW + GAP), 'rvhS'], ['Year Five', X.line, 5 * (CW + GAP) - GAP, 'rvh5'], ['6 · 7 · 8 · 9 · 10', X.line + 5 * (CW + GAP) + 10, 5 * (CW + GAP), 'rvh6'], ['Left in the Warehouse', X.left - 6, 220, 'rvhL']]
+    .forEach(([t, x, w, id]) => h += `<div class="colh" id="${id}" style="left:${x}px;width:${w}px">${t}</div>`);
+  R.forEach((w, i) => {
+    const y = TOP + i * RH + (RH - CH) / 2;
+    h += `<div class="row" id="rvr${w.s}" style="top:${TOP + i * RH}px;height:${RH}px">
+      <div class="id" id="rvid${w.s}"><span class="num">${w.s}</span><img src="../chair/img/ind/${w.img}.jpg" alt=""><span class="who"><b>${esc(w.nm || 'Warehouse ' + w.s)}</b><i>${esc(w.iname)}</i></span></div>
+      <span class="tag" id="rvtg${w.s}"></span>${w.failed ? `<div class="fail" id="rvf${w.s}">Foundation failed</div>` : ''}</div>`;
+    (w.start || []).forEach((c, k) => h += `<img class="c${rvKind(c)}" id="rvs${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${X.start + k * (CW + GAP)}px;top:${y}px">`);
+    (w.line || []).forEach((c, k) => { const x = k < 10 ? X.line + k * (CW + GAP) + (k >= 5 ? 10 : 0) : X.line + 9 * (CW + GAP) + 10 + (k - 9) * 8;
+      h += `<img class="c${rvKind(c)}" id="rvl${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${x}px;top:${y}px">`; });
+    const wh = w.wh || {}, cal = []; [['fire', 25], ['war', 23], ['dep', 24], ['theft', 21], ['esp', 22]].forEach(([k, c]) => { for (let j = 0; j < (wh[k] || 0); j++) cal.push(c); });
+    const plain = Math.max(0, (wh.total || 0) - cal.length), show = cal.slice(0, 4).concat(Array(Math.min(plain, Math.max(1, 4 - cal.length))).fill('B')), step = Math.min(CW + GAP, 150 / Math.max(1, show.length));
+    show.forEach((c, k) => h += c === 'B' ? `<div class="c back" id="rvw${w.s}_${k}" style="left:${X.left + k * step}px;top:${y}px"></div>` : `<img class="c fm" id="rvw${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${X.left + k * step}px;top:${y}px">`);
+    if (!show.length) h += `<div class="cnt" id="rvw${w.s}_0" style="left:${X.left}px;top:${y + CH / 2 - 10}px">empty</div>`;
+    else if ((wh.total || 0) > show.length) h += `<div class="cnt" id="rvwc${w.s}" style="left:${X.left + (show.length - 1) * step + CW + 8}px;top:${y + CH / 2 - 10}px">${wh.total} cards</div>`;
+  });
+  h += `<div class="brk" id="rvbrk" style="left:${X.left - 22}px"></div>`;
+  $('rvBoard').innerHTML = h;
+  const mid = s => TOP + R.findIndex(w => w.s === s) * RH + RH / 2, pacts = [];
+  R.forEach(w => { if (w.pact && w.s < w.pact) pacts.push([w.s, w.pact]); });
+  $('rvChains').innerHTML = `<defs><linearGradient id="rvcg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".5" stop-color="#f2d48a"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs>`
+    + pacts.map(([a, b], i) => { const x = 14 + i * 7, y1 = mid(a), y2 = mid(b); let l = '';
+      for (let y = y1; y < y2; y += 12) l += `<rect x="${x - 3}" y="${y}" width="6" height="10" rx="3" fill="none" stroke="url(#rvcg)" stroke-width="2"/>`;
+      return `<g class="chain" id="rvch${i}">${l}<line x1="${x}" x2="44" y1="${y1}" y2="${y1}" stroke="#c9973f" stroke-width="2"/><line x1="${x}" x2="44" y1="${y2}" y2="${y2}" stroke="#c9973f" stroke-width="2"/></g>`; }).join('');
+  return { R, N, pacts };
+}
+function rvPlan(B){
+  const E = [], at = (t, f) => E.push({ t, f }), lbl = t => $('rvLbl').textContent = t, R = B.R, N = B.N;
+  at(0, () => { rvOn('rvTitle'); lbl(''); });
+  at(3.5, () => $('rvTitle').classList.remove('on'));
+  R.forEach((w, i) => at(4.5 + i * (18 / N), () => { rvOn('rvid' + w.s); lbl('The Industrialists'); }));
+  at(22.5, () => B.pacts.forEach((p, i) => rvOn('rvch' + i)));
+  at(25, () => { rvOn('rvhS'); lbl('The starting Warehouses'); });
+  R.forEach((w, i) => (w.start || []).forEach((c, k) => at(25.3 + i * (6 / N) + k * .25, () => rvOn('rvs' + w.s + '_' + k))));
+  // the lines and the Port Gazette: each year's confessions scroll before the next column appears
+  const meas = document.createElement('canvas').getContext('2d'); meas.font = '22px "Crimson Text"';
+  const trackW = 1280 - 36 - 190, msgW = t => meas.measureText(t).width + 100;
+  const conf = RVD.conf || [], byYear = y => conf.filter(c => y === 5 ? c[0] <= 5 : c[0] === y);
+  const years = [5, 6, 7, 8, 9, 10], T0 = 33, SPAN = 67, CARD = 1.4, EMPTY = 2.5;
+  const len = years.map(y => { const m = byYear(y); return m.length ? m.reduce((a, c) => a + msgW(rvName(c[1]) + c[2]), 0) + trackW : 0; });
+  const empty = len.filter(l => !l).length, room = SPAN - years.length * CARD - empty * EMPTY, sum = len.reduce((a, b) => a + b, 0);
+  const v = Math.max(sum / Math.max(1, room), 110), spare = Math.max(0, room - sum / v) / years.length;
+  let t = T0;
+  years.forEach((y, yi) => {
+    const t0 = t;
+    at(t0, () => { lbl('Year ' + RV_WORDS[y]); rvOn(y === 5 ? 'rvh5' : 'rvh6'); rvOn('rvTick');
+      R.forEach((w, i) => { if (y === 5) for (let k = 0; k < 5; k++) setTimeout(() => rvOn('rvl' + w.s + '_' + k), (i * 5 + k) * 25);
+        else { rvOn('rvl' + w.s + '_' + (y - 1)); if (y === 10) for (let k = 10; k < (w.line || []).length; k++) rvOn('rvl' + w.s + '_' + k); } }); });
+    const dur = len[yi] ? len[yi] / v : EMPTY;
+    if (len[yi]) { const msgs = []; let x = 0;
+      byYear(y).forEach(c => { const wd = msgW(rvName(c[1]) + c[2]); msgs.push({ n: c[1], from: x, to: x + wd, html: `<span><b>${esc(rvName(c[1]))}</b>${esc(c[2])}</span>` }); x += wd; });
+      at(t0 + CARD, () => { rvTick = { t0: t0 + CARD, v, msgs, trackW }; $('rvStrip').innerHTML = msgs.map(m => m.html).join(''); }); }
+    t = t0 + CARD + dur + spare;
+  });
+  at(Math.min(t, 100.5), () => { rvTick = null; $('rvStrip').innerHTML = ''; rvLit(0); });
+  // left in the Warehouses, after a break; then the Detective; then failed foundations on the Finale's last big hit
+  at(101, () => { $('rvTick').classList.remove('on'); rvOn('rvbrk'); rvOn('rvhL'); lbl('Left in the Warehouses'); });
+  R.forEach((w, i) => { const k = document.querySelectorAll(`[id^="rvw${w.s}_"]`).length;
+    for (let j = 0; j < k; j++) at(101.5 + i * (5.5 / N) + j * .15, () => rvOn('rvw' + w.s + '_' + j)); at(101.5 + i * (5.5 / N) + k * .15, () => rvOn('rvwc' + w.s)); });
+  const det = R.find(w => w.det);
+  if (det) {
+    at(108.5, () => { lbl('The Detective’s names'); rvLit(det.s); });
+    R.filter(w => w.s !== det.s).forEach((w, i) => at(109 + i * (4.2 / Math.max(1, N - 1)), () => { const m = det.det.marks[w.s] || 0, nmd = (det.det.names || {})[w.s], e = $('rvtg' + w.s);
+      e.className = 'tag ' + (m > 0 ? 'ok' : m < 0 ? 'no' : 'bl'); e.textContent = m ? 'Detective: ' + nmd + (m > 0 ? ' ✓' : ' ✗') : 'Detective: no name'; rvOn('rvtg' + w.s); }));
+  }
+  const fails = R.filter(w => w.failed);
+  at(114, () => { rvLit(0); if (fails.length) lbl('Foundations'); });
+  fails.forEach((w, i) => at(115 + i * (4 / Math.max(1, fails.length)), () => { rvOn('rvf' + w.s); rvStamp(); rvLit(w.s); }));
+  at(119.6, () => { lbl(''); rvLit(0); });
+  return E.sort((a, b) => a.t - b.t);
+}
+function rvLoop(){
+  cancelAnimationFrame(rvRaf);
+  const fin = $('mFin'), fan = $('mFan');
+  if (rvMode === 'review') {
+    const t = fin.currentTime;
+    while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f();
+    if (rvTick) { const x = rvTick.trackW - rvTick.v * (t - rvTick.t0); $('rvStrip').style.transform = 'translateX(' + x + 'px)';
+      const mid = rvTick.trackW * .35 - x, m = rvTick.msgs.find(m => mid >= m.from && mid < m.to); rvLit(m ? m.n : 0); }
+    if (fin.ended || t >= 119.9) { while (rvI < rvEv.length) rvEv[rvI++].f(); rvMode = 'hold'; $('rvTick').classList.remove('on'); $('rvHold').hidden = false; }
+  }
+  if (rvMode === 'register') { const t = fan.currentTime; while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f();
+    if (fan.ended) { rvMode = 'done'; setTimeout(() => { $('oRv').hidden = true; regShow(-3); }, 2500); } }
+  if (rvMode === 'review' || rvMode === 'register') rvRaf = requestAnimationFrame(rvLoop);
+}
+function rvPlay(a){ a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => { $('rvTap').hidden = false; $('bRvTap').onclick = () => { $('rvTap').hidden = true; a.play(); }; }); }
+function startReview(){
+  if (!RVD) return; keepAwake(); audio(); $('oReg').hidden = true;
+  $('oRv').hidden = false; rvFit(); $('rgBox').classList.remove('on'); $('rvHold').hidden = true; $('rvTap').hidden = true;
+  document.querySelectorAll('#rvStage .on').forEach(e => e.classList.remove('on')); $('rvStrip').innerHTML = ''; rvTick = null;
+  const B = rvBuild(); rvEv = rvPlan(B); rvI = 0; rvMode = 'review';
+  $('mFan').pause(); rvPlay($('mFin')); rvLoop();
+}
+const rvOrd = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+function startRegister(){
+  if (!RVD) return; keepAwake(); $('oRv').hidden = false; rvFit(); $('rvHold').hidden = true; $('rvTap').hidden = true;
+  const reg = RVD.reg || [], below = reg.filter(e => e.k === 'entry'), second = reg.find(e => e.k === 'second'), torch = reg.find(e => e.k === 'torch');
+  const E = below.concat(second ? [second] : [], torch ? [torch] : []), k = E.length, eh = Math.min(52, Math.floor(560 / Math.max(1, k)) - 10), gap = eh + 10;
+  const rowOf = s => RVD.rows.find(r => r.s === s) || { s, nm: '', iname: '' };
+  const top2 = [second, torch].filter(Boolean).map(e => E.indexOf(e)).sort((a, b) => rvName(E[a].seats[0]).localeCompare(rvName(E[b].seats[0])));
+  const slot = i => i < k - 2 || k < 2 ? 86 + (k - 1 - i) * gap : 86 + top2.indexOf(i) * gap;
+  $('rgBox').style.setProperty('--eh', eh + 'px');
+  $('rgEnts').innerHTML = E.map((e, i) => `<div class="ent" id="rge${i}" style="top:${slot(i)}px"><span class="pl" id="rgp${i}">${i < k - 2 ? rvOrd(k - i) : '?'}</span>
+    <span class="nm">${e.seats.map(s => esc(rvName(s))).join(' & ')}<i>${e.seats.map(s => esc(rowOf(s).iname)).join(' & ')}</i></span><span class="sc" id="rgs${i}"></span></div>`).join('');
+  $('rgTorch').classList.remove('on'); $('rgBye').classList.remove('on'); $('rgBox').classList.add('on');
+  const R = [], at = (t, f) => R.push({ t, f }), nb = Math.max(0, k - 2), span = nb > 1 ? 29.5 / (nb - 1) : 0;
+  for (let i = 0; i < nb; i++) at(1.5 + i * span, () => { rvOn('rge' + i); $('rgs' + i).textContent = E[i].score; });
+  if (k >= 2) at(35, () => { rvOn('rge' + (k - 2)); rvOn('rge' + (k - 1)); });
+  at(40, () => { const w = k - 1; $('rge' + w).style.top = '86px'; if (k >= 2) $('rge' + (k - 2)).style.top = (86 + gap) + 'px';
+    rvOn('rge' + w); $('rgp' + w).textContent = '1st'; $('rgs' + w).textContent = E[w].score; $('rge' + w).classList.add('win'); rvOn('rgTorch'); });
+  if (k >= 2) at(50, () => { $('rgp' + (k - 2)).textContent = '2nd'; $('rgs' + (k - 2)).textContent = E[k - 2].score; });
+  at(58, () => rvOn('rgBye'));
+  rvEv = R.sort((a, b) => a.t - b.t); rvI = 0; rvMode = 'register';
+  $('mFin').pause(); rvPlay($('mFan')); rvLoop();
 }
 if (S.phase !== 'setup' && !S.game) { newGame(); save(); } else startLink();
 render();
