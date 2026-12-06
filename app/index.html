@@ -341,7 +341,9 @@ body.dial-gauge .steam{display:block}
 #rgBox .pl{width:56px;font:900 20px "Cinzel",serif;color:#d9b56a}
 #rgBox .nm{flex:1;font:600 21px "Crimson Text",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rgBox .nm i{font:600 13px "Cinzel",serif;color:#c9a35a;font-style:normal;margin-left:8px}
-#rgBox .sc{width:90px;text-align:right;font:900 30px "Cinzel",serif;color:#e9c46a}
+#rgBox .sc{width:90px;text-align:right;font:900 30px "Cinzel",serif;color:#e9c46a;font-variant-numeric:tabular-nums}
+#rgBox .ent.roll{background:linear-gradient(90deg,rgba(140,90,30,.75),rgba(70,44,18,.75));box-shadow:0 0 18px rgba(233,196,106,.45)}
+#rgBox .ent.roll .sc{color:#fff3c4}
 #rgBox .ent.win{background:linear-gradient(90deg,#b8862f,#f2d48a,#b8862f);border-color:#fff3c4;box-shadow:0 0 40px rgba(242,212,138,.7)}
 #rgBox .ent.win .pl,#rgBox .ent.win .nm,#rgBox .ent.win .nm i,#rgBox .ent.win .sc{color:#2a1606}
 #rgTorch{position:absolute;right:60px;top:110px;width:150px;opacity:0;transform:scale(.4) rotate(-8deg);transition:all 1.2s cubic-bezier(.3,1.4,.5,1)}
@@ -578,7 +580,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.18';
+const REV = '3.19';
 const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -1490,7 +1492,7 @@ function rvLoop(){
       const mid = rvTick.trackW * .35 - x, m = rvTick.msgs.find(m => mid >= m.from && mid < m.to); rvLit(m ? m.n : 0); }
     if (fin.ended || t >= 119.9) { while (rvI < rvEv.length) rvEv[rvI++].f(); rvMode = 'hold'; $('rvTick').classList.remove('on'); $('rvHold').hidden = false; }
   }
-  if (rvMode === 'register') { const t = fan.currentTime; while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f();
+  if (rvMode === 'register') { const t = fan.currentTime; while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f(); rgTick(t);
     if (fan.ended) { rvMode = 'done'; setTimeout(() => { $('oRv').hidden = true; regShow(-3); }, 2500); } }
   if (rvMode === 'review' || rvMode === 'register') rvRaf = requestAnimationFrame(rvLoop);
 }
@@ -1503,27 +1505,44 @@ function startReview(){
   $('mFan').pause(); rvPlay($('mFin')); rvLoop();
 }
 const rvOrd = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+let rgRolls = [];
 function startRegister(){
   if (!RVD) return; keepAwake(); $('oRv').hidden = false; rvFit(); $('rvHold').hidden = true; $('rvTap').hidden = true;
-  const reg = RVD.reg || [], below = reg.filter(e => e.k === 'entry'), second = reg.find(e => e.k === 'second'), torch = reg.find(e => e.k === 'torch');
-  const E = below.concat(second ? [second] : [], torch ? [torch] : []), k = E.length, eh = Math.min(52, Math.floor(560 / Math.max(1, k)) - 10), gap = eh + 10;
+  // the Register: every name at nought from the first note; then, in a random order, each score rolls up to its
+  // total and the board re-ranks; after the last roll the winner and the Brass Torch at 0:40; farewell at 0:48
+  const reg = RVD.reg || [], torch = reg.find(e => e.k === 'torch'), second = reg.find(e => e.k === 'second');
+  const E = reg.filter(e => e.k === 'entry').concat(second ? [second] : [], torch ? [torch] : []), k = E.length;
+  const eh = Math.min(52, Math.floor(560 / Math.max(1, k)) - 10), gap = eh + 10;
   const rowOf = s => RVD.rows.find(r => r.s === s) || { s, nm: '', iname: '' };
-  const top2 = [second, torch].filter(Boolean).map(e => E.indexOf(e)).sort((a, b) => rvName(E[a].seats[0]).localeCompare(rvName(E[b].seats[0])));
-  const slot = i => i < k - 2 || k < 2 ? 86 + (k - 1 - i) * gap : 86 + top2.indexOf(i) * gap;
+  const alpha = E.map((e, i) => i).sort((a, b) => rvName(E[a].seats[0]).localeCompare(rvName(E[b].seats[0])));
+  const pos = {}; alpha.forEach((i, p) => pos[i] = p);
   $('rgBox').style.setProperty('--eh', eh + 'px');
-  $('rgEnts').innerHTML = E.map((e, i) => `<div class="ent" id="rge${i}" style="top:${slot(i)}px"><span class="pl" id="rgp${i}">${i < k - 2 ? rvOrd(k - i) : '?'}</span>
-    <span class="nm">${e.seats.map(s => esc(rvName(s))).join(' & ')}<i>${e.seats.map(s => esc(rowOf(s).iname)).join(' & ')}</i></span><span class="sc" id="rgs${i}"></span></div>`).join('');
+  $('rgEnts').innerHTML = E.map((e, i) => `<div class="ent" id="rge${i}" style="top:${86 + pos[i] * gap}px"><span class="pl" id="rgp${i}"></span>
+    <span class="nm">${e.seats.map(s => esc(rvName(s))).join(' & ')}<i>${e.seats.map(s => esc(rowOf(s).iname)).join(' & ')}</i></span><span class="sc" id="rgs${i}">0</span></div>`).join('');
   $('rgTorch').classList.remove('on'); $('rgBye').classList.remove('on'); $('rgBox').classList.add('on');
-  const R = [], at = (t, f) => R.push({ t, f }), nb = Math.max(0, k - 2), span = nb > 1 ? 29.5 / (nb - 1) : 0;
-  for (let i = 0; i < nb; i++) at(1.5 + i * span, () => { rvOn('rge' + i); $('rgs' + i).textContent = E[i].score; });
-  if (k >= 2) at(35, () => { rvOn('rge' + (k - 2)); rvOn('rge' + (k - 1)); });
-  at(40, () => { const w = k - 1; $('rge' + w).style.top = '86px'; if (k >= 2) $('rge' + (k - 2)).style.top = (86 + gap) + 'px';
-    rvOn('rge' + w); $('rgp' + w).textContent = '1st'; $('rgs' + w).textContent = E[w].score; $('rge' + w).classList.add('win'); rvOn('rgTorch'); });
-  if (k >= 2) at(50, () => { $('rgp' + (k - 2)).textContent = '2nd'; $('rgs' + (k - 2)).textContent = E[k - 2].score; });
-  at(58, () => rvOn('rgBye'));
+  const R = [], at = (t, f) => R.push({ t, f });
+  at(0.2, () => E.forEach((e, i) => rvOn('rge' + i)));
+  const order = E.map((e, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const T0 = 1.5, T1 = 38, span = (T1 - T0) / Math.max(1, k), done = new Set();
+  const rerank = () => {   // counted by score (the Torch wins a tie: it is last in E), then the uncounted in name order
+    const counted = [...done].sort((a, b) => E[b].score - E[a].score || b - a), rest = alpha.filter(i => !done.has(i));
+    counted.concat(rest).forEach((i, p) => $('rge' + i).style.top = (86 + p * gap) + 'px');
+    counted.forEach((i, p) => $('rgp' + i).textContent = rvOrd(p + 1));
+  };
+  rgRolls = [];
+  order.forEach((i, n) => {
+    const t0 = T0 + n * span, t1 = t0 + Math.max(1.2, span * 0.7);
+    at(t0, () => $('rge' + i).classList.add('roll'));
+    rgRolls.push({ i, t0, t1, to: E[i].score });
+    at(t1 + 0.05, () => { $('rge' + i).classList.remove('roll'); $('rgs' + i).textContent = E[i].score; done.add(i); rerank(); });
+  });
+  if (torch) at(40, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
+  at(48, () => rvOn('rgBye'));
   rvEv = R.sort((a, b) => a.t - b.t); rvI = 0; rvMode = 'register';
   $('mFin').pause(); rvPlay($('mFan')); rvLoop();
 }
+function rgTick(t){ for (const r of rgRolls) { if (t < r.t0 || t > r.t1) continue;
+  const x = (t - r.t0) / (r.t1 - r.t0); $('rgs' + r.i).textContent = Math.round(r.to * (1 - Math.pow(1 - x, 3))); } }
 if (S.phase !== 'setup' && !S.game) { newGame(); save(); } else startLink();
 render();
 }
