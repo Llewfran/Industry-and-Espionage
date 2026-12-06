@@ -1,11 +1,11 @@
-/* Industry & Espionage — the Herald's Codex on a phone (canon v1.9).
-   The printed Codex, rebuilt as chapters with tabs, large type and scrolling. Each printed page is a fragment
+/* Industry & Espionage — the Herald’s Code on a phone (canon v1.9).
+   The printed Herald’s Code, rebuilt as chapters with tabs, large type and scrolling. Each printed page is a fragment
    with a hashed name (join/codex/<hash>.html), fetched only once the phone has earned it.
    Used by the player's phone (join/index.html) and by the PC test bench (join/preview.html → codex-test.html).
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '95f65bc025';
+const BUILD = '44ead1f5fe';
 const PAGE = {"6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -156,7 +156,7 @@ function build() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   try { size = +localStorage.getItem('ie-codex-size') || 19; } catch (e) {}
   W = $e('div', 'cxw'); W.hidden = true;
-  W.innerHTML = `<div class="cxtop"><div class="cxh"><div class="cxk">The Herald's Codex</div><div class="cxt" id="cxTitle"></div></div>
+  W.innerHTML = `<div class="cxtop"><div class="cxh"><div class="cxk">The Herald’s Code</div><div class="cxt" id="cxTitle"></div></div>
     <button class="cxb" id="cxSmall" aria-label="Smaller text">A−</button><button class="cxb" id="cxBig" aria-label="Larger text">A+</button>
     <button class="cxb" id="cxClose">Close</button></div>
     <div class="cxtabs" id="cxTabs" role="tablist"></div><div class="cxbody" id="cxBody"></div>`;
@@ -195,7 +195,7 @@ async function show(id) {
     body.innerHTML = parts.map(h => `<article class="cxpage">${h}</article>`).join('');
     const PT = {4:19,5:21,6:24,7:24,8:25,9:26,10:28}[opts.players];   // the Philanthropist's starting score for this game
     body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : 'the number the Chairman gives you'; });
-  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Codex could not be opened. Check your connection and try again.</div>'; return; }
+  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Herald’s Code could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length);
   const k = open.indexOf(ch), prev = open[k - 1], next = open[k + 1];
   const nav = $e('div', 'cxnext', (prev ? `<button class="cxb" data-go="${prev.id}">‹ ${prev.tab}</button>` : '') + (next ? `<button class="cxb" data-go="${next.id}">${next.tab} ›</button>` : ''));

@@ -159,7 +159,7 @@ details p{padding:0 14px 12px}
 <!-- PAIRING -->
 <section class="pair" id="pPair" hidden>
   <div class="kick">The Chairman's device</div>
-  <div class="t" style="font-size:26px">Enter the Chairman's PIN</div>
+  <div class="t" style="font-size:26px">Enter the Chairman's PIN code</div>
   <p class="muted" id="pTxt">This device will be locked to tonight's Decade.</p>
   <div class="dots" id="pDots"><i></i><i></i><i></i><i></i></div>
   <div class="keys" id="pKeys"></div>
@@ -168,7 +168,7 @@ details p{padding:0 14px 12px}
 <section class="pair" id="pNone" hidden>
   <div class="kick">The Chairman's device</div>
   <div class="t" style="font-size:24px">Not paired</div>
-  <p class="muted">On the Chamber Device, open the Chairman's controls and choose <b>Chairman's device</b>. Scan its code with this device's camera.</p>
+  <p class="muted">On the Chamber Device, open the Chairman's controls and choose <b>Chairman's device</b>. Scan its QR code with this device's camera.</p>
 </section>
 
 <!-- THE APP -->
@@ -326,7 +326,7 @@ async function pcScan(){
     const v = $('pcCam'); v.srcObject = pcStream; v.hidden = false; await v.play();
     const look = async () => { if (!pcStream) return;
       try { for (const c of await det.detect(v)) { const m = /[#&]t=([A-Za-z0-9]+)/.exec(c.rawValue);
-        pcShow(m ? IE.passOf(m[1]) : 0, 'That code is not an Order Pass'); return; } } catch(e){}
+        pcShow(m ? IE.passOf(m[1]) : 0, 'That QR code is not an Order Pass'); return; } } catch(e){}
       setTimeout(look, 250); };
     look();
   } catch (e) { pcStop(); $('pcHow').innerHTML = 'The camera could not be opened here. Use this device\'s <b>Camera</b> app instead: point it at the Pass and tap the link.'; }
@@ -336,9 +336,9 @@ $('pcAgain').addEventListener('click', pcScan);
 $('pcDone').addEventListener('click', () => { pcStop(); $('oPassChk').hidden = true; $('pcBody').innerHTML = ''; });
 // arriving from the camera app by way of the players' page: #pass=<token>
 { const t = new URLSearchParams(location.hash.slice(1)).get('pass');
-  if (t) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => pcShow(IE.passOf(t), 'That code is not an Order Pass'), 300); } }
+  if (t) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => pcShow(IE.passOf(t), 'That QR code is not an Order Pass'), 300); } }
 
-/* ---------- pairing: the code from the Chamber Device, then the PIN; the first device to pair is locked to the Decade ---------- */
+/* ---------- pairing: the QR code from the Chamber Device, then the PIN code; the first device to pair is locked to the Decade ---------- */
 const hash = new URLSearchParams(location.hash.slice(1));
 // a scan may land in a tab that already has this page open: only the #code changes, so reload to read it
 addEventListener('hashchange', () => { if (/[#&](c|pass)=/.test(location.hash)) location.reload(); });
@@ -357,7 +357,7 @@ const saveD = d => { d.at = Date.now(); store.set('ie-chair-data-' + C.ckey, d);
 async function bakKey(pin){ const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ie-cbak|' + C.ckey + '|' + pin));
   return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']); }
 const b64 = { to: b => btoa(String.fromCharCode(...new Uint8Array(b))), from: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
-let BK = null;   // the backup key: made from the Chairman's code and PIN, kept on this device only
+let BK = null;   // the backup key: made from the Chairman's code and PIN code, kept on this device only
 async function seal(obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, BK, new TextEncoder().encode(JSON.stringify(obj))); return b64.to(new Uint8Array([...iv, ...new Uint8Array(ct)])); }
 async function unseal(s){ const b = b64.from(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.slice(0,12) }, BK, b.slice(12)))); }
 let bakT = null;
@@ -391,7 +391,7 @@ $('pKeys').addEventListener('click', async e => {
   const k = e.target.dataset && e.target.dataset.k; if (k === undefined) return;
   if (k === '⌫') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
   dots(); if (pinBuf.length < 4) return;
-  const pin = pinBuf; $('pErr').textContent = 'The clock checks your PIN…';
+  const pin = pinBuf; $('pErr').textContent = 'The clock checks your PIN code…';
   await connect();
   const nonce = IE.Link.newId(), pr = await proof(pin);
   const r = await new Promise(res => { let n = 0; waitPair = { nonce, done: res };
@@ -405,7 +405,7 @@ $('pKeys').addEventListener('click', async e => {
     start(); return;
   }
   pinBuf = ''; dots(); $('pDots').classList.remove('shake'); void $('pDots').offsetWidth; $('pDots').classList.add('shake');
-  $('pErr').textContent = { pin: 'That is not the Chairman\'s PIN.', locked: 'This Decade already has a Chairman\'s device. Release it in the Chamber Device\'s Chairman\'s controls first.',
+  $('pErr').textContent = { pin: 'That is not the Chairman\'s PIN code.', locked: 'This Decade already has a Chairman\'s device. Release it in the Chamber Device\'s Chairman\'s controls first.',
     relay: relayProblem,
     timeout: relayProblem || 'The clock did not answer. Is the Chamber Device showing the Port clock?' }[r.why] || 'The clock refused.';
 });
@@ -545,7 +545,7 @@ function renderClock(){
   const o = (ST && run) ? ST.order : [];
   $('cOrder').innerHTML = o.length ? o.map((n, i) => `<span class="${ST.phase === 'call' && i < ST.idx ? 'done' : ''} ${ST.phase === 'call' && i === ST.idx ? 'cur' : ''} ${(ST.phase === 'settle' ? i === 0 : i === ST.idx + 1) ? 'nxt' : ''}">${n}</span>`).join('') : '<span class="muted" style="width:auto;border:0">Drawn when the year opens</span>';
   $('cInfo').textContent = ST ? 'Calls last ' + fmt(ST.callSec) + ' · ' + ST.players + ' players · ' + (ST.joined || 0) + ' phones reported' : '';
-  $('kNote').textContent = 'You open Year One. From Year Two the Herald opens each year with the Herald\'s PIN; use “Open the year” only if the Herald is absent.';
+  $('kNote').textContent = 'You open Year One. From Year Two the Herald opens each year with the Herald\'s PIN code; use “Open the year” only if the Herald is absent.';
 }
 
 /* ---------- the Iron Pacts ---------- */
@@ -911,7 +911,7 @@ function renderScores(r){
   $('rvSend').onclick = () => sendReview(A);
   $('rvGo').onclick = () => { if (!LINK) return; const r2 = R(); if (!r2.rvid) return sendReview(A); LINK.send({ t: 'rvgo', dev: C.dev, id: r2.rvid }); r2.rvStarted = Date.now(); saveR(r2); sendState(); };
   $('rgGo').onclick = () => { if (!LINK) return; const r2 = R(); if (!r2.rvid) return; LINK.send({ t: 'rggo', dev: C.dev, id: r2.rvid }); r2.rgStarted = Date.now(); saveR(r2); sendState(); };
-  $('rvEnd').onclick = () => { if (LINK) LINK.send({ t: 'regstep', dev: C.dev, i: -3 }); $('rvSendSt').innerHTML = '<span class="muted">On the Chamber Device now:</span> the farewell. Close the Port there, with your PIN.'; };
+  $('rvEnd').onclick = () => { if (LINK) LINK.send({ t: 'regstep', dev: C.dev, i: -3 }); $('rvSendSt').innerHTML = '<span class="muted">On the Chamber Device now:</span> the farewell. Close the Port there, with your PIN code.'; };
 }
 let rvHave = { id: '', got: 0, of: 0 };
 function sendState(){ const r = R(), e = $('rvSendSt'); if (!e) return;
@@ -987,7 +987,7 @@ $('bSignOut').addEventListener('click', async () => {
   LINK = null; C = null; ST = null;
   $('app').hidden = true; $('tabs').hidden = true; $('prompt').hidden = true; $('pick').hidden = true; $('pNone').hidden = false;
   $('pNone').querySelector('p').innerHTML = (told ? 'Signed out. The clock has released this device.' : 'Signed out and cleared. If the clock still shows a paired device, use <b>Release the Chairman\'s device</b> there.')
-    + '<br><br>To pair again, open the Chairman\'s controls on the Chamber Device and scan the code.';
+    + '<br><br>To pair again, open the Chairman\'s controls on the Chamber Device and scan the QR code.';
 });
 function renderRules(){ $('rList').innerHTML = RULES.map(([t, p]) => `<details><summary>${t}</summary><p>${p}</p></details>`).join(''); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && LINK && C && C.paired) LINK.send({ t: 'hello', dev: C.dev }); });

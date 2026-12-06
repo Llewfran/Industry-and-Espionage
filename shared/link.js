@@ -1,5 +1,5 @@
 /* Industry & Espionage — shared link layer
-   QR:   a small QR Code encoder (byte mode, error correction M, versions 1–15).
+   QR:   a small QR code encoder (byte mode, error correction M, versions 1–15).
    Link: an encrypted message channel between the Port clock (the Chamber Device) and the phones.
          Messages travel through the public ntfy.sh relay, the same service Prosperitas Arcana uses.
          Every message is sealed with AES-GCM; the key comes from tonight's game key, which only
@@ -24,7 +24,7 @@ function alignPos(v, size){ if (v === 1) return []; const n = Math.floor(v/7) + 
 function qrMatrix(text){
   const bytes = Array.from(new TextEncoder().encode(text));
   let v = 1; for (; v <= 15; v++){ const cc = v < 10 ? 8 : 16; if (4 + cc + bytes.length*8 <= dataCodewords(v)*8) break; }
-  if (v > 15) throw new Error('Text too long for this QR encoder');
+  if (v > 15) throw new Error('Text too long for this QR code encoder');
   const cap = dataCodewords(v)*8, bits = [];
   const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
   put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
@@ -148,7 +148,7 @@ async function open(gameKey, onMsg, opts){
 }
 
 /* The Order Pass codes. The number is never written in the code itself, so no one reading
-   a QR (or the address it opens) can tell which Pass it is. Pass N carries PASSES[N-1]. */
+   a QR code (or the address it opens) can tell which Pass it is. Pass N carries PASSES[N-1]. */
 const PASSES = ['YJJu1i17','Qy2j1Zf7','2pRVM83X','Q3WLzdvI','A8V78iTA','hVO5ffW4','726TXYc5','ZlRXJblh','8G8PxlUh','cB2IrHkl'];
 const passOf = t => PASSES.indexOf(t) + 1;   // 0 if not a Pass
 /* the Herald's card: one printed code (#h=…). The phone that scans it, once it has joined, becomes the Herald's phone */

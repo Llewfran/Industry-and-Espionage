@@ -181,7 +181,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 </style>
 </head>
 <body>
-<div id="offBar" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#4a2a0c;color:#f2d48a;font:600 15px/1.3 'Crimson Text',serif;text-align:center;border-bottom:1px solid #c9973f">Offline · your Codex and notes still work. Calls and alerts return when you reconnect.</div>
+<div id="offBar" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#4a2a0c;color:#f2d48a;font:600 15px/1.3 'Crimson Text',serif;text-align:center;border-bottom:1px solid #c9973f">Offline · your Herald’s Code and notes still work. Calls and alerts return when you reconnect.</div>
 <canvas id="gl"></canvas>
 
 <!-- 1. INTRO: the brass gates -->
@@ -248,7 +248,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn" id="bArm">Begin the watch</button>
   <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
-  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Codex <span class="badge" id="cBadge" hidden></span></button></div>
+  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Herald’s Code <span class="badge" id="cBadge" hidden></span></button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
   <button class="textbtn" id="bName">Your name</button>
@@ -311,7 +311,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <div class="confess" id="hPinBox" hidden><div>
   <div class="kick">The Herald</div>
   <div class="t" style="font-size:24px" id="hPinT">Open the year</div>
-  <p class="how">Enter the Herald's PIN. The Port clock opens the year at once: the order is drawn and the settling minute begins.</p>
+  <p class="how">Enter the Herald's PIN code. The Port clock opens the year at once: the order is drawn and the settling minute begins.</p>
   <input id="hPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="• • • •" style="text-align:center;letter-spacing:12px">
   <div class="cnt" id="hPinMsg">&nbsp;</div>
   <div class="row"><button class="btn ghost" id="hPinNo">Not yet</button><button class="btn" id="hPinGo">Open it</button></div>
@@ -333,7 +333,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=95f65bc025"></script>
+<script src="codex-reader.js?v=44ead1f5fe"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -379,7 +379,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.32';
+const REV = '0.33';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -442,7 +442,7 @@ function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.
 /* ---------- the Herald's phone ----------
    The Herald scans the Herald's card after joining. From then on, when the Port clock waits on a proclamation
    (before Years One, Two, Three, Five, Six and Ten, and at the end), this phone alone opens it to be read aloud.
-   The other phones receive each proclamation in their Codex once the year it belongs to has opened, as before. */
+   The other phones receive each proclamation in their Herald’s Code once the year it belongs to has opened, as before. */
 const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
 let heraldSent = false;
 const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
@@ -467,12 +467,12 @@ function heraldCue(fresh){
     ALARMS.herald = { kick: 'Your cue, Herald', title: CUE_NAME[c].replace(' · ', '<br>'), cls: 'title', auto: 0, btn: 'Read it now',
       text: c === 'p7' ? 'Read it aloud to the Chamber when the Chairman is ready. Then all pass the Iron Gate.'
           : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber.'
-          : 'Read it aloud to the Chamber. Then open the year with the Herald\'s PIN, here or on the Port clock.' };
+          : 'Read it aloud to the Chamber. Then open the year with the Herald\'s PIN code, here or on the Port clock.' };
     $('alarm').dataset.cue = c; alarm('herald');
   }
 }
 $('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) openCodex(c); });
-/* the Herald opens the year from this phone: the PIN never leaves it, only a hash of it with a fresh nonce */
+/* the Herald opens the year from this phone: the PIN code never leaves it, only a hash of it with a fresh nonce */
 let hNonce = null;
 $('bHOpen').addEventListener('click', () => { $('hPinT').textContent = 'Open Year ' + WORDS[ST.year]; $('hPin').value = ''; $('hPinMsg').innerHTML = '&nbsp;'; $('hPinBox').hidden = false; setTimeout(() => $('hPin').focus(), 50); });
 $('hPinNo').addEventListener('click', () => { $('hPinBox').hidden = true; });
@@ -490,12 +490,12 @@ $('hPinGo').addEventListener('click', async () => {
 function heraldReply(m){
   if (m.nonce !== hNonce) return; $('hPinGo').disabled = false; $('hPin').value = '';
   if (m.ok) { $('hPinBox').hidden = true; toast('The year is open'); return; }
-  $('hPinMsg').textContent = { pin: 'That is not the Herald\'s PIN.', wait: 'Too many tries. Wait half a minute.', notnow: 'The year cannot be opened from here now.', notherald: 'This phone no longer holds the Herald\'s card.' }[m.why] || 'Refused.';
+  $('hPinMsg').textContent = { pin: 'That is not the Herald\'s PIN code.', wait: 'Too many tries. Wait half a minute.', notnow: 'The year cannot be opened from here now.', notherald: 'This phone no longer holds the Herald\'s card.' }[m.why] || 'Refused.';
 }
 function heraldScanned(){
   if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the Chamber Device) and your Order Pass first, then scan the Herald\'s card again.'); return; }
   store.set('ie-herald', { g: GAME, at: Date.now() });
-  info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: the others receive each proclamation in their Codex once its year has opened.', 'Very good');
+  info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: the others receive each proclamation in their Herald’s Code once its year has opened.', 'Very good');
   sendHerald();
 }
 async function sendHerald(){ await linkReady; if (LINK && isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 }); }
@@ -641,7 +641,7 @@ $('bAlt').addEventListener('click', () => { wake(); gateAlt && gateAlt.go(); });
 
 $('bReplay').addEventListener('click', () => startFly());
 
-/* ---------- the Port screen: reminders, the player's own clock, and the Codex ---------- */
+/* ---------- the Port screen: reminders, the player's own clock, and the Herald’s Code ---------- */
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 let armed = false, wakeLock = null, alarmTimer = null, ST = null, stAt = 0, firedKey = '';
 const linkState = () => LINK && LINK.status === 'live';
@@ -674,7 +674,7 @@ function pagesFor(k){
   return p.sort((a, b) => a - b);
 }
 const myPages = () => store.get(gkey('ie-pages')) || [];
-/* offline: keep the app and the earned Codex pages on the phone (sw.js) */
+/* offline: keep the app and the earned Herald’s Code pages on the phone (sw.js) */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 const keepPages = () => { if (navigator.onLine && window.CodexReader && GAME) CodexReader.prefetch(myPages()); };
 const offBar = () => { $('offBar').hidden = navigator.onLine; };
@@ -712,7 +712,7 @@ function renderWatch(){
   $('fBeforeL').textContent = k.doneThisYear ? 'Done this year' : inPort ? 'In Port now' : 'Calls before yours';
   $('fLeft').textContent = k.callsLeft == null ? 10 : k.callsLeft;
   const n = myPages().length, unseen = myPages().filter(p => !(store.get(gkey('ie-seen')) || []).includes(p)).length;
-  $('bCodex').firstChild.textContent = n ? 'The Codex · ' + n + ' pages ' : 'The Codex ';
+  $('bCodex').firstChild.textContent = n ? 'The Herald’s Code · ' + n + ' pages ' : 'The Herald’s Code ';
   $('cBadge').hidden = !unseen; $('cBadge').textContent = unseen;
   $('bCodex').disabled = !n;
   const reg = k.started >= 1 || myPages().length > 0;
@@ -731,9 +731,9 @@ function onState(m){
   ST = m; stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now();
   const fresh = !m._at || Date.now() - m._at < 10000, k = me(), h = k.h; if (!h) return;
   store.set('ie-seat', Object.assign({}, h, { year: m.year, players: m.players || h.players }));
-  // the Codex: pages earned so far
+  // the Herald’s Code: pages earned so far
   const had = myPages(), now = pagesFor(k), add = now.filter(p => !had.includes(p));
-  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page of the Codex is yours' : add.length + ' new pages of the Codex are yours'); }
+  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page of the Herald’s Code is yours' : add.length + ' new pages of the Herald’s Code are yours'); }
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);
@@ -762,7 +762,7 @@ const ALARMS = {
   enter:  { kick: 'The Port is open', title: 'Enter<br>Ironreach', text: 'Your time in the Port has begun.', btn: 'I am In Port', auto: 10 },
   thirty: { kick: 'Thirty seconds', title: 'Finish<br>and prepare to leave', text: 'Your time in Ironreach is running out.', btn: 'Understood', auto: 30, timer: true },
   out:    { kick: 'The Port is open', title: 'Leave<br>Ironreach', text: 'Your time is up. The next to be called enters.', btn: 'Leaving', auto: 10 },
-  title:  { kick: 'The Port is open · Year One is behind you', title: 'Industrialist<br>of Brasshaven', text: 'You entered as an Initiate. You leave with the title earned. New pages of the Codex are yours.', btn: 'Open the Codex', auto: 0, cls: 'title' }
+  title:  { kick: 'The Port is open · Year One is behind you', title: 'Industrialist<br>of Brasshaven', text: 'You entered as an Initiate. You leave with the title earned. New pages of the Herald’s Code are yours.', btn: 'Open the Herald’s Code', auto: 0, cls: 'title' }
 };
 function alarm(kind){
   const a = ALARMS[kind]; if (!a) return;
@@ -800,7 +800,7 @@ function callMe(m){
   alarm('next');
 }
 
-/* the Codex: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
+/* the Herald’s Code: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
 function openCodex(start){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
   CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players, start: typeof start === 'string' ? start : undefined,
@@ -882,10 +882,10 @@ $('bRestart').addEventListener('click', () => { $('sFly').classList.remove('arri
 
 /* where to begin */
 if (PASS) present(PASS);
-else if (BADPASS) { show('sGate'); gateView('no', 'That code is not an Order Pass of the Port.'); $('bPresent').hidden = true; }
+else if (BADPASS) { show('sGate'); gateView('no', 'That QR code is not an Order Pass of the Port.'); $('bPresent').hidden = true; }
 else if (!DEMO && !hash.get('g')) { if (held()) toWatch(); else { show('sScan'); renderPicker(); } }
 if (HSCAN) heraldScanned();
-else if (hash.get('h')) info('Not the Herald\'s card', 'That code is not the Herald\'s card of the Port.');
+else if (hash.get('h')) info('Not the Herald\'s card', 'That QR code is not the Herald\'s card of the Port.');
 $('fSecret').innerHTML = '<b>Your first secret.</b> Tell no one your number, not by word or look, until it is called and you report to the Iron Gate.'
   + '<small>Scanned the wrong Pass? Scan the right one with your camera before the Chairman opens Year One.</small>';
 
@@ -1054,7 +1054,7 @@ function buildScene(){
   const put = (o) => { sc.objs.push(o); return o; };
   const bx = put({ kind: 'box', pos: [x0 - 2.2, 0, -3.4], scl: [2.3, .42, 3.45], ang: .22, top: 'boxFront', side: 'boxSide' });
   sc.shadows.push({ pos: bx.pos, sz: [1.35, 1.95], ang: bx.ang, a: .55 });
-  // the two books, the Chairman's Story on top of the Herald's Codex
+  // the two books, the Chairman's Story on top of the Herald’s Code
   const bk1 = put({ kind: 'book', pos: [x1 + 2.1, 0, -2.6], scl: [1.45, .09, 2.1], ang: -.32, top: 'bookCodex' });
   put({ kind: 'book', pos: [x1 + 2.35, .09, -2.45], scl: [1.45, .09, 2.1], ang: -.08, top: 'bookChair' });
   sc.shadows.push({ pos: bk1.pos, sz: [.95, 1.25], ang: -.2, a: .5 });

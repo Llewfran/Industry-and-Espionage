@@ -16,7 +16,7 @@
    IDEA: the Port's brass call-dial mounted in the Negotiation Chamber.
    PICTURE: a huge riveted dial with the called Warehouse number and a burning countdown ring; the Order of Access as brass tokens beneath.
    COLOUR and TYPE: mahogany dark, polished brass, parchment, wax-seal red for the warning. Cinzel Decorative numerals, Crimson Text.
-   LAYOUT: one full screen; dial centre, status above, token rail below; Chairman controls hidden behind a PIN. */
+   LAYOUT: one full screen; dial centre, status above, token rail below; Chairman controls hidden behind a PIN code. */
 :root{--bg:#160d07;--wood:#2a170b;--brass:#c9973f;--brass-l:#f2d48a;--brass-d:#6b4517;--parch:#ecd9ad;--ink:#f3e3bd;--seal:#b5372e;--seal-l:#ff7a62;
   color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -134,7 +134,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .plaque{padding:16px 30px;border-radius:12px;text-align:center;max-width:min(760px,92vw)}
 .plaque .t{color:#2a1606;font-size:14px;letter-spacing:.3em;text-transform:uppercase}
 .plaque p{font:italic 20px/1.35 "Crimson Text",serif;color:#2a1606;margin-top:4px}
-/* joining: the Port's QR and the seats */
+/* joining: the Port's QR code and the seats */
 .joinrow{display:flex;align-items:center;gap:26px;padding:14px 20px;border-radius:14px;background:rgba(201,151,63,.08);border:2px solid rgba(141,94,31,.6);max-width:min(820px,94vw)}
 .qr{flex:none;width:min(24vh,210px);aspect-ratio:1;border-radius:10px;padding:8px;background:#f3e3bd;box-shadow:0 0 0 4px #8d5e1f,0 0 0 6px #3b210b,0 8px 20px rgba(0,0,0,.6);cursor:zoom-in}
 .qr svg{display:block;width:100%;height:100%}
@@ -381,10 +381,10 @@ body.dial-gauge .steam{display:block}
       <div class="step"><button class="brass" data-adj="year:-1" aria-label="Earlier">−</button><output id="oYear">1</output><button class="brass" data-adj="year:1" aria-label="Later">+</button></div></div>
     <div class="field"><label>Dial<small>Steam gauge, or the original brass ring</small></label>
       <div class="seg"><button data-dial="gauge">Steam gauge</button><button data-dial="ring">Brass ring</button></div></div>
-    <div class="field"><label>Chairman's PIN<small>Chosen in private before setup; the Chairman's controls (pause and more)</small></label>
+    <div class="field"><label>Chairman's PIN code<small>Chosen in private before setup; the Chairman's controls (pause and more)</small></label>
       <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
-    <div class="field"><label>Herald's PIN<small>Hand the Chamber Device to the Herald, who chooses it in private; the Herald opens each year</small></label>
-      <div class="pinst"><span id="sHPin">Not set</span><button class="ghost" id="bSetHPin" type="button">Herald: choose PIN</button></div></div>
+    <div class="field"><label>Herald's PIN code<small>Hand the Chamber Device to the Herald, who chooses it in private; the Herald opens each year</small></label>
+      <div class="pinst"><span id="sHPin">Not set</span><button class="ghost" id="bSetHPin" type="button">Herald: choose PIN code</button></div></div>
     <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
       <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
@@ -405,7 +405,7 @@ body.dial-gauge .steam{display:block}
   <p class="sub" id="lSub">The Chairman will open the year.</p>
   <div class="ylen" id="lLen"></div>
   <div class="joinrow" id="lJoin">
-    <div class="qr" id="lQr" role="button" aria-label="Show the join code full screen"></div>
+    <div class="qr" id="lQr" role="button" aria-label="Show the joining QR code full screen"></div>
     <div class="jtext"><div class="t" id="lJoinT">Initiates, report to the Port</div>
       <p>Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.</p>
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
@@ -492,7 +492,7 @@ body.dial-gauge .steam{display:block}
   <div class="kick">The Decade is over</div>
   <h1 style="font-size:clamp(34px,6vw,64px)">The Great Reveal</h1>
   <div class="plaque brass"><div class="t">The Herald's cue</div><p>Proclamation VII. All Industrialists to the Port of Ironreach.</p></div>
-  <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN) for the farewell, or a new Decade.</p>
+  <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN code) for the farewell, or a new Decade.</p>
   <div id="endLocal" hidden style="margin-top:3vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 10px" id="endLocalT">No Decade in Review has come from the Chairman's device yet.</p>
     <button class="ghost" id="bLocalEnd">Score the Great Reveal on this Chamber Device</button></div>
 </section>
@@ -510,10 +510,10 @@ body.dial-gauge .steam{display:block}
 <div class="rev" id="revTag" aria-hidden="true"></div>
 <button class="gear ghost" id="bGear" aria-label="Chairman's controls" style="display:none">⚙</button>
 
-<!-- PIN PAD -->
+<!-- PIN code PAD -->
 <div class="overlay" id="oPin">
   <div class="pad">
-    <div class="t" id="pinTitle" style="font-size:22px">Chairman's PIN</div>
+    <div class="t" id="pinTitle" style="font-size:22px">Chairman's PIN code</div>
     <div class="pinsub" id="pinSub"></div>
     <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
     <div class="keys" id="keys"></div>
@@ -603,7 +603,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.24';
+const REV = '3.25';
 const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -830,7 +830,7 @@ document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click'
 function renderSetup(){
   $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin);
   $('sHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Set ✓' : 'Not set'; $('sHPin').classList.toggle('set', !!S.hpin && S.hpin !== S.pin);
-  $('bSetHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Herald: change PIN' : 'Herald: choose PIN';
+  $('bSetHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Herald: change PIN code' : 'Herald: choose PIN code';
   if (!S.pin && !$('oPin').classList.contains('on')) setTimeout(chairFirst, 200);
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
@@ -844,7 +844,7 @@ $('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(gateSo
 $('bOpen').addEventListener('click',()=>{
   const p = S.pin, h = S.hpin;
   if (!p) { chairFirst(); return; }
-  if (!h || h === p) { $('setupErr').textContent = 'Hand the Chamber Device to the Herald to choose the Herald’s PIN in private.'; return; }
+  if (!h || h === p) { $('setupErr').textContent = 'Hand the Chamber Device to the Herald to choose the Herald’s PIN code in private.'; return; }
   const tk = $('iTok').value.trim(); try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
   audio(); S.phase='locked'; S.order=[]; S.idx=0; newGame(); save(); render(); keepAwake();
   setTimeout(() => showChair(true), 300);   // setup, step 2: pair the Chairman's device straight away
@@ -976,25 +976,25 @@ function tick(){
 }
 setInterval(tick, 200);
 
-/* ---------- PIN pad ---------- */
-let pinBuf='', pinCb=null, pinOk=[], pinNew=null;   // pinNew: choosing a new PIN in private, {first, cb, avoid}
+/* ---------- PIN code keypad ---------- */
+let pinBuf='', pinCb=null, pinOk=[], pinNew=null;   // pinNew: choosing a new PIN code in private, {first, cb, avoid}
 $('keys').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=> k==='' ? '<span></span>' : `<button class="${k==='⌫'?'ghost':'brass'}" data-k="${k}">${k}</button>`).join('');
 function dots(){ [...$('dots').children].forEach((d,i)=>d.classList.toggle('f', i<pinBuf.length)); }
 function askPin(title, cb, ok){ audio(); pinNew=null; pinBuf=''; pinCb=cb; pinOk = (ok || [S.pin]).filter(Boolean); $('pinTitle').textContent=title; $('pinSub').textContent=''; $('oPin').classList.remove('private'); $('pinCancel').hidden=false; dots(); $('oPin').classList.add('on'); }
-/* choose a new PIN in private: a dark screen, dots only, entered twice */
+/* choose a new PIN code in private: a dark screen, dots only, entered twice */
 function choosePin(title, sub, cb, avoid, must){
   audio(); pinBuf=''; pinCb=null; pinNew = { first: null, cb, avoid: (avoid || []).filter(Boolean), title, sub };
   $('pinTitle').textContent = title; $('pinSub').textContent = sub; $('oPin').classList.add('private'); $('pinCancel').hidden = !!must; dots(); $('oPin').classList.add('on');
 }
 function chairFirst(){
   if (S.phase !== 'setup' || S.pin || $('oPin').classList.contains('on')) return;
-  choosePin("Chairman: choose your PIN", 'In private, before the Year Clock is set up. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, [], true);
+  choosePin("Chairman: choose your PIN code", 'In private, before the Year Clock is set up. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, [], true);
 }
-$('bSetPin').addEventListener('click', () => askPin("Chairman: your current PIN", () =>
-  choosePin("Chairman: choose a new PIN", 'In private. Four digits.', p => { S.pin = p; save(); renderSetup(); }, [S.hpin !== S.pin ? S.hpin : ''])));
+$('bSetPin').addEventListener('click', () => askPin("Chairman: your current PIN code", () =>
+  choosePin("Chairman: choose a new PIN code", 'In private. Four digits.', p => { S.pin = p; save(); renderSetup(); }, [S.hpin !== S.pin ? S.hpin : ''])));
 $('bSetHPin').addEventListener('click', () => {
-  const go = () => choosePin("Herald: choose your PIN", 'Chairman, please look away. Four digits; only dots are shown.', h => { S.hpin = h; save(); renderSetup(); }, [S.pin]);
-  if (S.hpin && S.hpin !== S.pin) askPin("Herald: your current PIN", go, [S.hpin, S.pin]); else go();
+  const go = () => choosePin("Herald: choose your PIN code", 'Chairman, please look away. Four digits; only dots are shown.', h => { S.hpin = h; save(); renderSetup(); }, [S.pin]);
+  if (S.hpin && S.hpin !== S.pin) askPin("Herald: your current PIN code", go, [S.hpin, S.pin]); else go();
 });
 $('keys').addEventListener('click',e=>{
   const k = e.target.dataset && e.target.dataset.k; if (k===undefined) return;
@@ -1003,7 +1003,7 @@ $('keys').addEventListener('click',e=>{
   if (pinBuf.length===4 && pinNew) {
     const v = pinBuf, n = pinNew;
     if (n.first === null) {
-      if (n.avoid.includes(v)) { $('pinSub').textContent = 'Choose a different PIN.'; shakeDots(); return; }
+      if (n.avoid.includes(v)) { $('pinSub').textContent = 'Choose a different PIN code.'; shakeDots(); return; }
       n.first = v; setTimeout(() => { pinBuf=''; dots(); $('pinSub').textContent = 'Enter it again to confirm.'; }, 200); return;
     }
     if (v !== n.first) { n.first = null; $('pinSub').textContent = 'They did not match. Choose it again.'; shakeDots(); return; }
@@ -1026,7 +1026,7 @@ function openMenu(){
   $('mSkip').textContent = isSettle() ? 'Begin Call 1 now' : 'Next Call';
   $('mRestart').textContent = isSettle() ? 'Restart settling' : 'Restart this Call';
   $('mInfo').textContent = 'Rev ' + REV + ' · Year ' + WORDS[Math.min(S.year,10)] + ' Calls last ' + fmt(S.callSec) + ' (this year only) · settling ' + fmt(S.settleSec) + ' · ' + S.players + ' ' + (S.year>1?'Industrialists':'Initiates') + ' · Year ' + WORDS[Math.min(S.year,10)];
-  // the Review and the Register can be started here too (Chairman's PIN), once the Chairman's device has sent the Decade
+  // the Review and the Register can be started here too (Chairman's PIN code), once the Chairman's device has sent the Decade
   $('mRv').hidden = $('mRg').hidden = !RVD;
   $('oMenu').classList.add('on');
 }
@@ -1083,8 +1083,8 @@ function takeHerald(m){
   if (was !== m.dev) { S.herald = { dev: m.dev, at: Date.now() }; save(); renderSeats(); clank(0, .6); }
   LINK.send({ t: 'heraldok', dev: m.dev, nonce: m.nonce });
 }
-/* the Herald opens the year from the Herald's phone, with the Herald's PIN (Years Two to Ten).
-   The PIN never travels: the phone sends a hash of it with a fresh nonce. Three wrong PINs lock the phone out for 30 s. */
+/* the Herald opens the year from the Herald's phone, with the Herald's PIN code (Years Two to Ten).
+   The PIN code never travels: the phone sends a hash of it with a fresh nonce. Three wrong PIN codes lock the phone out for 30 s. */
 let hTries = 0, hLockUntil = 0;
 async function heraldOpens(m){
   const reply = (ok, why) => LINK.send({ t: 'hopen-r', dev: m.dev, nonce: m.nonce, ok, why });
@@ -1273,7 +1273,7 @@ function regShow(i, st){
   box.innerHTML = h; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
 }
 
-/* ---------- the Chairman's device: its own key, locked to the first device that pairs with the PIN ---------- */
+/* ---------- the Chairman's device: its own key, locked to the first device that pairs with the PIN code ---------- */
 async function startChairLink(){
   if (CLINK && CLINK.key === S.ckey) return;
   if (CLINK) { CLINK.close(); CLINK = null; }
@@ -1321,7 +1321,7 @@ function renderChair(){
   $('chKick').textContent = chSetup ? 'Setup · step 2 of 2 · for the Chairman\'s eyes only' : 'For the Chairman\'s eyes only';
   $('chOk').hidden = !S.cdev; $('chQr').classList.toggle('done', !!S.cdev);
   $('chTxt').textContent = S.cdev ? (chSetup ? 'The Chairman\'s device is ready. Continue to the Decade.' : 'To move to another device, release this one first.')
-                                  : 'Scan with the Chairman\'s phone or tablet camera, then enter the Chairman\'s PIN on it. The first device to pair is locked to this Decade.';
+                                  : 'Scan with the Chairman\'s phone or tablet camera, then enter the Chairman\'s PIN code on it. The first device to pair is locked to this Decade.';
   $('chRelease').style.display = S.cdev && !chSetup ? '' : 'none';
   $('chClose').textContent = chSetup ? (S.cdev ? 'Continue' : 'Waiting for the Chairman\'s device…') : 'Close';
   $('chClose').disabled = chSetup && !S.cdev;
@@ -1362,7 +1362,7 @@ function onLink(m){
 }
 // the private reminder: the phone holding this seat chimes, glows and vibrates (the Chamber Device still shows the number to all)
 /* the state of the year for the phones: sent whenever it changes (a Call starts, a pause, +30 s, a year opens or ends)
-   and to any phone that says hello. Each phone works out its own countdown, its place in the order and its Codex pages. */
+   and to any phone that says hello. Each phone works out its own countdown, its place in the order and its Herald’s Code pages. */
 let lastSig = '', stateT = null, lastHello = 0;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
@@ -1407,7 +1407,7 @@ function render(deal){
   if (S.phase==='setup') { renderSetup(); show('sSetup'); }
   else if (S.phase==='locked') { renderLock(); show('sLock'); }
   else if (S.phase==='done') { show('sEnd');
-    // the prompt: no Review has come yet, so offer to score the Reveal here (the Chairman's PIN)
+    // the prompt: no Review has come yet, so offer to score the Reveal here (the Chairman's PIN code)
     const e = $('endLocal'); if (e) { e.hidden = !!RVD; $('endLocalT').textContent = S.cdev ? 'No Decade in Review has come from the Chairman\u2019s device yet. If it has failed:' : 'No Chairman\u2019s device is paired for this Decade.'; } }
   else {
     show('sRun'); $('sRun').classList.toggle('paused', S.phase==='paused');
