@@ -346,6 +346,9 @@ let C = store.get('ie-chair');
 if (hash.get('c') && (!C || C.ckey !== hash.get('c'))) { C = { ckey: hash.get('c'), dev: (C && C.dev) || IE.Link.newId(), paired: false }; store.set('ie-chair', C); }
 if (hash.get('c') && C) { C.k = hash.get('k') || ''; store.set('ie-chair', C); }   // the relay account token, carried in the Chairman's code
 if (hash.get('c')) history.replaceState(null, '', location.pathname + location.search);
+// on the iPad itself (from the Port clock's own controls): no pairing, no relay; messages go straight to the clock around this frame
+const LOCAL = hash.get('local') && window.parent !== window ? hash.get('local') : '';
+if (LOCAL) { C = { ckey: 'local-' + LOCAL, dev: 'ipad', paired: true, local: true }; }
 let LINK = null, ST = null, stAt = 0, waitPair = null, relayProblem = '';
 IE.Link.onProblem((k, d) => { relayProblem = k ? IE.Link.problemText(k, d) : ''; try { render(); } catch(e){} });
 const D = () => store.get('ie-chair-data-' + (C && C.ckey)) || { H: {}, K: {}, P: [], at: 0 };   // H the card handed (this year and last only), K this year's check, P pacts
@@ -373,6 +376,12 @@ function onLink(m){
 }
 async function connect(){
   if (LINK || !C) return;
+  if (C.local) {
+    LINK = { status: 'live', send: m => { parent.postMessage({ ieLocal: true, m }, '*'); return Promise.resolve(true); }, close(){} };
+    addEventListener('message', e => { if (e.source === parent && e.data && e.data.ieLocalReply) onLink(e.data.m); });
+    setTimeout(() => { LINK.send({ t: 'hello', dev: C.dev }); LINK.send({ t: 'confsync', dev: C.dev }); }, 100);
+    return;
+  }
   LINK = await IE.Link.open(C.ckey, onLink, { since: '2m', token: C.k || '', onStatus: st => { render(); if (st === 'live' && C.paired) { LINK.send({ t: 'hello', dev: C.dev }); LINK.send({ t: 'confsync', dev: C.dev }); } } });
 }
 let pinBuf = '';
