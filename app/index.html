@@ -528,7 +528,7 @@ body.dial-gauge .steam{display:block}
   <div class="hdr"><span>The Decade in Review</span><small id="rvLbl"></small></div>
   <div id="rvBoard"></div><svg id="rvChains" viewBox="0 0 1280 720"></svg>
   <div id="rvTick"><div class="lb">The Port Gazette</div><div class="tr"><div id="rvStrip"></div></div></div>
-  <div id="rvHold" hidden><div class="lb">The Port Gazette</div><div class="ht">The Port holds its breath<small>The Chairman will begin the Register</small></div></div>
+  <div id="rvHold" hidden><div class="lb">The Port Gazette</div><div class="ht">The Port holds its breath<small>The Chairman will begin the Register</small></div><button class="brass" id="bRgHere" style="margin-right:12px;padding:8px 18px;font-size:16px">Begin the Register</button></div>
   <div id="rvTitle"><h2>The Decade in Review</h2><div>Ten years in the Port of Ironreach</div></div>
   <div id="rgBox"><h3>The Formal Register</h3><div id="rgEnts"></div>
     <svg id="rgTorch" viewBox="0 0 120 160" aria-label="The Brass Torch"><defs><linearGradient id="rgbr" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".45" stop-color="#f6dc95"/><stop offset="1" stop-color="#7a4a14"/></linearGradient>
@@ -571,6 +571,8 @@ body.dial-gauge .steam{display:block}
       <button class="ghost wide" id="mChair">Chairman's device</button>
       <button class="ghost" id="mEndYear">End the year now</button>
       <button class="ghost" id="mReset">New Decade</button>
+      <button class="brass wide" id="mRv" hidden>Play the Decade in Review</button>
+      <button class="brass wide" id="mRg" hidden>Begin the Formal Register</button>
       <button class="ghost wide" id="mFarewell">Farewell and close the Port</button>
       <button class="brass wide" id="mClose">Close</button>
     </div>
@@ -583,7 +585,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.20';
+const REV = '3.21';
 const REV_DATE = '6 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -990,6 +992,8 @@ function openMenu(){
   $('mSkip').textContent = isSettle() ? 'Begin Call 1 now' : 'Next Call';
   $('mRestart').textContent = isSettle() ? 'Restart settling' : 'Restart this Call';
   $('mInfo').textContent = 'Rev ' + REV + ' · Calls last ' + fmt(S.callSec) + ' · settling ' + fmt(S.settleSec) + ' · ' + S.players + ' ' + (S.year>1?'Industrialists':'Initiates') + ' · Year ' + WORDS[Math.min(S.year,10)];
+  // the Review and the Register can be started here too (Chairman's PIN), once the Chairman's device has sent the Decade
+  $('mRv').hidden = $('mRg').hidden = !RVD;
   $('oMenu').classList.add('on');
 }
 const closeMenu = () => $('oMenu').classList.remove('on');
@@ -1016,7 +1020,7 @@ $('mRestart').addEventListener('click',()=>{
 $('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); save(); openMenu(); });
 $('mLonger').addEventListener('click',()=>{ S.callSec=Math.min(600,S.callSec+15); save(); openMenu(); });
 $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!isSettle()) portOpen(S.order[S.idx], null); endYear(); });
-function freshDecade(){ S = { phase:'setup', players:S.players, callSec:S.callSec, settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
+function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:S.callSec, settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
 /* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
@@ -1107,7 +1111,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '');
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.seatLock = false; S.herald = null; S.names = {}; S.lieG = false; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.seatLock = false; S.herald = null; S.names = {}; S.lieG = false; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
@@ -1383,10 +1387,18 @@ function render(deal){
    and holds; the Register runs to "Steampunk Winner Fanfare" (1:07): the last two at 0:35, the winner at 0:40,
    second place's score at 0:50, thanks from 0:58. The music plays exactly as made: the screen follows it. */
 let RVD = null, rvParts = null;
+try { RVD = JSON.parse(localStorage.getItem('ie-rvd') || 'null'); } catch (e) { RVD = null; }   // kept through a reload of the iPad
+document.addEventListener('click', e => {
+  const id = e.target && e.target.id;
+  if (id === 'mRv') { closeMenu(); startReview(); }
+  else if (id === 'mRg') { closeMenu(); startRegister(); }
+  else if (id === 'bRgHere') askPin("Chairman: begin the Register", startRegister);
+});
 function rvPart(m){
   if (!rvParts || rvParts.id !== m.id) rvParts = { id: m.id, n: m.n, p: {} };
   rvParts.p[m.i] = m.s; const got = Object.keys(rvParts.p).length;
-  if (got === rvParts.n) { try { RVD = Object.assign({ id: m.id }, JSON.parse(Array.from({length: rvParts.n}, (_, i) => rvParts.p[i]).join(''))); } catch (e) { RVD = null; } }
+  if (got === rvParts.n) { try { RVD = Object.assign({ id: m.id }, JSON.parse(Array.from({length: rvParts.n}, (_, i) => rvParts.p[i]).join(''))); } catch (e) { RVD = null; }
+    try { if (RVD) localStorage.setItem('ie-rvd', JSON.stringify(RVD)); } catch (e) {} }
   if (CLINK) CLINK.send({ t: 'rvhave', dev: S.cdev, id: m.id, got, of: rvParts.n });
 }
 const RV_CARDS = ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency','food-agriculture','food-literacy','citizens-agriculture','citizens-literacy','timber-literacy','timber-weaponry','textile-literacy','textile-weaponry','oil-currency','oil-medicine','exotics-currency','exotics-medicine','boom-time'];
