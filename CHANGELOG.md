@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.27 | 10 Dec 2026 | **Setup screen fix.** The Herald's PIN code row had squeezed its label into a one-word column (the longer button text from the terms pass). Labels now keep a sensible width, the buttons read *Herald: choose* / *Herald: change* (the row's label already says PIN code), *Not set* is shown in dark red instead of pale brass, and on narrow screens each row's control drops below its label |
 | 3.26 | 10 Dec 2026 | **The Clearing.** The end-of-year screen reads *the Chairman makes the Clearing* (the designer's name for moving every Landside into its Warehouse) |
 | 3.25 | 6 Dec 2026 | **Terms.** The Herald's Codex is now **the Herald's Code**; every PIN is a **PIN code** (the Chairman's PIN code, the Herald's PIN code, the PIN code keypad); every scannable code is a **QR code** (the joining QR code) |
 | 3.24 | 6 Dec 2026 | **Calls set year by year.** The setup's single Call length becomes the *Pace of the Calls*: Standard (One 2:00, Two 1:45, Three–Four 1:30, Five 3:00, Six–Eight 1:30, Nine 1:45, Ten 1:15), Relaxed (+15 s every year) or Brisk (−15 s, except Years One and Five), with the table shown. Not scaled by player count. The Chairman's −15 / +15 (controls or device) changes the current year only; the next year opens at its own length. Year One's settling time is a minute longer. The length is shown in large bold figures on the waiting screen (*Calls this year 3:00*) and beside the year during play |

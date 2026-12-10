@@ -46,6 +46,11 @@ button:active{transform:translateY(1px)}
 .card h1{color:#3b210b}
 .card button.ghost{color:#3b210b;border-color:#6b4517;background:rgba(255,248,230,.5)}
 .field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid rgba(110,70,25,.35)}
+.field>label{min-width:0}
+.field{grid-template-columns:minmax(9em,1fr) auto}
+.pinst{flex-wrap:nowrap;justify-content:flex-end}.pinst button{white-space:nowrap}
+.pinst span:not(.set){color:#8a3a1a}
+@media (max-width:720px){.field{grid-template-columns:1fr}.field>:last-child{justify-self:end}}
 .field label{font:700 17px "Cinzel",serif;color:#3b210b}
 .field small{display:block;font:italic 15px "Crimson Text",serif;color:#5a3a1a}
 .step{display:flex;align-items:center;gap:10px}
@@ -243,7 +248,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 #oPin{z-index:30}
 #oPin.private{background:#0b0603;backdrop-filter:none}
 .pinsub{color:#cfb27a;font:italic 17px/1.4 "Crimson Text",serif;margin-top:6px;min-height:1.4em}
-.pinst{display:flex;gap:12px;align-items:center}.pinst span{font:700 17px "Cinzel",serif;color:var(--brass-l);min-width:7em}.pinst span.set{color:#2f6b1f}
+.pinst{display:flex;gap:12px;align-items:center}.pinst span{font:700 17px "Cinzel",serif;color:var(--brass-l);min-width:5.5em;text-align:right}.pinst span.set{color:#2f6b1f}
 .pad{width:min(380px,92vw);text-align:center}
 .dots{display:flex;gap:14px;justify-content:center;margin:16px 0 20px}
 .dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--brass);display:block}
@@ -384,7 +389,7 @@ body.dial-gauge .steam{display:block}
     <div class="field"><label>Chairman's PIN code<small>Chosen in private before setup; the Chairman's controls (pause and more)</small></label>
       <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
     <div class="field"><label>Herald's PIN code<small>Hand the Chamber Device to the Herald, who chooses it in private; the Herald opens each year</small></label>
-      <div class="pinst"><span id="sHPin">Not set</span><button class="ghost" id="bSetHPin" type="button">Herald: choose PIN code</button></div></div>
+      <div class="pinst"><span id="sHPin">Not set</span><button class="ghost" id="bSetHPin" type="button">Herald: choose</button></div></div>
     <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
       <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
@@ -603,7 +608,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.26';
+const REV = '3.27';
 const REV_DATE = '10 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -830,7 +835,7 @@ document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click'
 function renderSetup(){
   $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin);
   $('sHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Set ✓' : 'Not set'; $('sHPin').classList.toggle('set', !!S.hpin && S.hpin !== S.pin);
-  $('bSetHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Herald: change PIN code' : 'Herald: choose PIN code';
+  $('bSetHPin').textContent = S.hpin && S.hpin !== S.pin ? 'Herald: change' : 'Herald: choose';
   if (!S.pin && !$('oPin').classList.contains('on')) setTimeout(chairFirst, 200);
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
