@@ -59,6 +59,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.35 | 10 Dec 2026 | The Herald's Code's *Force Majeure, continued* page now carries **the Trade Blocks and the Iron Pact** (the six pairs, the four Advanced Industries without a partner, one handshake each, combined score or both nothing), unlocked with the Force Majeure from Year Two. Offline cache v11 |
 | 0.34 | 10 Dec 2026 | **The Herald's Code, designer's revision.** The phone's Herald's Code rebuilt from the revised booklet: the Welcome's new wording (the Chamber, Ironreach, the Doubles, the Clearing, the Settling; the Chairman is silent in the Port), the new Chamber and Port table (topics, stock records may be shown, no photography, no tampering with devices, clarifications only in the Chamber), five steps of a Call, Depression and War played during Ship Through, Espionage discarded into your Warehouse, the Pawnbroker counts from its fourth card and not Force Majeure, the Detective needs a 10-card Production Line. Topic rows of a table show as italic headings; empty cells are left out. Offline cache v10 |
 | 0.33 | 6 Dec 2026 | **Terms.** The Herald's Code (formerly Codex) throughout the phone, its tab and reader, rebuilt from the renamed booklet with the new cover; PIN code and QR code throughout ("That QR code is not an Order Pass"). Offline cache v9 |
 | 0.32 | 6 Dec 2026 | "The iPad" now reads "the Chamber Device" on the joining screens. Offline cache v8 |
