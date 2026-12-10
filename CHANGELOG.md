@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 | Rev | Date | Changes |
 |---|---|---|
+| 3.26 | 10 Dec 2026 | **The Clearing.** The end-of-year screen reads *the Chairman makes the Clearing* (the designer's name for moving every Landside into its Warehouse) |
 | 3.25 | 6 Dec 2026 | **Terms.** The Herald's Codex is now **the Herald's Code**; every PIN is a **PIN code** (the Chairman's PIN code, the Herald's PIN code, the PIN code keypad); every scannable code is a **QR code** (the joining QR code) |
 | 3.24 | 6 Dec 2026 | **Calls set year by year.** The setup's single Call length becomes the *Pace of the Calls*: Standard (One 2:00, Two 1:45, Three–Four 1:30, Five 3:00, Six–Eight 1:30, Nine 1:45, Ten 1:15), Relaxed (+15 s every year) or Brisk (−15 s, except Years One and Five), with the table shown. Not scaled by player count. The Chairman's −15 / +15 (controls or device) changes the current year only; the next year opens at its own length. Year One's settling time is a minute longer. The length is shown in large bold figures on the waiting screen (*Calls this year 3:00*) and beside the year during play |
 | 3.23 | 6 Dec 2026 | **The Chamber Device.** Every mention of "the iPad" now reads "the Chamber Device": the shared screen in the Chamber running the Year Clock, which may be an iPad, a PC display, or a TV receiving a cast from a phone |
@@ -88,6 +89,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| — | 10 Dec 2026 | **The designer's changes of 10 Dec 2026.** *Scoring* (shared/score.js): the **Pawnbroker** scores every card it holds but Force Majeure, minus 3 (was every card minus 5), and now takes the calamity penalties (Theft −1, War −2, Depression −3). *Counting the Warehouse*: the Espionage stepper reads *played or stuck* (a played Espionage is discarded into its player's own Warehouse); the note says who counts what. *Quick rulings*: Counsel (rule questions only in the Chamber, with everyone present; silent in the Port), new *Conduct in the Chamber* (stock records may be shown, no photography, no tampering with devices) and *A Call* (five steps); the Pawnbroker, Espionage, War and Depression, the Philanthropist, the Detective Agency (a legal 10-card Production Line) and *Landsides and the Clearing* brought up to date. The In-Hand check notes that a played Espionage goes into the Warehouse |
 | — | 6 Dec 2026 | Terms: the Herald's Code, the Chairman's PIN code, QR code (pairing: "scan its QR code") |
 | — | 6 Dec 2026 | **On the Chamber Device** (`#local=`): the app can run inside the Port clock with no pairing and no relay, its messages going straight to the clock; used for the Great Reveal when the Chairman's own device is missing or failed |
 | — | 6 Dec 2026 | Canon v1.11a: the Port note for the Philanthropist and the Pawnbroker from Year Six (they may choose not to lay); quick rulings for the Pawnbroker and the Production Line updated; a new quick ruling, Lines are public from Year Six |

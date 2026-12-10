@@ -1,4 +1,4 @@
-/* Industry & Espionage — the Great Reveal scoring engine (Canon v1.11).
+/* Industry & Espionage — the Great Reveal scoring engine (Canon v1.11a, with the designer's changes of 10 Dec 2026).
    Pure functions: give it what was recorded at the Reveal and it returns every score, the Iron Pacts,
    the Brass Torch and the order of the Formal Register. Used by the Chairman's device. */
 (function (root) {
@@ -28,7 +28,7 @@ const INDUSTRIES = {
   wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 25 },
   phil:      { name: 'Philanthropist', img: 'i_phil', phil: true },
   insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 },  // 1 Dec 2026: calamities are its legal cards, 5 each
-  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 5 },        // v1.11: every card it holds, less 5; no calamity penalties
+  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 3 },        // 10 Dec 2026: every card it holds but Force Majeure, less 3; calamity penalties apply
   det:       { name: 'Detective Agency', img: 'i_det', det: true }             // v1.11: names every Industry at its Year Ten Call
 };
 /* the tiers (v1.11): Standard always; International Trade and the Industrial Wonder only at 7 or more players;
@@ -80,11 +80,11 @@ function scoreOne(w, players){
     r.note = target + ' − ' + cards + ' cards';
     r.final = r.base; return r;                                    // the Philanthropist counts cards only: no calamities
   }
-  if (ind.pawn) {
-    r.base = Math.max(0, cards - ind.off); r.note = cards + ' cards − ' + ind.off;
-    r.final = r.base; return r;                                    // calamities count as cards, with no penalty
-  }
-  if (ind.det) {
+  if (ind.pawn) {                                                  // Force Majeure in its Warehouse is not counted; the penalties below apply
+    const wh0 = w.wh || {}, fm = (wh0.fire || 0) + (wh0.war || 0) + (wh0.dep || 0) + (wh0.theft || 0) + (wh0.esp || 0);
+    const held = Math.max(0, cards - fm);
+    r.base = Math.max(0, held - ind.off); r.note = held + ' cards (Force Majeure not counted) − ' + ind.off;
+  } else if (ind.det) {
     r.base = 0; r.note = 'the names';                              // scored in scoreAll, where every Industry is known
   } else if (ind.ins) {
     const n = items.filter(i => i.kind === 'cal').length;

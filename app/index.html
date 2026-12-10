@@ -603,8 +603,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.25';
-const REV_DATE = '6 Dec 2026';
+const REV = '3.26';
+const REV_DATE = '10 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
   1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome.',
@@ -853,7 +853,7 @@ $('bOpen').addEventListener('click',()=>{
 /* ---------- locked ---------- */
 function renderLock(){
   const y = S.year;
-  $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman sweeps the Port';
+  $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman makes the Clearing';
   $('lTitle').textContent = 'Year ' + WORDS[y] + ' awaits';
   $('lLen').innerHTML = 'Calls this year <b>' + fmt(S.adjYear === y ? S.callSec : presetCall(y)) + '</b>';
   $('lSub').textContent = y===1 ? 'Who is first? Who is last? When every Initiate has reported, the Chairman opens Year One.' : 'A new Order of Access will be drawn when the Herald opens the year.';

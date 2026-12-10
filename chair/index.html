@@ -183,7 +183,7 @@ details p{padding:0 14px 12px}
 
   <!-- THE CALL -->
   <section class="tab on" id="tabPort">
-    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five sweep and Proclamation V: lead every Industrialist into the Port for one minute.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
+    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five Clearing and Proclamation V: lead every Industrialist into the Port for one minute.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
     <div class="box">
       <h3>In Port</h3>
       <div class="row" style="justify-content:space-between"><div class="big" id="pSeat">–</div><label class="muted"><input type="checkbox" id="pFollow" checked> Follow the clock</label></div>
@@ -280,7 +280,7 @@ details p{padding:0 14px 12px}
 </div>
 
 <script src="../shared/link.js"></script>
-<script src="../shared/score.js"></script>
+<script src="../shared/score.js?v=20261210"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/check.js"></script>
 <script>
@@ -727,7 +727,7 @@ function checkBlock(d, s, y, chk, prompt){
   let h = '';
   if (o.pen) return `<div class="pen"><b>A void swap</b><p>${o.note}</p></div><div class="row ckrow" style="margin-top:10px"><button class="btn red" ${ck}="bad">${o.buttons[0].label}</button></div>`;
   if (show !== undefined && show !== null && show !== 'P') h += `<div class="exp"><img class="${prompt ? 'pc' : 'card'}" src="${img(show)}" alt=""><div><div class="muted">They should be holding</div><div class="t" style="font-size:${prompt ? 20 : 17}px">${nameOf(show)}</div>
-    ${prompt ? '' : `<p class="muted" style="font-size:14px;margin-top:4px">${show === FIRE ? 'FIRE! was their In-Hand card. Once shown, it goes into the Warehouse.' : 'Theft or Espionage may already have been played from the hand.'}</p>`}</div></div>`;
+    ${prompt ? '' : `<p class="muted" style="font-size:14px;margin-top:4px">${show === FIRE ? 'FIRE! was their In-Hand card. Once shown, it goes into the Warehouse.' : 'Theft or Espionage may already have been played from the hand. A played Espionage goes into their own Warehouse.'}</p>`}</div></div>`;
   if (o.note) h += `<p class="muted" style="font-size:14px;margin-top:6px">${o.note}</p>`;
   const main = o.buttons.filter(b => !b.cal && !b.card), cals = o.buttons.filter(b => b.cal), swp = o.buttons.find(b => b.card !== undefined);
   h += `<div class="row ckrow" style="margin-top:10px">${main.map(b => `<button class="btn ${b.v === 'bad' ? (chk === 'bad' ? 'red' : 'ghost') : (chk === b.v ? '' : 'ghost')}" ${ck}="${b.v}">${b.label}</button>`).join('')}</div>`;
@@ -863,8 +863,8 @@ function renderCount(r){
   const w = r.W[rvSeat], el = $('rv'), locked = w.counted;
   const stepper = (k, label) => `<div class="step"><span>${label}</span><div class="n"><button class="btn ghost" data-k="${k}" data-d="-1" ${locked ? 'disabled' : ''}>−</button><b>${w.wh[k] || 0}</b><button class="btn ghost" data-k="${k}" data-d="1" ${locked ? 'disabled' : ''}>+</button></div></div>`;
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="big">Warehouse ${rvSeat}</div><button class="btn ghost" id="rvBack">All Warehouses</button></div>
-    <div class="box"><h3>Left inside the Warehouse</h3><p class="muted">Every card counts for the Philanthropist and the Pawnbroker; War, Depression and stuck Theft cost points; FIRE! and Espionage cost nothing but are shown in the Review.</p>
-      ${stepper('total', 'All cards inside (calamities included)')}${stepper('fire', 'of which FIRE!')}${stepper('war', 'War')}${stepper('dep', 'Depression')}${stepper('theft', 'Theft (stuck)')}${stepper('esp', 'Espionage (stuck)')}</div>
+    <div class="box"><h3>Left inside the Warehouse</h3><p class="muted">Every card counts for the Philanthropist. The Pawnbroker counts every card but Force Majeure. War, Depression and stuck Theft cost points (every Industry but the Philanthropist); FIRE! and Espionage cost nothing but are shown in the Review.</p>
+      ${stepper('total', 'All cards inside (calamities included)')}${stepper('fire', 'of which FIRE!')}${stepper('war', 'War')}${stepper('dep', 'Depression')}${stepper('theft', 'Theft (stuck)')}${stepper('esp', 'Espionage (played or stuck)')}</div>
     ${locked ? '<button class="btn ghost" style="width:100%" id="rvReopen">Recount</button>' : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">Counted · next Warehouse</button>'}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
   el.querySelectorAll('.step button').forEach(b => b.onclick = () => { const r2 = R(), k = b.dataset.k, wh = r2.W[rvSeat].wh; wh[k] = Math.max(0, (wh[k] || 0) + +b.dataset.d);
@@ -957,22 +957,24 @@ const RULES = [
   ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Applies from the first shipment. In Year One it is never explained: “The conveyors will not carry that.”'],
   ['The shipping limit', 'Ship Through (Landside and the In-Hand card): no limit. From the Warehouse: up to 2 cards in a Call. A third is refused.'],
   ['The Force Majeure sheet', 'Covered in Year One; players learn only the five names, and a card drawn then explains itself. Uncovered at the Honour of the Pin and shown for the rest of the Decade.'],
-  ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (calamities count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
+  ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (calamities and a played Espionage count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
   ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
   ['The foundation', 'An Industry\'s foundation cards may lie anywhere in its Production Line, in any order: they need not come first or together.'],
-  ['The Pawnbroker', 'Scores every card it holds (Warehouse + Production Line) minus 5. Calamities count as cards, with no penalty. Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
-  ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal Production Line. No Trade Block partner.'],
+  ['The Pawnbroker', 'Scores 1 for every card it holds (Warehouse + Production Line) from the fourth on: every card minus 3. Force Majeure is not counted, and the calamity penalties apply (Theft −1, War −2, Depression −3). Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
+  ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal 10-card Production Line. No Trade Block partner.'],
   ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s calamities face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the Chamber Device.'],
-  ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it is swept into their Warehouse. Stuck in a Warehouse: −1.'],
-  ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded. Stuck in a Warehouse: no penalty.'],
+  ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it goes into their Warehouse at the Clearing. Stuck in a Warehouse: −1.'],
+  ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded into their own Warehouse, where it stays (a card for the Philanthropist; not counted by the Pawnbroker). Stuck in a Warehouse: no penalty.'],
   ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
   ['Insurance', 'Secret: only you and this device know if it is in play. Calamities are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a calamity copies it), no penalty for them. In the Chamber it may swap its In-Hand card for another player\'s In-Hand calamity, once a year, never a calamity of its own. At the check: Insurance may show its own card or any calamity; the other player may show the card handed to Insurance.'],
-  ['War and Depression', 'Move by hand or Landside like any card; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3.'],
+  ['War and Depression', 'Played during Ship Through, from hand or their own Landside, onto one Landside they may ship to; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3.'],
   ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure (Insurance excepted). Year Five: 5 cards (everyone, the Philanthropist and the Pawnbroker included). From Year Six the Philanthropist and the Pawnbroker may choose not to lay. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
   ['Lines are public from Year Six', 'After the Silent Procession every Production Line may be looked at (Land backs only) by whoever is in the Port. A line that stops growing will be noticed.'],
-  ['Landsides and the sweep', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse.'],
+  ['Landsides and the Clearing', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse: the Clearing.'],
   ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Land may be seen inside Ironreach.'],
-  ['Counsel', 'In the Chamber you speak only for all to hear. A private question may be put in the Port, on their own Call; answer at your discretion: “Is this allowed?”, never “Is this wise?”'],
+  ['Counsel', 'You answer rule questions only in the Chamber, with every Industrialist present, for all to hear: “Is this allowed?”, never “Is this wise?” In the Port you are silent: no private clarification.'],
+  ['Conduct in the Chamber', 'Players may show their In-Hand card and their stock records (app or notes), and claim anything about their Warehouse or Industry, true or false. No photography of any cards, Lines, app, texts or notes, at any time. Nobody tampers with the Chamber Device, your device or another player\'s device. The Industry card stays in its Warehouse all Decade.'],
+  ['A Call', 'Five steps: Ship Through (Landside and In-Hand cards); open the Warehouse and ship up to two; lay cards (from Year Five); close the Warehouse; receive the In-Hand card from you and exit.'],
   ['The Silent Procession', 'Everyone stands in the Port for one minute (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone; the Herald names them on the return.'],
   ['Iron Pacts', 'One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after calamities; if either is at 0, both score 0.'],
   ['The Brass Torch', 'Iron Pact partners at the top share it. An individual beats an equal Pact. Individuals tied: fewest cards (Warehouse + Production Line), then a show of hands by the others; you do not vote.']];
