@@ -152,6 +152,10 @@ details p{padding:0 14px 12px}
 .keys button{height:72px;border-radius:50%;font:700 26px "Cinzel",serif}
 .err{color:#ff9a84;min-height:1.4em}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.tray{display:flex;gap:10px;justify-content:center;margin:6px 0 4px}
+.tslot{width:74px;height:98px;border-radius:8px;border:2px dashed #8a6a3a;background:#1e140b;color:#c9a15a;font:700 22px "Cinzel",serif;padding:0;overflow:hidden}
+.tslot.on{border-style:solid;border-color:#c9973f}.tslot.at{box-shadow:0 0 0 3px #f2d48a}
+.tslot img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -526,7 +530,9 @@ function pick(title, cb){
   $('pick').hidden = false; $('pick').scrollTop = 0;
 }
 $('pkB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.c;
-  $('pick').hidden = true; if (pickCb) pickCb(v === 'P' ? 'P' : v === 'X' ? null : String(v).startsWith('ind:') ? v : +v); });
+  const val = v === 'P' ? 'P' : v === 'X' ? null : /^(ind:|T\d)/.test(String(v)) ? v : +v;
+  const keep = pickCb ? pickCb(val) === true : false;     // a picker that returns true stays open (the three starting cards)
+  if (!keep) $('pick').hidden = true; });
 $('pkX').addEventListener('click', () => { $('pick').hidden = true; });
 
 /* ---------- the clock remote ---------- */
@@ -768,15 +774,32 @@ function pickInd(title, cb, keep){
 }
 $('suBody').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (!b) return; const s = +b.dataset.si;
   pickInd('Warehouse ' + s + ' · its Industry', v => { const d = D(); d.IND = d.IND || {}; if (v === null) delete d.IND[s]; else d.IND[s] = String(v).replace('ind:', ''); syncIns(d); saveD(d); renderSetup(); }); });
-function pickStart(title, cb){
-  pickCb = cb; $('pkT').textContent = title;
-  $('pkB').innerHTML = GROUPS.slice(0, 5).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('')
-    + '<div class="land">Other</div><div class="row"><button class="btn ghost" data-c="X">Clear this space</button></div>';
-  $('pick').hidden = false; $('pick').scrollTop = 0;
+/* the three starting cards of one Warehouse: the picker stays open until all three are recorded */
+function pickStart(s, j0){
+  const d0 = D(), a = ((d0.S0 || {})[s] || [null, null, null]).slice(0, 3); while (a.length < 3) a.push(null);
+  let at = j0;
+  const save = () => { const d = D(); d.S0 = d.S0 || {}; d.S0[s] = a.slice(); saveD(d); renderSetup(); };
+  const draw = () => {
+    const n = a.filter(c => c !== null && c !== undefined).length;
+    $('pkT').textContent = 'Warehouse ' + s + ' · starting cards (' + n + ' of 3)';
+    $('pkB').innerHTML = `<div class="land">Tap three cards. Tap a chosen card to clear it.</div><div class="tray">${a.map((c, j) => `<button class="tslot${j === at ? ' at' : ''}${c === null || c === undefined ? '' : ' on'}" data-c="T${j}">${c === null || c === undefined ? (j + 1) : `<img src="${img(c)}" alt="${nameOf(c)}">`}</button>`).join('')}</div>`
+      + GROUPS.slice(0, 5).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('')
+      + '<div class="land">Other</div><div class="row"><button class="btn ghost" data-c="X">Clear all three</button></div>';
+  };
+  pickCb = v => {
+    if (v === null) { a.fill(null); at = 0; save(); draw(); return true; }
+    if (typeof v === 'string' && v[0] === 'T') { const j = +v.slice(1); a[j] = null; at = j; save(); draw(); return true; }
+    if (typeof v !== 'number' || isNaN(v)) return true;
+    a[at] = v; save();
+    const next = [0, 1, 2].map(k => (at + 1 + k) % 3).find(k => a[k] === null || a[k] === undefined);
+    if (next === undefined) return false;                  // all three recorded: close
+    at = next; draw(); return true;
+  };
+  draw(); $('pick').hidden = false; $('pick').scrollTop = 0;
 }
 $('suBody').addEventListener('click', e => { const b = e.target.closest('[data-s0]'); if (!b) return;
   const [s, j] = b.dataset.s0.split('-').map(Number);
-  pickStart('Warehouse ' + s + ' · card ' + (j + 1) + ' of 3', v => { const d = D(); d.S0 = d.S0 || {}; const a = d.S0[s] || [null, null, null]; a[j] = v === null ? null : v; d.S0[s] = a; saveD(d); renderSetup(); }); });
+  pickStart(s, j); });
 $('suBody').addEventListener('change', e => { const c = e.target; if (!c.dataset.k) return; const d = D(); d.setup = d.setup || {}; d.setup[c.dataset.k] = c.checked; saveD(d); });
 
 /* ---------- the Great Reveal ----------
