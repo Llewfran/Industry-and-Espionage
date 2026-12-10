@@ -56,9 +56,10 @@ for (let g = 0; g < 200; g++) {
       penNow.forEach(s => honest.delete(s));       // paying last year's penalty: not counted as hurt or as a fresh cheat
       order.forEach(s => { res[s] = C.apply(d, s, y, chairman(d, s, y, hold[s], swapPair ? swapPair[0] : null), handed); d.K[s] = { y, v: res[s] }; if (res[s] === 'bad') { d.H[y] = d.H[y] || {}; d.H[y][s] = 'P'; } });
       C.settle(d, y + 1, handed);
-      const penalised = s => res[s] === 'bad' || (d.PEN && (d.PEN[s] === y + 1));
+      const withdrawn = s => s === d.INS && (d.WD || []).some(x => x.year === y);   // Insurance named falsely: its calamity withdrawn (10 Dec 2026)
+      const penalised = s => res[s] === 'bad' || (d.PEN && (d.PEN[s] === y + 1)) || withdrawn(s);
       honest.forEach(s => { if (penalised(s)) t.honestHurt++; });
-      cheats.forEach(s => { if (penNow.has(s)) return; if (res[s] === 'bad') { t.cheatsCaught++; t.cheatsNow++; } else if (d.PEN && d.PEN[s] === y + 1) { t.cheatsCaught++; t.cheatsLater++; } else t.cheatsMissed++; });
+      cheats.forEach(s => { if (penNow.has(s)) return; if (res[s] === 'bad') { t.cheatsCaught++; t.cheatsNow++; } else if ((d.PEN && d.PEN[s] === y + 1) || withdrawn(s)) { t.cheatsCaught++; t.cheatsLater++; } else t.cheatsMissed++; });
       if (swapPair) { (res[swapPair[0]] === 'swap' && res[swapPair[1]] === 'swap') ? t.swapOK++ : t.swapFail++; }
     }
     if (y < 10) { d.H[y] = d.H[y] || {}; seats.forEach(s => { if (d.H[y][s] !== 'P') d.H[y][s] = draw(); }); }

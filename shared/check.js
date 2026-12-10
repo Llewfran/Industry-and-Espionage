@@ -12,9 +12,13 @@
      - Swapper first: the claim is accepted for now. Insurance's Call settles it: the Warehouse Insurance names keeps
        its swap; any other claim (or every claim, if Insurance shows its own card) is void.
      - Insurance first: only the Warehouse it named may then show Insurance's card; anyone else is simply wrong.
-       If the named Warehouse never shows it, Insurance's claim is void.
-     - A void claim is treated as a wrong card at that Warehouse's next Call: the card they hold is taken back,
-       no shipping, no draw. In Year Ten there is no next Call: the Chairman removes the card before the Reveal. */
+     - Insurance named falsely (10 Dec 2026): if the Warehouse it named does not show Insurance's old card at its Call
+       (or never comes to show it), the calamity Insurance took is withdrawn from Insurance's Warehouse and leaves the
+       game; nothing else happens to Insurance. The Chairman withdraws it privately, after the Call (at the Clearing).
+       Recorded in d.WD: [{ seat, cal, year, done }].
+     - Any other void claim (a player who showed Insurance's card without being named) is treated as a wrong card at
+       that Warehouse's next Call: the card they hold is taken back, no shipping, no draw. In Year Ten there is no next
+       Call: the Chairman removes the card before the Reveal. */
 (function (root) {
   const CAL = c => typeof c === 'number' && c >= 21 && c <= 25;
   const CALNAME = { 21: 'Theft', 22: 'Espionage', 23: 'War', 24: 'Depression', 25: 'FIRE!' };
@@ -22,6 +26,10 @@
   function sw(d, y) { d.SW = d.SW || {}; return d.SW[y] || null; }
   function kx(d, y) { return ((d.KX || {})[y]) || {}; }
   function punish(d, s, y) { d.PEN = d.PEN || {}; d.PEN[s] = y + 1; }
+  function withdraw(d, w, yy) {                       // Insurance named falsely: its calamity leaves the game
+    if (w.withdrawn) return; w.withdrawn = true; w.settled = true;
+    d.WD = d.WD || []; d.WD.push({ seat: d.INS, cal: w.cal, year: yy, done: false });
+  }
 
   /* settle earlier years: Insurance named a source who never showed Insurance's card, so Insurance's claim is void */
   function settle(d, y, handed) {
@@ -30,7 +38,7 @@
     Object.keys(d.SW || {}).map(Number).filter(yy => yy < y).forEach(yy => {
       const w = d.SW[yy]; if (!w || w.closed || w.settled) return;
       w.settled = true;
-      if (w.from) { punish(d, I, yy); (w.voided = w.voided || []).push(I); out.push({ year: yy, seat: I, why: 'Insurance named a swap that never happened' }); }
+      if (w.from && !w.withdrawn) { withdraw(d, w, yy); out.push({ year: yy, seat: I, withdraw: true, why: 'Insurance named a Warehouse that never showed its card' }); }
     });
     return out;
   }
@@ -85,10 +93,12 @@
     } else if (v === 'swap') {
       w.claims.push(s);
       if (w.from === s) w.closed = true;
+    } else if (I && w.from === s && !w.closed) {
+      withdraw(d, w, y);                               // the Warehouse Insurance named shows something else: Insurance named falsely
     }
     d.KX[y][s] = res;
     return res;
   }
 
-  root.IECheck = { options, apply, settle, CAL, CALNAME };
+  root.IECheck = { options, apply, settle, CAL, CALNAME };   // d.WD: calamities to withdraw from Insurance's Warehouse
 })(typeof window !== 'undefined' ? window : globalThis);
