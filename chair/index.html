@@ -156,6 +156,10 @@ details p{padding:0 14px 12px}
 .tslot{width:74px;height:98px;border-radius:8px;border:2px dashed #8a6a3a;background:#1e140b;color:#c9a15a;font:700 22px "Cinzel",serif;padding:0;overflow:hidden}
 .tslot.on{border-style:solid;border-color:#c9973f}.tslot.at{box-shadow:0 0 0 3px #f2d48a}
 .tslot img{width:100%;height:100%;object-fit:cover;display:block}
+#pick>.row:first-child{position:sticky;top:calc(-12px - env(safe-area-inset-top));margin:-12px -14px 6px;padding:12px 14px 8px;background:#0d0703;z-index:3;border-bottom:1px solid #3b250d}
+.lstrip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.lstrip img{width:46px;height:62px;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px #c9973f}
+.lstrip .more{color:#c9a15a;font:700 20px "Cinzel",serif}.lstrip .btn{margin-left:auto;padding:8px 12px;min-height:0}
 </style>
 </head>
 <body>
@@ -530,7 +534,7 @@ function pick(title, cb){
   $('pick').hidden = false; $('pick').scrollTop = 0;
 }
 $('pkB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.c;
-  const val = v === 'P' ? 'P' : v === 'X' ? null : /^(ind:|T\d)/.test(String(v)) ? v : +v;
+  const val = v === 'P' ? 'P' : v === 'X' ? null : /^(ind:|T\d|U$|L:)/.test(String(v)) ? v : +v;
   const keep = pickCb ? pickCb(val) === true : false;     // a picker that returns true stays open (the three starting cards)
   if (!keep) $('pick').hidden = true; });
 $('pkX').addEventListener('click', () => { $('pick').hidden = true; });
@@ -861,7 +865,7 @@ function renderWh(r){
       <div class="line">${w.line.map(e => `<img src="${cardImg(e)}" alt="">`).join('') || '<span class="muted">The Herald turns the first card.</span>'}</div>
       ${locked ? '' : (ind.wonder ? `<p style="margin:12px 0 8px" class="t">Next card: “Land or Resource?”</p><div class="lr"><button class="btn" id="rvLand">Land</button><button class="btn" id="rvRes">Resource</button></div>
         <div class="landg" id="rvLands" hidden style="margin-top:10px">${SC.LANDS.map(l => `<button data-l="${l}"><img src="img/land-${l}.jpg" alt="${l}"></button>`).join('')}</div>`
-        : `<button class="btn" style="margin-top:12px;width:100%" id="rvAdd">Next card</button>`)
+        : `<button class="btn" style="margin-top:12px;width:100%" id="rvAdd">Record the line</button>`)
         + (w.line.length ? '<button class="btn ghost" style="margin-top:8px" id="rvUndo">Remove the last card (entry error)</button>' : '')}</div>
     ${locked ? '<button class="btn ghost" style="width:100%" id="rvReopen">Reopen (correct an entry)</button>'
       : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">The line is turned · next Warehouse</button>'}` : ''}`;
@@ -870,8 +874,8 @@ function renderWh(r){
   if ($('rvIndPick')) $('rvIndPick').onclick = () => pickInd('Warehouse ' + rvSeat + ' · its Industry', setInd, true);
   if ($('rvIndCh')) $('rvIndCh').onclick = () => pickInd('Warehouse ' + rvSeat + ' · its Industry', setInd, true);
   const push = e => { const r2 = R(); r2.W[rvSeat].line.push(e); saveR(r2); render(); };
-  if ($('rvAdd')) $('rvAdd').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1), c => push({ c }), !!ind.ins);
-  if ($('rvLand')) { $('rvLand').onclick = () => { $('rvLands').hidden = false; }; $('rvRes').onclick = () => pickFace('Warehouse ' + rvSeat + ' · card ' + (w.line.length + 1) + ' · Resource', c => push({ c })); }
+  if ($('rvAdd')) $('rvAdd').onclick = () => pickLine(rvSeat, ind);
+  if ($('rvLand')) { $('rvLand').onclick = () => { $('rvLands').hidden = false; }; $('rvRes').onclick = () => pickLine(rvSeat, ind); }
   el.querySelectorAll('#rvLands button').forEach(b => b.onclick = () => push({ land: b.dataset.l }));
   if ($('rvUndo')) $('rvUndo').onclick = () => { const r2 = R(); r2.W[rvSeat].line.pop(); saveR(r2); render(); };
   if ($('rvReopen')) $('rvReopen').onclick = () => { const r2 = R(); r2.W[rvSeat].done = false; r2.sent = false; saveR(r2); render(); };
@@ -898,6 +902,29 @@ function renderCount(r){
     if (nx) { rvSeat = nx; } else rvView = 'home'; render(); window.scrollTo(0, 0); };
 }
 /* the faces and Boom Time only: what can be in a Production Line */
+/* the Great Reveal: the picker stays open while the Herald turns the line card by card; Cancel when the line is done */
+function pickLine(seat, ind){
+  const withCal = !!ind.ins, wonder = !!ind.wonder;
+  const draw = () => {
+    const w = R().W[seat], n = w.line.length;
+    $('pkT').textContent = 'Warehouse ' + seat + ' · card ' + (n + 1) + (wonder ? ': Land or Resource?' : '');
+    const last = w.line.slice(-6);
+    $('pkB').innerHTML = `<div class="land">The line so far: ${n} card${n === 1 ? '' : 's'}. Tap each card as the Herald turns it; Cancel when the line is done.</div>
+      <div class="lstrip">${n > 6 ? '<span class="more">…</span>' : ''}${last.map(e => `<img src="${cardImg(e)}" alt="">`).join('')}${n ? '<button class="btn ghost" data-c="U">Undo last</button>' : ''}</div>`
+      + (wonder ? `<div class="land">Left Land-side up (counts as its Land)</div><div class="landg">${SC.LANDS.map(l => `<button data-c="L:${l}"><img src="img/land-${l}.jpg" alt="${l}"></button>`).join('')}</div><div class="land" style="margin-top:10px">Or turned: its face</div>` : '')
+      + GROUPS.slice(0, withCal ? 7 : 6).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('');
+  };
+  pickCb = v => {
+    const r2 = R(), line = r2.W[seat].line;
+    if (v === 'U') { line.pop(); }
+    else if (typeof v === 'string' && v.startsWith('L:')) { line.push({ land: v.slice(2) }); }
+    else if (typeof v === 'number' && !isNaN(v)) { line.push({ c: v }); }
+    else return true;
+    saveR(r2); render(); const st = $('pick').scrollTop; draw(); $('pick').scrollTop = st; return true;
+  };
+  draw(); $('pick').hidden = false; $('pick').scrollTop = 0;
+}
+$('pkX').addEventListener('click', () => { if (typeof render === 'function') render(); });
 function pickFace(title, cb, withCal){
   pickCb = v => { if (typeof v === 'number') cb(v); }; $('pkT').textContent = title;
   $('pkB').innerHTML = GROUPS.slice(0, withCal ? 7 : 6).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('');
