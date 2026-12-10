@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '44ead1f5fe';
+const BUILD = '2b5d56b56b';
 const PAGE = {"6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -106,6 +106,7 @@ const CSS = `
 .cxpage table.stack tr.grp{background:#4a2a0c;border-color:#4a2a0c;color:#f2d48a;font:700 calc(var(--cxf)*.85) "Cinzel",serif;letter-spacing:.12em;text-transform:uppercase;padding:.35em .75em}
 .cxpage table.stack td{padding:.1em 0;border:0}
 .cxpage table.stack td.title{font:700 calc(var(--cxf)*1.02) "Cinzel",serif;color:#6e1f16;margin-bottom:.2em}
+.cxpage table.stack td.topic.title{font:italic 600 var(--cxf) inherit;font-family:inherit;color:#4a2c10}
 .cxpage table.stack td[data-label]::before{content:attr(data-label);display:block;font:700 calc(var(--cxf)*.58) "Cinzel",serif;letter-spacing:.16em;text-transform:uppercase;color:#8a5a1c;margin-top:.35em}
 .cxpage td.ind sup{font-size:.6em}
 .cxpage .opener{text-align:center;padding:1.2em .5em}

@@ -46,7 +46,8 @@ def stack_table(t):
         for i, c in enumerate(cells):
             col = i + offset
             cls = c.get('class') or []
-            if col == 0 and ('ind' in cls or 'sec' in cls): c['class'] = cls + ['title']; continue
+            if col == 0 and ('ind' in cls or 'sec' in cls or 'topic' in cls): c['class'] = cls + ['title']; continue
+            if not c.get_text(strip=True) and not c.find('img'): c.decompose(); continue
             if col < len(labels) and labels[col]: c['data-label'] = labels[col]
 
 def clean(node):
