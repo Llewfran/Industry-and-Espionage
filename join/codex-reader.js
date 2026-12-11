@@ -5,16 +5,16 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '33eb6cff8e';
+const BUILD = 'e443af8994';
 const PAGE = {"5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
 const GROUP = {"p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23]};
 const G = k => GROUP[k] || [];
 const CHAPTERS = [
-  { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: G('port'), until: 'you join' },
-  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: G('score'), until: 'the Welcome' },
-  { id: 'lands',  tab: 'Lands',            title: 'What Each Land May Hide',        pages: G('lands'), until: 'the Welcome' },
+  { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: G('port'), until: 'the end of the Welcome' },
+  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: G('score'), until: 'the end of the Welcome' },
+  { id: 'lands',  tab: 'Lands',            title: 'What Each Land May Hide',        pages: G('lands'), until: 'the end of the Welcome' },
   { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: G('fm'), until: 'the Honour of the Pin' },
   { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: G('decade'), until: 'the Warning, in Year Three' },
   { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'Year One opens' },
@@ -26,11 +26,11 @@ const CHAPTERS = [
   { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: G('p7'), until: 'the end of the Decade' }];
 
 /* which pages a player holds at each point of the Decade (the same schedule as the Player Aids' banners):
-   Chamber & Port from joining; Scoring and Lands from the Welcome; the Welcome itself once Year One opens;
+   Chamber & Port, Scoring and Lands when the Herald sends them at the end of the Welcome (or when Year One opens, if not sent); the Welcome itself once Year One opens;
    the Honour of the Pin and the Stranger Cards from Year Two; the Warning and the Decade from Year Three; and so on */
 function pagesAt(k) {
-  const p = [...G('port')];
-  if (k.welcome || k.started >= 1) p.push(...G('score'), ...G('lands'));
+  const p = [];
+  if (k.aids || k.started >= 1) p.push(...G('port'), ...G('score'), ...G('lands'));
   if (k.started >= 1) p.push(...G('p1'));
   if (k.started >= 2) p.push(...G('p2'), ...G('fm'));
   if (k.started >= 3) p.push(...G('p3'), ...G('decade'));

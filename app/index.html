@@ -638,11 +638,11 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.29';
+const REV = '3.30';
 const REV_DATE = '11 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
-  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Lands, What Each Land May Hide, the Scoring Reference) as the Herald reaches them.',
+  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Lands, What Each Land May Hide, the Scoring Reference) as the Herald reaches them. At the end of the Welcome the Herald presses Send on their phone, and every phone receives Chamber & Port, Scoring and Lands.',
   2: 'Proclamation II, The Honour of the Pin, before this year’s order is set. Uncover Player Aids 5–7: the Stranger Cards, Force Majeure continued, and the Trade Blocks.',
   3: 'Proclamation III, The Warning, before the first Call. Then uncover Player Aid 8, the Shape of the Decade.',
   5: 'Proclamation IV, Year Five. Production Lines begin this year.',
@@ -1194,7 +1194,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '');
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.seatLock = false; S.herald = null; S.names = {}; S.lieG = false; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.seatLock = false; S.herald = null; S.aids = false; S.names = {}; S.lieG = false; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
@@ -1388,6 +1388,7 @@ function onLink(m){
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }
   if (m.t === 'herald' && LINK) { takeHerald(m); return; }
   if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
+  if (m.t === 'haids' && LINK) { const ok = !!S.herald && S.herald.dev === m.dev; if (ok && !S.aids) { S.aids = true; save(); stateSoon(true); } LINK.send({ t: 'haids-r', dev: m.dev, ok }); return; }
   if (m.t === 'hshow' && LINK) { if (S.herald && S.herald.dev === m.dev) { showLands(!!m.on); LINK.send({ t: 'hshow-r', dev: m.dev, on: !$('lands').hidden }); } return; }
   if (m.t === 'name' && LINK) { takeName(m); return; }
   if (m.t !== 'claim' || !LINK) return;
@@ -1418,7 +1419,7 @@ function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
   const left = pausedRun ? S.left : Math.max(0, (S.endAt - Date.now())/1000);
   return { t: 'state', year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
-           joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec,
+           joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec, aids: !!S.aids,
            inPort: ph === 'call' ? S.order[S.idx] || 0 : 0, left: (ph === 'call' || ph === 'settle') ? Math.round(left*10)/10 : 0 };
 }
 function stateSoon(force){
