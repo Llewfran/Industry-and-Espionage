@@ -108,8 +108,8 @@ def scoring(html):
 
 def lands_page(html):
     old = BeautifulSoup(html, 'html.parser'); note = old.select_one('.note-box')
-    out = ['<div class="kicker">The Reference Sheet · Front</div><h2 class="ph">What Each Land May Hide</h2>',
-           '<p>The <b>back</b> of every Resource card shows its Land. The <b>face</b> shows a Resource, the large name, and one Development emblem at its foot. Each Land hides two Resources and two Developments, in four designs.</p>']
+    out = ['<div class="kicker">Industry &amp; Espionage · Player Aid 3</div><h2 class="ph">What Each Land May Hide</h2>',
+           '<p>The <b>back</b> of every Land card shows its Land. The <b>face</b> shows a Resource, the large name and picture, and one Development emblem at its foot. Each Land hides two Resources and two Developments, in four designs.</p>']
     for key, name, place, res, devs in LANDS:
         cards = ''.join(f'<div class="card"><img src="cards/{r}-{d}.jpg" alt="" loading="lazy"><span>{cap(r)} · {cap(d)}</span></div>' for r in res for d in devs)
         out.append(f'<div class="land"><div class="lhead"><img class="lback" src="codex/img/l_{key}.jpg" alt=""><div><div class="lname">{place}</div>'
@@ -167,9 +167,9 @@ for p in PAGES:
              + (f'<h2 class="ottl">{ttl.decode_contents()}</h2>' if ttl else '') \
              + (f'<p class="osub">{sub.get_text()}</p>' if sub else '') + '</div>'
     else:
+        fx = enrich_for(sec)                       # decided before clean() renames the headings
         panel = clean(sec.select_one('.panel'))
         html = panel.decode_contents().strip()
-        fx = enrich_for(sec)
         if fx: html = fx(html)
     h = hashlib.sha256(f'{SALT}-{p}-brasshaven'.encode()).hexdigest()[:16]
     open(os.path.join(OUT, h + '.html'), 'w', encoding='utf-8').write(html + '\n')
