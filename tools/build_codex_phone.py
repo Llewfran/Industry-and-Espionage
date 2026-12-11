@@ -138,6 +138,7 @@ def kind(sec):
     if kt.startswith('Proclamation II ·') or kt == 'Proclamation II': return 'p2'
     for n, key in (('VII', 'p7'), ('VI', 'p6'), ('V', 'p5'), ('IV', 'p4'), ('III', 'p3')):
         if kt == 'Proclamation ' + n: return key
+    if ht.startswith('Before the Welcome'): return 'pre'
     if ht.startswith('Scoring Reference'): return 'score'
     if ht.startswith('What Each Land'): return 'lands'
     if ht.startswith('In the Chamber'): return 'port'
@@ -150,6 +151,35 @@ for i, sec in enumerate(secs, 1):
     g = kind(sec)
     if g == 'p1' and 'opener' in sec.get('class', []): continue        # the Welcome starts with its own pages, not the opener
     if g: GROUP.setdefault(g, []).append(i); PAGES.append(i)
+def port_marks(sec):
+    """In the Chamber · In the Port: lines that belong to later proclamations are marked data-from="<chapter>";
+    the phone reader removes them until the player holds that chapter (Year Five laying; Insurance and the Lines from Year Two)"""
+    from bs4 import NavigableString
+    k = sec.select_one('.kicker')
+    if k: k.string = 'Industry & Espionage · Player Aid 1'
+    for tr in sec.find_all('tr'):
+        t = tr.get_text(' ', strip=True)
+        if t.startswith('Lay Production Line') or t.startswith('Lay Resources'): tr['data-from'] = 'p4'
+    for li in sec.find_all('li'):
+        if li.get_text(strip=True).startswith('Lay cards'): li['data-from'] = 'p4'
+    for tn in list(sec.find_all(string=True)):
+        txt = str(tn)
+        if 'Calamities' in txt: tn.replace_with(txt.replace('Lay Calamities', 'Lay Force Majeure')); continue
+        for frag, ch in ((" (Insurance's swap excepted, once a year)", 'p2'), (" (Insurance's rules apply)", 'p2'), ('cards, Lines, app', 'p2')):
+            if frag in txt:
+                a, b = txt.split(frag, 1)
+                if frag.startswith('cards, Lines'):
+                    pieces = [NavigableString(a + 'cards, '), ('Lines, ', ch), NavigableString('app' + b)]
+                else:
+                    pieces = [NavigableString(a), (frag, ch), NavigableString(b)]
+                prev = tn
+                for p in pieces:
+                    if isinstance(p, tuple):
+                        sp = soup.new_tag('span'); sp['data-from'] = p[1]; sp.string = p[0]; node = sp
+                    else: node = p
+                    prev.insert_after(node); prev = node
+                tn.extract(); break
+
 def enrich_for(sec):
     t = sec.get_text(' ', strip=True); h1 = sec.select_one('h1'); ht = h1.get_text(' ', strip=True) if h1 else ''
     if ht.startswith('Scoring Reference'): return scoring
@@ -168,6 +198,7 @@ for p in PAGES:
              + (f'<p class="osub">{sub.get_text()}</p>' if sub else '') + '</div>'
     else:
         fx = enrich_for(sec)                       # decided before clean() renames the headings
+        if kind(sec) == 'port': port_marks(sec)
         panel = clean(sec.select_one('.panel'))
         html = panel.decode_contents().strip()
         if fx: html = fx(html)

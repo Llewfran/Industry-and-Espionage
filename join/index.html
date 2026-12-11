@@ -335,7 +335,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=e443af8994"></script>
+<script src="codex-reader.js?v=6d92510d21"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -381,7 +381,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.42';
+const REV = '0.43';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -450,7 +450,7 @@ function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.
 const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
 let heraldSent = false;
 const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
-const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.score || []).concat(CodexReader.GROUP.lands || []) : []) : [] });
+const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.pre || []).concat(CodexReader.GROUP.score || [], CodexReader.GROUP.lands || []) : []) : [] });
 const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · The Honour of the Pin', p3: 'Proclamation III · The Warning',
   p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
 const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
@@ -461,6 +461,9 @@ function heraldCue(fresh){
   $('bHLands').hidden = !(isHerald() && held() && ST && ST.phase !== 'done' && ST.phase !== 'closed');
   $('bHAids').hidden = !(isHerald() && held() && ST && !ST.aids && ST.year <= 1 && ST.phase === 'locked');
   if (!isHerald() || !held()) { $('bHerald').hidden = true; return; }
+  // the Herald's Code on the Herald's phone starts with Before the Welcome
+  const pre = CUE_PAGES.pre, had0 = myPages();
+  if (pre.length && pre.some(p => !had0.includes(p))) { store.set(gkey('ie-pages'), Array.from(new Set(had0.concat(pre))).sort((a, b) => a - b)); setTimeout(keepPages, 800); renderWatch(); }
   const c = cueNow(); $('bHerald').hidden = !c;
   if (!c) return;
   $('bHerald').textContent = 'Herald · read ' + CUE_NAME[c].split(' · ')[0];
@@ -477,7 +480,8 @@ function heraldCue(fresh){
     $('alarm').dataset.cue = c; alarm('herald');
   }
 }
-$('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) openCodex(c); });
+const heraldRead = c => openCodex(c === 'p1' && myPages().some(p => CUE_PAGES.pre.includes(p)) ? 'pre' : c);   // the Welcome starts with Before the Welcome
+$('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) heraldRead(c); });
 
 /* the Herald calls up "What each Land may hide" on the Port clock while reading the Welcome, and puts it away again */
 let landsOn = false;
@@ -775,7 +779,7 @@ function alarm(kind){
   try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
   clearTimeout(alarmTimer); if (a.auto) alarmTimer = setTimeout(() => $('alarm').hidden = true, a.auto*1000);
 }
-$('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); if (kind === 'herald') openCodex($('alarm').dataset.cue); else setTimeout(() => heraldCue(true), 400); });
+$('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); if (kind === 'herald') heraldRead($('alarm').dataset.cue); else setTimeout(() => heraldCue(true), 400); });
 let toastT = null;
 function toast(t){ $('toast').dataset.undo = ''; $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 6000); renderWatch(); }
 $('toast').addEventListener('click', () => { $('toast').hidden = true; if ($('toast').dataset.undo) { $('toast').dataset.undo = ''; undoRemove(); } else openCodex(); });

@@ -5,13 +5,14 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = 'e443af8994';
-const PAGE = {"5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b"};
+const BUILD = '6d92510d21';
+const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
-const GROUP = {"p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23]};
+const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23]};
 const G = k => GROUP[k] || [];
 const CHAPTERS = [
+  { id: 'pre',    tab: 'Before the Welcome', title: 'Before the Welcome',           pages: G('pre'), until: 'the Herald\u2019s card is scanned', next: 'p1', herald: true },
   { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: G('port'), until: 'the end of the Welcome' },
   { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: G('score'), until: 'the end of the Welcome' },
   { id: 'lands',  tab: 'Lands',            title: 'What Each Land May Hide',        pages: G('lands'), until: 'the end of the Welcome' },
@@ -179,7 +180,7 @@ function setSize(n) {
 const held = ch => ch.pages.filter(p => opts.pages.includes(p));
 const isNew = ch => held(ch).some(p => !opts.seen.includes(p));
 function tabs() {
-  W.querySelector('#cxTabs').innerHTML = CHAPTERS.map(ch => {
+  W.querySelector("#cxTabs").innerHTML = CHAPTERS.filter(ch => !ch.herald || held(ch).length).map(ch => {
     const has = held(ch).length;
     return `<button role="tab" data-id="${ch.id}" class="cxtab${ch.id === cur ? ' on' : ''}${has ? '' : ' sealed'}${has && isNew(ch) ? ' new' : ''}">${has ? '' : '🔒 '}${ch.tab}</button>`;
   }).join('');
@@ -190,6 +191,7 @@ async function show(id) {
   W.querySelector('#cxTitle').textContent = ch.title; tabs();
   const body = W.querySelector('#cxBody'); body.scrollTop = 0;
   const pages = held(ch);
+  if (!pages.length && ch.herald) { body.innerHTML = `<div class="cxseal"><div class="wax">⚙</div><b>${ch.title}</b>Spoken by the Herald as the Initiates gather.</div>`; return; }
   if (!pages.length) {
     body.innerHTML = `<div class="cxseal"><div class="wax">⚙</div><b>${ch.title}</b>Sealed until ${ch.until}.</div>`; return;
   }
@@ -199,10 +201,11 @@ async function show(id) {
     if (cur !== ch.id) return;
     body.innerHTML = parts.map(h => `<article class="cxpage">${h}</article>`).join('');
     const PT = {4:19,5:21,6:24,7:24,8:25,9:26,10:28}[opts.players];   // the Philanthropist's starting score for this game
+    body.querySelectorAll('[data-from]').forEach(e => { if (!G(e.dataset.from).some(p => opts.pages.includes(p))) e.remove(); });   // not yet proclaimed
     body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : 'the number the Chairman gives you'; });
   } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Herald’s Code could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length);
-  const k = open.indexOf(ch), prev = open[k - 1], next = open[k + 1];
+  const k = open.indexOf(ch), prev = open[k - 1], nx = ch.next && CHAPTERS.find(c => c.id === ch.next), next = nx && held(nx).length ? nx : open[k + 1];
   const nav = $e('div', 'cxnext', (prev ? `<button class="cxb" data-go="${prev.id}">‹ ${prev.tab}</button>` : '') + (next ? `<button class="cxb" data-go="${next.id}">${next.tab} ›</button>` : ''));
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.go); });
   body.appendChild(nav);
