@@ -288,7 +288,7 @@ details p{padding:0 14px 12px}
 </div>
 
 <script src="../shared/link.js"></script>
-<script src="../shared/score.js?v=20261210"></script>
+<script src="../shared/score.js?v=20261211"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/check.js"></script>
 <script>
@@ -305,7 +305,7 @@ const FIRE = 25;
 const img = c => c < 21 ? '../join/cards/' + CARDS[c] + '.jpg' : 'img/' + CARDS[c] + '.jpg';
 const nameOf = c => CARDS[c].split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' · ').replace('Fire', 'FIRE!');
 const GROUPS = [['Sapphire Coast', [0,1,2,3]], ['Argent Peaks', [4,5,6,7]], ['Verdant Expanse', [8,9,10,11]], ['Umberwild', [12,13,14,15]], ['Ember Wastes', [16,17,18,19]],
-  ['Boom Time', [20]], ['Calamities', [21,22,23,24,25]]];
+  ['Boom Time', [20]], ['Force Majeure cards', [21,22,23,24,25]]];
 
 
 /* ---------- checking an Order Pass: scan it here (Android Chrome), or with the camera app (iPhone, Chamber Device),
@@ -479,7 +479,7 @@ function renderPort(){
   else if (prev === undefined || prev === null) h = '<p class="muted">No card was recorded at their last Call.</p>';
   else if (prev === 'P' && !(d.PEN && d.PEN[seat] === y)) h = '<p class="muted">No In-Hand card: last year was a penalty year, and no card was given.</p>';
   else h = checkBlock(d, seat, y, chk);
-  if (chk === 'bad') h += `<div class="pen"><b>The In-Hand penalty</b><p>Confiscate the card they show and remove it from the game. This year they may <b>not</b> Ship Through and may <b>not</b> ship from the Warehouse. Production only. <b>No new card</b> at the Iron Gate.</p></div>`;
+  if (chk === 'bad') h += `<div class="pen"><b>The In-Hand penalty</b><p>Confiscate the card they show and remove it from the game. This year they may <b>not</b> Ship Through and may <b>not</b> Dispatch. Production only. <b>No new card</b> at the Iron Gate.</p></div>`;
   $('pCheck').innerHTML = h;
   $('pCheck').querySelectorAll('[data-ck]').forEach(b => b.onclick = () => setCheck(b.dataset.ck));
   const vb = voidBox(d, y); if (vb) $('pCheck').insertAdjacentHTML('afterbegin', vb);
@@ -487,7 +487,7 @@ function renderPort(){
   const to = Array.from({length: n}, (_, i) => i + 1).filter(s => s % 2 !== seat % 2);
   $('pShip').innerHTML = y >= 10 ? '<p class="muted">Year Ten: no Ship Through and no shipping.</p>' : chk === 'bad' ? '<p class="muted">Penalty year: no shipping at all.</p>'
     : `<p class="muted">${seat % 2 ? 'Odd' : 'Even'} ships only to ${seat % 2 ? 'Even' : 'Odd'}, never to its own Warehouse:</p><div class="ship">${to.map(s => `<span class="${s % 2 ? '' : 'even'}">${s}</span>`).join('')}</div>`
-      + '<p style="margin-top:8px">Ship Through: <b>no limit</b>. From the Warehouse: <b>up to 2 cards</b>.</p>'
+      + '<p style="margin-top:8px">Ship Through: <b>no limit</b>. Dispatch from the Warehouse: <b>up to 2 cards</b>.</p>'
       + (y === 1 ? '<p class="muted" style="margin-top:6px">Year One: never explain. Refuse with only, “The conveyors will not carry that.”</p>' : '');
   // this year's duties
   const duty = y === 1 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), the draw. Take the Order Pass and fix the Pin in silence.'
@@ -497,7 +497,7 @@ function renderPort(){
     : '<b>No Ship Through, no shipping.</b> Open the Warehouse; the In-Hand card goes inside. Place <b>1 compulsory</b> card, then any optional cards. <b>No draw.</b>';
   const IK = (d.IND || {})[seat];
   $('pDuty').innerHTML = `<p>${duty}</p>` + ((IK === 'pawn' || IK === 'phil') && y >= 6 ? '<p class="muted" style="margin-top:6px"><b>' + (IK === 'pawn' ? 'Pawnbroker' : 'Philanthropist') + '</b> (secret): from Year Six it may choose not to lay, even with legal cards inside. It may keep laying if it wishes.</p>' : '')
-    + (IK === 'det' && y === 10 ? '<p class="muted" style="margin-top:6px"><b>Detective Agency</b>: before it leaves, it names the Industry of every other Warehouse to you, privately. Record them below.</p>' : '') + (d.INS && d.INS === seat ? `<p class="muted" style="margin-top:6px"><b>Insurance</b> (secret): calamities are its legal cards${y >= 5 ? '; it must lay them first' : ''}. Any calamity it holds goes into its Warehouse and is never shipped.</p>` : '') + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
+    + (IK === 'det' && y === 10 ? '<p class="muted" style="margin-top:6px"><b>Detective Agency</b>: before it leaves, it names the Industry of every other Warehouse to you, privately. Record them below.</p>' : '') + (d.INS && d.INS === seat ? `<p class="muted" style="margin-top:6px"><b>Insurance</b> (secret): Force Majeure cards are its legal cards${y >= 5 ? '; it must lay them first' : ''}. Any Force Majeure card it holds goes into its Warehouse and is never shipped.</p>` : '') + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
   // the draw
   const cur = handed(d, seat, y);
   let dr = '';
@@ -714,7 +714,7 @@ function renderSetup(){
   const p = players(), done = setupDone(), joined = ST ? ST.joined || 0 : 0;
   const lists = SETUP(p).map(([h, items]) => `<div class="box"><h3>${h}</h3>${items.map(([k, t]) => `<label class="chk"><input type="checkbox" data-k="${k}" ${done[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`).join('');
   const canOpen = ST && ST.phase === 'locked' && ST.year === 1;
-  $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Resource cards drawn</p>
+  $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Land cards drawn</p>
     <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
     + startBox(p)
     + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
@@ -729,8 +729,8 @@ let suAsk = 0;
 /* Insurance's Warehouse comes from the Industry record: undefined until every Warehouse is recorded, 0 if not dealt */
 function syncIns(d){ const p = players(), I = d.IND || {}, ins = Object.keys(I).find(s => I[s] === 'insurance');
   if (ins) d.INS = +ins; else if (Object.keys(I).filter(s => I[s]).length >= p) d.INS = 0; else delete d.INS; }
-/* the In-Hand check, with Insurance's swap: Insurance may show the card it was handed or any calamity;
-   another player may show the card it was handed, or the card handed to Insurance (once a year, never a calamity of Insurance's) */
+/* the In-Hand check, with Insurance's swap: Insurance may show the card it was handed or any Force Majeure card;
+   another player may show the card it was handed, or the card handed to Insurance (once a year, never a Force Majeure card of Insurance's) */
 function checkBlock(d, s, y, chk, prompt){
   const o = IECheck.options(d, s, y, handed), ck = prompt ? 'data-v' : 'data-ck';
   const show = o.expect;
@@ -741,9 +741,9 @@ function checkBlock(d, s, y, chk, prompt){
   if (o.note) h += `<p class="muted" style="font-size:14px;margin-top:6px">${o.note}</p>`;
   const main = o.buttons.filter(b => !b.cal && !b.card), cals = o.buttons.filter(b => b.cal), swp = o.buttons.find(b => b.card !== undefined);
   h += `<div class="row ckrow" style="margin-top:10px">${main.map(b => `<button class="btn ${b.v === 'bad' ? (chk === 'bad' ? 'red' : 'ghost') : (chk === b.v ? '' : 'ghost')}" ${ck}="${b.v}">${b.label}</button>`).join('')}</div>`;
-  if (cals.length) h += `<div class="swp" style="flex-direction:column;align-items:stretch"><div class="muted" style="font-size:13px">Or a calamity it took in a swap. Ask Insurance quietly which Warehouse gave it, then tap that one:</div><div class="row ckrow">${cals.map(b => `<button class="btn ${chk === 'swap' ? '' : 'ghost'}" ${ck}="${b.v}"><img src="${img(b.cal)}" alt="" style="width:30px;vertical-align:middle;border-radius:3px"> ${b.label}${b.claimed ? ' ✓' : ''}</button>`).join('')}</div></div>`;
-  if (swp) h += `<div class="swp"><img src="${img(swp.card)}" alt=""><div><div class="muted" style="font-size:13px">They were handed a calamity. They may show instead the card handed to Insurance (Warehouse ${d.INS}): accept only this exact card</div><button class="btn ${chk === 'swap' ? '' : 'ghost'}" ${ck}="swap">✓ ${nameOf(swp.card)} (a swap)</button></div></div>`;
-  if (chk === 'swap') h += `<p class="muted" style="margin-top:8px">${d.INS === s ? 'Insurance shows a calamity: it goes into its Warehouse and can never be shipped. Insurance may lay it in its Production Line.' : 'A swap with Insurance: the card they show is their In-Hand card now. Their calamity is Insurance\'s.'}</p>`;
+  if (cals.length) h += `<div class="swp" style="flex-direction:column;align-items:stretch"><div class="muted" style="font-size:13px">Or a Force Majeure card it took in a swap. Ask Insurance quietly which Warehouse gave it, then tap that one:</div><div class="row ckrow">${cals.map(b => `<button class="btn ${chk === 'swap' ? '' : 'ghost'}" ${ck}="${b.v}"><img src="${img(b.cal)}" alt="" style="width:30px;vertical-align:middle;border-radius:3px"> ${b.label}${b.claimed ? ' ✓' : ''}</button>`).join('')}</div></div>`;
+  if (swp) h += `<div class="swp"><img src="${img(swp.card)}" alt=""><div><div class="muted" style="font-size:13px">They were handed a Force Majeure card. They may show instead the card handed to Insurance (Warehouse ${d.INS}): accept only this exact card</div><button class="btn ${chk === 'swap' ? '' : 'ghost'}" ${ck}="swap">✓ ${nameOf(swp.card)} (a swap)</button></div></div>`;
+  if (chk === 'swap') h += `<p class="muted" style="margin-top:8px">${d.INS === s ? 'Insurance shows a Force Majeure card: it goes into its Warehouse and can never be shipped. Insurance may lay it in its Production Line.' : 'A swap with Insurance: the card they show is their In-Hand card now. Their Force Majeure card is Insurance\'s.'}</p>`;
   return h;
 }
 /* void swaps: settle earlier years, and remind the Chairman of any penalty still to come */
@@ -753,7 +753,7 @@ function voidBox(d, y){
   const W = (d.WD || []).map((x, i) => [x, i]).filter(([x]) => !x.done);
   if (!P.length && !W.length) return '';
   const pen = P.length ? `<div class="pen"><b>Void swaps</b><p>${P.map(([s, yy]) => yy === 11 ? `Warehouse ${s}: the swap of Year Ten was void. Before the Reveal, take the card they claimed out of their Warehouse.` : `Warehouse ${s}: at their Call in Year ${WORDS[yy]}, take back the card they hold. No shipping, no draw.`).join('<br>')}</p></div>` : '';
-  const wd = W.length ? `<div class="pen"><b>Insurance named falsely</b>${W.map(([x, i]) => `<p>Warehouse ${x.seat} (Insurance) named a Warehouse that did not show its card (Year ${WORDS[x.year]}). Privately, after this Call or at the Clearing, take the <b style="color:inherit;font-family:inherit">${IECheck.CALNAME[x.cal] || 'calamity'}</b> it took out of Warehouse ${x.seat}: it leaves the game. Nothing else happens to Insurance.</p><button class="btn ghost" data-wd="${i}" style="margin-top:6px">Withdrawn</button>`).join('')}</div>` : '';
+  const wd = W.length ? `<div class="pen"><b>Insurance named falsely</b>${W.map(([x, i]) => `<p>Warehouse ${x.seat} (Insurance) named a Warehouse that did not show its card (Year ${WORDS[x.year]}). Privately, after this Call or at the Clearing, take the <b style="color:inherit;font-family:inherit">${IECheck.CALNAME[x.cal] || 'Force Majeure card'}</b> it took out of Warehouse ${x.seat}: it leaves the game. Nothing else happens to Insurance.</p><button class="btn ghost" data-wd="${i}" style="margin-top:6px">Withdrawn</button>`).join('')}</div>` : '';
   return wd + pen;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (!b) return; const d = D(); const x = (d.WD || [])[+b.dataset.wd]; if (!x) return; x.done = true; saveD(d); render(); });
@@ -845,7 +845,7 @@ function renderReveal(){
   const lined = seats.every(s => r.W[s] && r.W[s].done), counted = seats.every(s => r.W[s] && r.W[s].counted);
   const det = seats.find(s => (d.IND || {})[s] === 'det'), G = d.DG || {};
   const nx = seats.find(s => !(r.W[s] && r.W[s].done)), nc = seats.find(s => !(r.W[s] && r.W[s].counted));
-  el.innerHTML = `<div class="box"><h3>2 · The Herald turns each line</h3><p class="muted">In number order. The Herald turns each card and calls it; enter it here. No Industry card is turned and nobody leaves. Calamities in Insurance's line are turned face up. For the Industrial Wonder the Herald asks “Land or Resource?” before each card.</p>
+  el.innerHTML = `<div class="box"><h3>2 · The Herald turns each line</h3><p class="muted">In number order. The Herald turns each card and calls it; enter it here. No Industry card is turned and nobody leaves. Force Majeure in Insurance's line are turned face up. For the Industrial Wonder the Herald asks “Land or Resource?” before each card.</p>
       <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-s="${s}" class="${w && w.done ? 'ok' : w && w.line.length ? 'busy' : s === nx ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
     <div class="box"><h3>3 · In private: what is left in each Warehouse</h3><p class="muted">${lined ? 'Everyone is back in the Chamber. Open each Warehouse alone and count what is left inside.' : 'When every line is turned and everyone has gone back to the Chamber.'}</p>
       <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-c="${s}" ${lined ? '' : 'disabled'} class="${w && w.counted ? 'ok' : lined && s === nc ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
@@ -895,7 +895,7 @@ function renderCount(r){
   const stepper = (k, label) => `<div class="step"><span>${label}</span><div class="n"><button class="btn ghost" data-k="${k}" data-d="-1" ${locked ? 'disabled' : ''}>−</button><b>${w.wh[k] || 0}</b><button class="btn ghost" data-k="${k}" data-d="1" ${locked ? 'disabled' : ''}>+</button></div></div>`;
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="big">Warehouse ${rvSeat}</div><button class="btn ghost" id="rvBack">All Warehouses</button></div>
     <div class="box"><h3>Left inside the Warehouse</h3><p class="muted">Every card counts for the Philanthropist. The Pawnbroker counts every card but Force Majeure. War, Depression and stuck Theft cost points (every Industry but the Philanthropist); FIRE! and Espionage cost nothing but are shown in the Review.</p>
-      ${stepper('total', 'All cards inside (calamities included)')}${stepper('fire', 'of which FIRE!')}${stepper('war', 'War')}${stepper('dep', 'Depression')}${stepper('theft', 'Theft (stuck)')}${stepper('esp', 'Espionage (played or stuck)')}</div>
+      ${stepper('total', 'All cards inside (Force Majeure cards included)')}${stepper('fire', 'of which FIRE!')}${stepper('war', 'War')}${stepper('dep', 'Depression')}${stepper('theft', 'Theft (stuck)')}${stepper('esp', 'Espionage (played or stuck)')}</div>
     ${locked ? '<button class="btn ghost" style="width:100%" id="rvReopen">Recount</button>' : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">Counted · next Warehouse</button>'}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
   el.querySelectorAll('.step button').forEach(b => b.onclick = () => { const r2 = R(), k = b.dataset.k, wh = r2.W[rvSeat].wh; wh[k] = Math.max(0, (wh[k] || 0) + +b.dataset.d);
@@ -942,7 +942,7 @@ function renderScores(r){
   const rows = Object.entries(A.S).sort((a, b) => b[1].score - a[1].score);
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="t" style="font-size:20px">The scores</div><button class="btn ghost" id="rvBack">Back</button></div>
     <div class="box"><table class="sc"><tr><th>WH</th><th>INDUSTRY</th><th>NOTE</th><th style="text-align:right">SCORE</th></tr>
-    ${rows.map(([s, x]) => `<tr class="${A.torch && A.torch.seats.includes(+s) ? 'torch' : ''}" data-s="${s}"><td class="t">${s}</td><td>${x.name}</td><td class="muted" style="font-size:13px">${x.failed ? 'Failed: ' + x.missing.join(', ') : x.note}${x.cal ? ' · calamities ' + (x.cal > 0 ? '+' : '') + x.cal : ''}${x.pact ? ' · Pact with ' + x.pact.with + ' (own ' + x.final + ')' : ''}</td><td class="s">${x.score}</td></tr>`).join('')}</table></div>
+    ${rows.map(([s, x]) => `<tr class="${A.torch && A.torch.seats.includes(+s) ? 'torch' : ''}" data-s="${s}"><td class="t">${s}</td><td>${x.name}</td><td class="muted" style="font-size:13px">${x.failed ? 'Failed: ' + x.missing.join(', ') : x.note}${x.cal ? ' · Force Majeure ' + (x.cal > 0 ? '+' : '') + x.cal : ''}${x.pact ? ' · Pact with ' + x.pact.with + ' (own ' + x.final + ')' : ''}</td><td class="s">${x.score}</td></tr>`).join('')}</table></div>
     ${A.P.filter(p => !p.valid).map(p => `<p class="muted">The Pact of ${p.a} and ${p.b} is not a Trade Block and is ignored.</p>`).join('')}
     ${A.hands ? `<div class="box"><h3>The Brass Torch · a show of hands</h3><p>Tied: ${A.hands.map(g => g.seats.join(' & ')).join(', ')}. Call a show of hands by the other Industrialists (you do not vote), then record the choice:</p>
       <div class="row" style="margin-top:10px">${A.hands.map((g, i) => `<button class="btn" data-h="${i}">${g.seats.join(' & ')}</button>`).join('')}</div></div>`
@@ -1007,20 +1007,20 @@ $('cfList').addEventListener('click', e => { const b = e.target.closest('[data-c
   c.ok = b.dataset.v === '1' ? (c.ok === true ? null : true) : (c.ok === false ? null : false); saveD(d); renderChamber(); });
 /* ---------- quick rulings ---------- */
 const RULES = [
-  ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no shipping from the Warehouse; production only; no new In-Hand card.'],
+  ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no Dispatch; production only; no new In-Hand card.'],
   ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Applies from the first shipment. In Year One it is never explained: “The conveyors will not carry that.”'],
-  ['The shipping limit', 'Ship Through (Landside and the In-Hand card): no limit. From the Warehouse: up to 2 cards in a Call. A third is refused.'],
+  ['Ship Through and Dispatch', 'Ship Through (Landside and the In-Hand card): no limit. Dispatch (from the Warehouse): up to 2 cards in a Call. A third is refused.'],
   ['The Force Majeure sheet', 'Covered in Year One; players learn only the five names, and a card drawn then explains itself. Uncovered at the Honour of the Pin and shown for the rest of the Decade.'],
-  ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (calamities and a played Espionage count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
+  ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (Force Majeure cards and a played Espionage count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
   ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
   ['The foundation', 'An Industry\'s foundation cards may lie anywhere in its Production Line, in any order: they need not come first or together.'],
-  ['The Pawnbroker', 'Scores 1 for every card it holds (Warehouse + Production Line) from the fourth on: every card minus 3. Force Majeure is not counted, and the calamity penalties apply (Theft −1, War −2, Depression −3). Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
+  ['The Pawnbroker', 'Scores 1 for every card it holds (Warehouse + Production Line) from the fourth on: every card minus 3. Force Majeure is not counted, and the Force Majeure penalties apply (Theft −1, War −2, Depression −3). Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
   ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal Production Line (a year with no legal card: none laid, no penalty). No Trade Block partner.'],
-  ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s calamities face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the Chamber Device.'],
+  ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s Force Majeure face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the Chamber Device.'],
   ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it goes into their Warehouse at the Clearing. Stuck in a Warehouse: −1.'],
   ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded into their own Warehouse, where it stays (a card for the Philanthropist; not counted by the Pawnbroker). Stuck in a Warehouse: no penalty.'],
   ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
-  ['Insurance', 'Secret: only you and this device know if it is in play. Calamities are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a calamity copies it), no penalty for them. In the Chamber it may swap its In-Hand card for another player\'s In-Hand calamity, once a year, never a calamity of its own. At the check: Insurance may show its own card or any calamity; the other player may show the card handed to Insurance. If the Warehouse Insurance names does not show its old card, the calamity is withdrawn from Insurance\'s Warehouse and leaves the game; nothing else happens to Insurance. Anyone else who shows Insurance\'s old card fails the check as usual.'],
+  ['Insurance', 'Secret: only you and this device know if it is in play. Force Majeure cards are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a Force Majeure card copies it), no penalty for them. In the Chamber it may swap its In-Hand card for another player\'s In-Hand Force Majeure card, once a year, never a Force Majeure card of its own. At the check: Insurance may show its own card or any Force Majeure card; the other player may show the card handed to Insurance. If the Warehouse Insurance names does not show its old card, the Force Majeure card is withdrawn from Insurance\'s Warehouse and leaves the game; nothing else happens to Insurance. Anyone else who shows Insurance\'s old card fails the check as usual.'],
   ['War and Depression', 'Played during Ship Through, from hand or their own Landside, onto one Landside they may ship to; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3.'],
   ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure (Insurance excepted). Year Five: 5 cards (everyone, the Philanthropist and the Pawnbroker included). From Year Six the Philanthropist and the Pawnbroker may choose not to lay. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
   ['Lines are public from Year Six', 'After the Silent Procession every Production Line may be looked at (Land backs only) by whoever is in the Port. A line that stops growing will be noticed.'],
@@ -1028,9 +1028,9 @@ const RULES = [
   ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Land may be seen inside Ironreach.'],
   ['Counsel', 'You answer rule questions only in the Chamber, with every Industrialist present, for all to hear: “Is this allowed?”, never “Is this wise?” In the Port you are silent: no private clarification.'],
   ['Conduct in the Chamber', 'Players may show their In-Hand card and their stock records (app or notes), and claim anything about their Warehouse or Industry, true or false. No photography of any cards, Lines, app, texts or notes, at any time. Nobody tampers with the Chamber Device, your device or another player\'s device. The Industry card stays in its Warehouse all Decade.'],
-  ['A Call', 'Five steps: Ship Through (Landside and In-Hand cards); open the Warehouse and ship up to two; lay cards (from Year Five); close the Warehouse; receive the In-Hand card from you and exit.'],
+  ['A Call', 'Five steps: Ship Through (Landside and In-Hand cards); open the Warehouse and Dispatch up to two; lay cards (from Year Five); close the Warehouse; receive the In-Hand card from you and exit.'],
   ['The Silent Procession', 'Everyone stands in the Port for one minute (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone; the Herald names them on the return.'],
-  ['Iron Pacts', 'One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after calamities; if either is at 0, both score 0.'],
+  ['Iron Pacts', 'One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after Force Majeure cards; if either is at 0, both score 0.'],
   ['The Brass Torch', 'Iron Pact partners at the top share it. An individual beats an equal Pact. Individuals tied: fewest cards (Warehouse + Production Line), then a show of hands by the others; you do not vote.']];
 /* signing out: tell the clock to release this device, then forget everything on it */
 let soAsk = 0;

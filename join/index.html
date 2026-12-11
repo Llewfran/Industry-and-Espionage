@@ -248,6 +248,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn" id="bArm">Begin the watch</button>
   <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
+  <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Lands on the Port clock</button>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Herald’s Code <span class="badge" id="cBadge" hidden></span></button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
@@ -379,7 +380,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.38';
+const REV = '0.39';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -427,6 +428,7 @@ function onLink(m){
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
   if (m.t === 'heraldok' && m.dev === dev) heraldSent = true;
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
+  if (m.t === 'hshow-r' && m.dev === dev) { landsOn = !!m.on; landsLabel(); return; }
   if (m.t === 'unherald' && m.dev === dev && isHerald()) { store.set('ie-herald', null); $('bHerald').hidden = true; info('The Herald\'s card has moved', 'Another phone has scanned the Herald\'s card, so the proclamations will show there now.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
@@ -454,6 +456,7 @@ function heraldCue(fresh){
   const canOpen = isHerald() && held() && ST && ST.phase === 'locked' && ST.year >= 2 && ST.year <= 10;
   $('bHOpen').hidden = !canOpen; if (canOpen) $('bHOpen').textContent = 'Herald · open Year ' + WORDS[ST.year];
   if (!canOpen && !$('hPinBox').hidden) $('hPinBox').hidden = true;
+  $('bHLands').hidden = !(isHerald() && held() && ST && ST.phase !== 'done' && ST.phase !== 'closed');
   if (!isHerald() || !held()) { $('bHerald').hidden = true; return; }
   const c = cueNow(); $('bHerald').hidden = !c;
   if (!c) return;
@@ -472,6 +475,11 @@ function heraldCue(fresh){
   }
 }
 $('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) openCodex(c); });
+
+/* the Herald calls up "What each Land may hide" on the Port clock while reading the Welcome, and puts it away again */
+let landsOn = false;
+const landsLabel = () => { $('bHLands').textContent = landsOn ? 'Herald · put the Lands away' : 'Herald · show the Lands on the Port clock'; };
+$('bHLands').addEventListener('click', async () => { await linkReady; if (!LINK) { toast('Not linked to the Port'); return; } LINK.send({ t: 'hshow', dev, on: !landsOn }); landsOn = !landsOn; landsLabel(); });
 /* the Herald opens the year from this phone: the PIN code never leaves it, only a hash of it with a fresh nonce */
 let hNonce = null;
 $('bHOpen').addEventListener('click', () => { $('hPinT').textContent = 'Open Year ' + WORDS[ST.year]; $('hPin').value = ''; $('hPinMsg').innerHTML = '&nbsp;'; $('hPinBox').hidden = false; setTimeout(() => $('hPin').focus(), 50); });

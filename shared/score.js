@@ -27,8 +27,8 @@ const INDUSTRIES = {
   trade:     { name: 'International Trade', img: 'i_trade', need: { agriculture: 1, currency: 2, literacy: 1, medicine: 1, trade: 1, ore: 1, food: 1, textile: 1, exotics: 1 }, flat: 20 },
   wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 25 },
   phil:      { name: 'Philanthropist', img: 'i_phil', phil: true },
-  insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 },  // 1 Dec 2026: calamities are its legal cards, 5 each
-  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 3 },        // 10 Dec 2026: every card it holds but Force Majeure, less 3; calamity penalties apply
+  insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 },  // 1 Dec 2026: Force Majeure cards are its legal cards, 5 each
+  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 3 },        // 10 Dec 2026: every card it holds but Force Majeure, less 3; Force Majeure penalties apply
   det:       { name: 'Detective Agency', img: 'i_det', det: true }             // v1.11: names every Industry at its Year Ten Call
 };
 /* the tiers (v1.11): Standard always; International Trade and the Industrial Wonder only at 7 or more players;
@@ -54,10 +54,10 @@ function resolve(line, wonder){
   for (const e of line) {
     let it;
     if (e.land) it = { kind: 'land', land: e.land };
-    else if (e.c > BOOM) it = { kind: 'cal', c: e.c };              // a calamity: only Insurance may lay one
+    else if (e.c > BOOM) it = { kind: 'cal', c: e.c };              // a Force Majeure card: only Insurance may lay one
     else if (e.c === BOOM) {
       if (!prev || prev.kind === 'blank') it = { kind: 'blank' };
-      else if (prev.kind === 'cal') it = Object.assign({}, prev);    // Boom Time after a calamity copies it
+      else if (prev.kind === 'cal') it = Object.assign({}, prev);    // Boom Time after a Force Majeure card copies it
       else if (wonder && e.as === 'land') it = { kind: 'land', land: prev.land };
       else if (prev.kind === 'face') it = Object.assign({}, prev);
       else it = { kind: 'blank' };            // a Boom read as a face, after a card left Land-side up: its face was never shown
@@ -78,7 +78,7 @@ function scoreOne(w, players){
     const target = PHIL_TARGET(players);
     r.base = Math.max(0, target - cards);
     r.note = target + ' − ' + cards + ' cards';
-    r.final = r.base; return r;                                    // the Philanthropist counts cards only: no calamities
+    r.final = r.base; return r;                                    // the Philanthropist counts cards only: no Force Majeure cards
   }
   if (ind.pawn) {                                                  // Force Majeure in its Warehouse is not counted; the penalties below apply
     const wh0 = w.wh || {}, fm = (wh0.fire || 0) + (wh0.war || 0) + (wh0.dep || 0) + (wh0.theft || 0) + (wh0.esp || 0);
@@ -88,7 +88,7 @@ function scoreOne(w, players){
     r.base = 0; r.note = 'the names';                              // scored in scoreAll, where every Industry is known
   } else if (ind.ins) {
     const n = items.filter(i => i.kind === 'cal').length;
-    r.base = ind.per*n; r.note = n + ' calamit' + (n === 1 ? 'y' : 'ies') + ' × ' + ind.per;
+    r.base = ind.per*n; r.note = n + ' Force Majeure card' + (n === 1 ? '' : 's') + ' × ' + ind.per;
   } else if (ind.wonder) {
     const lands = new Set(items.filter(i => i.kind === 'land').map(i => i.land));
     const devs = new Set(items.filter(i => i.kind === 'face').map(i => i.d));

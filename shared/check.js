@@ -2,18 +2,18 @@
    Pure logic on the Chairman's record d; the Chairman's device draws the buttons and keeps the record.
      d.INS        the Warehouse that received Insurance (0 = not dealt, undefined = not recorded)
      d.KX[y][s]   the check result in year y: 'ok' | 'bad' | 'swap'
-     d.SW[y]      Insurance's swap in year y: { from: swapper, cal: the calamity, closed, voided }
+     d.SW[y]      Insurance's swap in year y: { from: swapper, cal: the Force Majeure card, closed, voided }
      d.PEN[s]     the year a void swap is punished at that Warehouse's Call
    Rules
-     - Only a player who was handed a calamity (FIRE! included) may swap, only with Insurance, once a year,
-       and never for a calamity of Insurance's own.
-     - The swapper shows the card that was handed to Insurance; Insurance shows a calamity and tells the Chairman,
+     - Only a player who was handed a Force Majeure card (FIRE! included) may swap, only with Insurance, once a year,
+       and never for a Force Majeure card of Insurance's own.
+     - The swapper shows the card that was handed to Insurance; Insurance shows a Force Majeure card and tells the Chairman,
        privately in the Port, which Warehouse it came from. Insurance's word settles every claim that year.
      - Swapper first: the claim is accepted for now. Insurance's Call settles it: the Warehouse Insurance names keeps
        its swap; any other claim (or every claim, if Insurance shows its own card) is void.
      - Insurance first: only the Warehouse it named may then show Insurance's card; anyone else is simply wrong.
      - Insurance named falsely (10 Dec 2026): if the Warehouse it named does not show Insurance's old card at its Call
-       (or never comes to show it), the calamity Insurance took is withdrawn from Insurance's Warehouse and leaves the
+       (or never comes to show it), the Force Majeure card Insurance took is withdrawn from Insurance's Warehouse and leaves the
        game; nothing else happens to Insurance. The Chairman withdraws it privately, after the Call (at the Clearing).
        Recorded in d.WD: [{ seat, cal, year, done }].
      - Any other void claim (a player who showed Insurance's card without being named) is treated as a wrong card at
@@ -26,7 +26,7 @@
   function sw(d, y) { d.SW = d.SW || {}; return d.SW[y] || null; }
   function kx(d, y) { return ((d.KX || {})[y]) || {}; }
   function punish(d, s, y) { d.PEN = d.PEN || {}; d.PEN[s] = y + 1; }
-  function withdraw(d, w, yy) {                       // Insurance named falsely: its calamity leaves the game
+  function withdraw(d, w, yy) {                       // Insurance named falsely: its Force Majeure card leaves the game
     if (w.withdrawn) return; w.withdrawn = true; w.settled = true;
     d.WD = d.WD || []; d.WD.push({ seat: d.INS, cal: w.cal, year: yy, done: false });
   }
@@ -43,7 +43,7 @@
     return out;
   }
 
-  /* the calamity holders who could still be the source of Insurance's calamity this year */
+  /* the Force Majeure card holders who could still be the source of Insurance's Force Majeure card this year */
   function sources(d, y, handed) {
     const I = d.INS, K = kx(d, y), w = sw(d, y) || {}, out = [];
     for (let s = 1; s <= 10; s++) {
@@ -68,8 +68,8 @@
         claimed: (w.claims || []).includes(x), label: CALNAME[handed(d, x, y - 1)] + ' from Warehouse ' + x }));
       const claims = (w.claims || []);
       return { expect: prev, buttons: b, note: typeof prev === 'number' && !CAL(prev)
-        ? 'Insurance may show its own card, or a calamity it took in a swap. If a calamity: ask it, privately, which Warehouse it came from, and tap that one.' + (claims.length ? ' Already claimed this year by Warehouse ' + claims.join(' and ') + '.' : '')
-        : 'Insurance drew a calamity itself: it may not swap it away.' };
+        ? 'Insurance may show its own card, or a Force Majeure card it took in a swap. If a Force Majeure card: ask it, privately, which Warehouse it came from, and tap that one.' + (claims.length ? ' Already claimed this year by Warehouse ' + claims.join(' and ') + '.' : '')
+        : 'Insurance drew a Force Majeure card itself: it may not swap it away.' };
     }
     const b = [{ v: 'ok', label: '✓ It matches' }, { v: 'bad', label: '✗ Wrong or missing' }];
     const ic = I ? handed(d, I, y - 1) : undefined;
@@ -100,5 +100,5 @@
     return res;
   }
 
-  root.IECheck = { options, apply, settle, CAL, CALNAME };   // d.WD: calamities to withdraw from Insurance's Warehouse
+  root.IECheck = { options, apply, settle, CAL, CALNAME };   // d.WD: Force Majeure cards to withdraw from Insurance's Warehouse
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -365,6 +365,27 @@ body.dial-gauge .steam{display:block}
 #rgBye{position:absolute;left:0;right:0;bottom:40px;text-align:center;font:italic 26px "Crimson Text",serif;opacity:0;transition:opacity 1.5s}
 #rvStage .on,#rvChains .chain.on{opacity:1}
 #rgBye b{display:block;font:900 30px "Cinzel",serif;font-style:normal;color:#e9c46a;letter-spacing:.1em}
+
+#lands{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 30%,#f6e9cc,#e3cfa3 70%,#cdb27e);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#lands[hidden]{display:none!important}
+#lands .lw{width:min(96vw,170vh);padding:2vh 2vw;color:#2a1708;text-align:center}
+#lands .lk{font:700 1.5vh "Cinzel",serif;letter-spacing:.35em;text-transform:uppercase;color:#7a4a18}
+#lands .lh2{font:700 4.6vh "Cinzel",serif;margin:.4vh 0 1.6vh;color:#4a1f0c}
+#lands .lcols{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vw}
+#lands .lc{display:flex;flex-direction:column;align-items:center;gap:.8vh}
+#lands .lc .ln{display:flex;align-items:center;gap:.6vw;font:700 2vh "Cinzel",serif;color:#6e1f16;white-space:nowrap}
+#lands .lc .ln img{height:4.4vh;border-radius:.4vh;box-shadow:0 0 0 1px #3b210b}
+#lands .lc{width:100%}
+#lands .lc .rr{display:grid;grid-template-columns:1fr 1fr;gap:.7vw;width:100%}
+#lands .lc .rr img{width:100%;border-radius:.8vh;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.45)}
+#lands .ldevh{font:700 2.4vh "Cinzel",serif;color:#4a1f0c;margin:2.4vh 0 1vh}
+#lands .ldevh span{font:italic 400 1.9vh "Crimson Text",serif;color:#6b4a22}
+#lands .ldevs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vw}
+#lands .ld{border:1px solid rgba(110,70,25,.5);border-radius:1vh;background:rgba(201,151,63,.14);padding:1vh .6vw}
+#lands .ld img{height:7vh}
+#lands .ld b{display:block;font:700 2.2vh "Cinzel",serif;color:#6e1f16;margin-top:.4vh}
+#lands .ld i{display:block;font:italic 400 1.9vh "Crimson Text",serif;color:#3b210b}
+#lands .lfoot{font:italic 400 1.9vh "Crimson Text",serif;color:#4a2c10;margin-top:1.6vh}
 </style>
 </head>
 <body>
@@ -543,6 +564,15 @@ body.dial-gauge .steam{display:block}
 
 <!-- THE FORMAL REGISTER: shown in the Chamber at the end of the Decade, stepped by the Chairman's device -->
 <div class="gossip" id="gossip" hidden><div class="gk">Port gossip</div><div class="gt" id="gossipT"></div></div>
+<!-- What each Land may hide: called up by the Herald's phone during the Welcome (landscape, no frame) -->
+<div id="lands" hidden><div class="lw">
+  <div class="lk">Industry &amp; Espionage · The Welcome</div>
+  <h2 class="lh2">What Each Land May Hide</h2>
+  <div class="lcols" id="lCols"></div>
+  <div class="ldevh">The Five Developments <span>· the emblem at the foot of every Resource · each hides in two Lands</span></div>
+  <div class="ldevs" id="lDevs"></div>
+  <div class="lfoot">Each Resource may carry either of its Land's two Developments. Only the Industrial Wonder ever counts a Land.</div>
+</div></div>
 <div class="reg" id="oReg" hidden><div class="regin" id="regIn"></div></div>
 
 <!-- THE DECADE IN REVIEW AND THE FORMAL REGISTER (v1.11) -->
@@ -608,8 +638,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.27';
-const REV_DATE = '10 Dec 2026';
+const REV = '3.28';
+const REV_DATE = '11 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
   1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome.',
@@ -867,7 +897,21 @@ function renderLock(){
   renderSeats();
 }
 $('bUnlock').addEventListener('click',()=> S.year === 1 ? askPin('Chairman: open Year One', openYear, [S.pin]) : askPin('Herald: open Year '+WORDS[S.year], openYear, [S.hpin, S.pin]));
+
+/* What each Land may hide: the Herald calls it up from the Herald's phone while reading the Welcome; tap the screen, or the Herald, to put it away */
+const LANDS_SHOW = [['ocean','Sapphire Coast',['trade','influence']],['mountain','Argent Peaks',['ore','gold']],['fields','Verdant Expanse',['food','citizens']],['forest','Umberwild',['timber','textile']],['desert','Ember Wastes',['oil','exotics']]];
+const DEVS_SHOW = [['agriculture','Agriculture','Sapphire Coast · Verdant Expanse'],['currency','Currency','Argent Peaks · Ember Wastes'],['literacy','Literacy','Verdant Expanse · Umberwild'],['medicine','Medicine','Sapphire Coast · Ember Wastes'],['weaponry','Weaponry','Argent Peaks · Umberwild']];
+function showLands(on){
+  const el = $('lands');
+  if (on && !$('lCols').children.length) {
+    $('lCols').innerHTML = LANDS_SHOW.map(([k, n, rs]) => `<div class="lc"><div class="ln"><img src="../chair/img/land-${k}.jpg" alt="">${n}</div><div class="rr">${rs.map(r => `<img src="../chair/img/res/rc_${r}.jpg" alt="${r}">`).join('')}</div></div>`).join('');
+    $('lDevs').innerHTML = DEVS_SHOW.map(([k, n, l]) => `<div class="ld"><img src="../chair/img/res/dev_${k}.png" alt=""><b>${n}</b><i>${l}</i></div>`).join('');
+  }
+  el.hidden = !on;
+}
+$('lands').addEventListener('click', () => showLands(false));
 function openYear(){
+  showLands(false);
   S.order = shuffled(S.players); S.seatLock = true; renderSeats();
   S.idx = 0; S.warned=false;
   if (S.adjYear !== S.year) S.callSec = presetCall(S.year);   // the year's own length, unless the Chairman already changed it
@@ -1224,7 +1268,7 @@ function reviewSlide(st){
     if (cal.length) lines.push([cal.map(([s, c]) => `Warehouse ${s} drew <i>${DNAME[c - 21]}</i>`).join('; ') + '.', SND.calam]);
     if (boom.length) lines.push([`Boom Time came to ${boom.length === 1 ? 'Warehouse ' + boom[0] : 'Warehouses ' + boom.join(' and ')}.`, SND.boom]);
     if ((st.x || []).length) lines.push([`At the In-Hand check, ${st.x.length === 1 ? 'Warehouse ' + st.x[0] + ' showed' : 'Warehouses ' + st.x.join(' and ') + ' showed'} the wrong card, and lost it.`, SND.check]);
-    (st.sw || []).forEach(s => lines.push([`Warehouse ${s} quietly passed a calamity to <i>Insurance</i>${st.ins ? ', in Warehouse ' + st.ins : ''}.`, SND.calam]));
+    (st.sw || []).forEach(s => lines.push([`Warehouse ${s} quietly passed a Force Majeure card to <i>Insurance</i>${st.ins ? ', in Warehouse ' + st.ins : ''}.`, SND.calam]));
     (st.g || []).forEach(g => lines.push([`Port gossip: <i>“${esc(g)}”</i>`, SND.gossip]));
     rvAt(.1, SND.year);
     const CARD = .8; let t = 1.2;
@@ -1344,6 +1388,7 @@ function onLink(m){
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }
   if (m.t === 'herald' && LINK) { takeHerald(m); return; }
   if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
+  if (m.t === 'hshow' && LINK) { if (S.herald && S.herald.dev === m.dev) { showLands(!!m.on); LINK.send({ t: 'hshow-r', dev: m.dev, on: !$('lands').hidden }); } return; }
   if (m.t === 'name' && LINK) { takeName(m); return; }
   if (m.t !== 'claim' || !LINK) return;
   if (S.seen.includes(m._id)) return;           // replayed from the relay after a reload: already answered
@@ -1505,7 +1550,7 @@ function rvBuild(){
     start.forEach((c, k) => { const j = line.findIndex((x, jj) => x === c && !used.has(jj)); if (j >= 0) { used.add(j); w.from[j] = k; } });
     line.forEach((c, k) => { const x = k < 10 ? X.line + k * (CW + GAP) + (k >= 5 ? 10 : 0) : X.line + 9 * (CW + GAP) + 10 + (k - 9) * 8;
       h += `<img class="c${rvKind(c)}" id="rvl${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${x}px;top:${y}px">`; });
-    // the Warehouse: the three starting cards from the first; at the end, the starting cards still there, every calamity, the rest as one stack
+    // the Warehouse: the three starting cards from the first; at the end, the starting cards still there, every Force Majeure card, the rest as one stack
     start.forEach((c, k) => h += `<img class="c${rvKind(c)}" id="rvws${w.s}_${k}" src="${rvImg(c)}" alt="" style="left:${X.left + k * (CW + GAP)}px;top:${y}px">`);
     const wh = w.wh || {}, cal = []; [['fire', 25], ['war', 23], ['dep', 24], ['theft', 21], ['esp', 22]].forEach(([k, c]) => { for (let j = 0; j < (wh[k] || 0); j++) cal.push(c); });
     const total = wh.total || 0, fromK = Object.values(w.from);
