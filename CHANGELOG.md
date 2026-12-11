@@ -59,6 +59,7 @@ The Rev 1.0–1.1 brass-ring version is kept on the `v1-brass-ring` branch.
 
 | Rev | Date | Changes |
 |---|---|---|
+| 0.38 | 11 Dec 2026 | **The Herald's Code, designer's revision of 11 Dec 2026.** The Welcome rewritten: Places of importance, The Call (four actions), The Cards (Land cards), Stranger cards, Your In-Hand card, **Ship Through and Dispatch** (Dispatch: up to two cards from your Warehouse), Of trust; the Iron Gate rhythm section removed. The Honour of the Pin: Gossip and confessions, alliances as Iron Pacts ("with"), Force Majeure and Boom Time, The End. Year Five, the Procession, Year Ten and the Reveal shortened. Reference pages: *Dispatch up to two*. Offline cache v14 |
 | 0.37 | 10 Dec 2026 | The Herald's Code: the Detective Agency needs *a legal Production Line* (no longer "10-card"). Offline cache v13 |
 | 0.36 | 10 Dec 2026 | The Trade Blocks box is taken off the Force Majeure page again (the designer chose a full Trade Blocks page in the printed Player Aids instead; on the phone the Trade Blocks stay in the Honour of the Pin). Offline cache v12 |
 | 0.35 | 10 Dec 2026 | The Herald's Code's *Force Majeure, continued* page now carries **the Trade Blocks and the Iron Pact** (the six pairs, the four Advanced Industries without a partner, one handshake each, combined score or both nothing), unlocked with the Force Majeure from Year Two. Offline cache v11 |
