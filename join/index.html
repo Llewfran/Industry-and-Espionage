@@ -334,7 +334,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=b7524f5c1c"></script>
+<script src="codex-reader.js?v=1f8faa3f4c"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -380,7 +380,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.39';
+const REV = '0.40';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -448,7 +448,7 @@ function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.
 const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
 let heraldSent = false;
 const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
-const CUE_PAGES = { p1: [6,7,8,9,10], p2: [11,12,13,14,15], p3: [16], p4: [17], p5: [18], p6: [19], p7: [20] };
+const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.score || []).concat(CodexReader.GROUP.lands || []) : []) : [] });
 const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · The Honour of the Pin', p3: 'Proclamation III · The Warning',
   p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
 const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
@@ -669,18 +669,7 @@ function me(){
   const left = ST.paused ? ST.left : Math.max(0, ST.left - (Date.now() - stAt)/1000);
   return { h, open, done, completed, started, pos, inPort, doneThisYear, before, callsLeft, yearOneDone, left };
 }
-function pagesFor(k){
-  const p = [];
-  if (k.started >= 1) p.push(6,7,8,9,10);
-  if (k.yearOneDone) p.push(21,22,23);
-  if (k.started >= 2) p.push(11,12,13,14,15,24,25);   // the Honour of the Pin, and the Force Majeure reference (v1.9)
-  if (k.started >= 3) p.push(16,26);   // the Warning, and the Shape of the Decade (v1.9)
-  if (k.started >= 5) p.push(17);
-  if (k.completed >= 5) p.push(18);
-  if (k.started >= 10) p.push(19);
-  if (k.completed >= 10) p.push(20);
-  return p.sort((a, b) => a - b);
-}
+function pagesFor(k){ return window.CodexReader ? CodexReader.pagesAt(Object.assign({ welcome: !!ST && (ST.phase === 'locked' || ST.phase === 'settle' || ST.phase === 'call' || ST.phase === 'done') }, k)) : []; }
 const myPages = () => store.get(gkey('ie-pages')) || [];
 /* offline: keep the app and the earned Herald’s Code pages on the phone (sw.js) */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

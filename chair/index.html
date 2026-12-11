@@ -705,8 +705,8 @@ const SETUP = p => [
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
     ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their phone shows each proclamation, privately, when its cue comes.'],
-    ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately, with a Reference Sheet. Not even you know which is which (unless you kept one aside for a skilled player).`],
-    ['fmsheet', 'Keep the <b>Force Majeure sheets</b> (or the board) <b>covered</b>. They are shown only at the Honour of the Pin, after Year One.'],
+    ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately. Put out Player Aid 1 (In the Chamber · In the Port). Not even you know which is which (unless you kept one aside for a skilled player).`],
+    ['fmsheet', 'Keep <b>Player Aids 2–8 covered</b>. Aids 2–4 (the Five Lands, What Each Land May Hide, the Scoring Reference) are uncovered during the Welcome; Aids 5–7 (the Stranger Cards, Force Majeure continued, the Trade Blocks) at the Honour of the Pin; Aid 8 (the Shape of the Decade) after the Warning in Year Three. Each sheet says so at its top.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
     ['welcome', 'The Herald reads the Welcome. Nothing is said about which Industries are in play: the players work it out for themselves.']]]];
 const setupDone = () => (D().setup || {});
@@ -1010,7 +1010,7 @@ const RULES = [
   ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no Dispatch; production only; no new In-Hand card.'],
   ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Applies from the first shipment. In Year One it is never explained: “The conveyors will not carry that.”'],
   ['Ship Through and Dispatch', 'Ship Through (Landside and the In-Hand card): no limit. Dispatch (from the Warehouse): up to 2 cards in a Call. A third is refused.'],
-  ['The Force Majeure sheet', 'Covered in Year One; players learn only the five names, and a card drawn then explains itself. Uncovered at the Honour of the Pin and shown for the rest of the Decade.'],
+  ['The Player Aids', 'Aid 1 (In the Chamber · In the Port) from the start. Aids 2–4 (the Five Lands, What Each Land May Hide, the Scoring Reference) during the Welcome. Aids 5–7 (the Stranger Cards, Force Majeure continued, the Trade Blocks) at the Honour of the Pin, after Year One. Aid 8 (the Shape of the Decade) after the Warning in Year Three. On the phones the Herald\'s Code opens the same pages at the same moments.'],
   ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (Force Majeure cards and a played Espionage count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
   ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
   ['The foundation', 'An Industry\'s foundation cards may lie anywhere in its Production Line, in any order: they need not come first or together.'],

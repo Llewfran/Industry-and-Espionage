@@ -638,17 +638,17 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.28';
+const REV = '3.29';
 const REV_DATE = '11 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
-  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome.',
-  2: 'Proclamation II, The Honour of the Pin, before this year’s order is set. Uncover the Force Majeure sheet or board.',
-  3: 'Proclamation III, The Warning, before the first Call.',
+  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Lands, What Each Land May Hide, the Scoring Reference) as the Herald reaches them.',
+  2: 'Proclamation II, The Honour of the Pin, before this year’s order is set. Uncover Player Aids 5–7: the Stranger Cards, Force Majeure continued, and the Trade Blocks.',
+  3: 'Proclamation III, The Warning, before the first Call. Then uncover Player Aid 8, the Shape of the Decade.',
   5: 'Proclamation IV, Year Five. Production Lines begin this year.',
   6: 'First, Proclamation V and the Silent Procession: one minute in the Port, in silence, on the Chairman\u2019s timer. Then the Herald opens Year Six.',
   9: 'Year Nine brings the last draw of the Decade.',
-  10: 'Proclamation VI, Year Ten. No shipping, and no new card.'
+  10: 'Proclamation VI, Year Ten. No Ship Through, no Dispatch, and no new card.'
 };
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };

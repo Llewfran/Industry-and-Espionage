@@ -5,36 +5,40 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = 'b7524f5c1c';
-const PAGE = {"6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e"};
+const BUILD = '1f8faa3f4c';
+const PAGE = {"5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
+const GROUP = {"p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23]};
+const G = k => GROUP[k] || [];
 const CHAPTERS = [
-  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: [21], until: 'you leave the Port in Year One' },
-  { id: 'lands',  tab: 'Lands',            title: 'What Each Land May Hide',        pages: [22], until: 'you leave the Port in Year One' },
-  { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: [23], until: 'you leave the Port in Year One' },
-  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: [24, 25], until: 'the Honour of the Pin' },
-  { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: [26], until: 'the Warning, in Year Three' },
-  { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: [6, 7, 8, 9, 10], until: 'Year One opens' },
-  { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: [11, 12, 13, 14, 15], until: 'the end of Year One' },
-  { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: [16], until: 'Year Three' },
-  { id: 'p4',     tab: 'IV · Year Five',   title: 'Proclamation IV · Year Five',    pages: [17], until: 'Year Five' },
-  { id: 'p5',     tab: 'V · Procession',   title: 'Proclamation V · The Silent Procession', pages: [18], until: 'the end of Year Five' },
-  { id: 'p6',     tab: 'VI · Year Ten',    title: 'Proclamation VI · Year Ten',     pages: [19], until: 'Year Ten' },
-  { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: [20], until: 'the end of the Decade' }];
+  { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: G('port'), until: 'you join' },
+  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: G('score'), until: 'the Welcome' },
+  { id: 'lands',  tab: 'Lands',            title: 'What Each Land May Hide',        pages: G('lands'), until: 'the Welcome' },
+  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: G('fm'), until: 'the Honour of the Pin' },
+  { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: G('decade'), until: 'the Warning, in Year Three' },
+  { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'Year One opens' },
+  { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: G('p2'), until: 'the end of Year One' },
+  { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: G('p3'), until: 'Year Three' },
+  { id: 'p4',     tab: 'IV · Year Five',   title: 'Proclamation IV · Year Five',    pages: G('p4'), until: 'Year Five' },
+  { id: 'p5',     tab: 'V · Procession',   title: 'Proclamation V · The Silent Procession', pages: G('p5'), until: 'the end of Year Five' },
+  { id: 'p6',     tab: 'VI · Year Ten',    title: 'Proclamation VI · Year Ten',     pages: G('p6'), until: 'Year Ten' },
+  { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: G('p7'), until: 'the end of the Decade' }];
 
-/* which pages a player holds at each point of the Decade (the same schedule as the phone's pagesFor) */
+/* which pages a player holds at each point of the Decade (the same schedule as the Player Aids' banners):
+   Chamber & Port from joining; Scoring and Lands from the Welcome; the Welcome itself once Year One opens;
+   the Honour of the Pin and the Stranger Cards from Year Two; the Warning and the Decade from Year Three; and so on */
 function pagesAt(k) {
-  const p = [];
-  if (k.started >= 1) p.push(6, 7, 8, 9, 10);
-  if (k.yearOneDone) p.push(21, 22, 23);
-  if (k.started >= 2) p.push(11, 12, 13, 14, 15, 24, 25);
-  if (k.started >= 3) p.push(16, 26);
-  if (k.started >= 5) p.push(17);
-  if (k.completed >= 5) p.push(18);
-  if (k.started >= 10) p.push(19);
-  if (k.completed >= 10) p.push(20);
-  return p.sort((a, b) => a - b);
+  const p = [...G('port')];
+  if (k.welcome || k.started >= 1) p.push(...G('score'), ...G('lands'));
+  if (k.started >= 1) p.push(...G('p1'));
+  if (k.started >= 2) p.push(...G('p2'), ...G('fm'));
+  if (k.started >= 3) p.push(...G('p3'), ...G('decade'));
+  if (k.started >= 5) p.push(...G('p4'));
+  if (k.completed >= 5) p.push(...G('p5'));
+  if (k.started >= 10) p.push(...G('p6'));
+  if (k.completed >= 10) p.push(...G('p7'));
+  return Array.from(new Set(p)).sort((a, b) => a - b);
 }
 
 const CSS = `
@@ -207,7 +211,7 @@ async function show(id) {
 }
 
 const R = {
-  CHAPTERS, pagesAt, base: '',
+  CHAPTERS, pagesAt, GROUP, base: '',
   /* opts: { pages: [earned page numbers], seen: [pages already read], players: seats at this table, onSeen(page), onClose(), start: chapter id } */
   open(o) {
     build(); opts = Object.assign({ pages: [], seen: [] }, o); opts.seen = opts.seen.slice();

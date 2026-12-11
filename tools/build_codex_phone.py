@@ -13,7 +13,6 @@ SRC, IMGDIR = sys.argv[1], sys.argv[2]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'join', 'codex'); OIMG = os.path.join(OUT, 'img')
 os.makedirs(OIMG, exist_ok=True)
-PAGES = list(range(6, 27))
 SALT = 'ie-codex-phone-v1'
 
 soup = BeautifulSoup(open(SRC, encoding='utf-8').read(), 'html.parser')
@@ -126,11 +125,37 @@ def lands_page(html):
 def welcome_cards(html):
     """page 7 (Of the cards): show the five emblems by name under the card anatomy"""
     row = '<div class="devs">' + ''.join(f'<div><img src="codex/img/dev_{d}.png" alt=""><span>{cap(d)}</span></div>' for d in DEVS) + '</div>'
-    i = html.find('</div>', html.find('class="anatomy"'))
-    j = html.find('<p>', i)
-    return html[:j] + '<p class="cap">The five Development emblems</p>' + row + html[j:] if j > 0 else html + row
+    k = html.find('Both are equally important')
+    j = html.find('</p>', k) + 4 if k > 0 else -1
+    return html[:j] + '<p class="cap">The five Development emblems</p>' + row + html[j:] if j > 3 else html + row
 
-ENRICH = {7: welcome_cards, 21: scoring, 22: lands_page}
+# which printed pages belong to which chapter: found by their headings, so the booklet may be re-paginated freely
+def kind(sec):
+    k = sec.select_one('.kicker'); h1 = sec.select_one('h1'); kick = sec.select_one('.inner .kick'); num = sec.select_one('.inner .numeral')
+    kt = k.get_text(' ', strip=True) if k else ''; ht = h1.get_text(' ', strip=True) if h1 else ''
+    if num and kick and 'Proclamation' in kick.get_text(): return 'p1' if num.get_text(strip=True) == 'I' else 'p2' if num.get_text(strip=True) == 'II' else None
+    if kt.startswith('Proclamation I ·') or kt.startswith('Proclamation I ') and 'II' not in kt: return 'p1'
+    if kt.startswith('Proclamation II ·') or kt == 'Proclamation II': return 'p2'
+    for n, key in (('VII', 'p7'), ('VI', 'p6'), ('V', 'p5'), ('IV', 'p4'), ('III', 'p3')):
+        if kt == 'Proclamation ' + n: return key
+    if ht.startswith('Scoring Reference'): return 'score'
+    if ht.startswith('What Each Land'): return 'lands'
+    if ht.startswith('In the Chamber'): return 'port'
+    if 'Stranger Cards' in kt: return 'fm'
+    if ht.startswith('The Shape of the Decade'): return 'decade'
+    return None
+GROUP = {}
+PAGES = []
+for i, sec in enumerate(secs, 1):
+    g = kind(sec)
+    if g == 'p1' and 'opener' in sec.get('class', []): continue        # the Welcome starts with its own pages, not the opener
+    if g: GROUP.setdefault(g, []).append(i); PAGES.append(i)
+def enrich_for(sec):
+    t = sec.get_text(' ', strip=True); h1 = sec.select_one('h1'); ht = h1.get_text(' ', strip=True) if h1 else ''
+    if ht.startswith('Scoring Reference'): return scoring
+    if ht.startswith('What Each Land'): return lands_page
+    if 'Land cards are your resource' in t: return welcome_cards
+    return None
 
 for p in PAGES:
     sec = secs[p - 1]
@@ -144,7 +169,8 @@ for p in PAGES:
     else:
         panel = clean(sec.select_one('.panel'))
         html = panel.decode_contents().strip()
-        if p in ENRICH: html = ENRICH[p](html)
+        fx = enrich_for(sec)
+        if fx: html = fx(html)
     h = hashlib.sha256(f'{SALT}-{p}-brasshaven'.encode()).hexdigest()[:16]
     open(os.path.join(OUT, h + '.html'), 'w', encoding='utf-8').write(html + '\n')
     pagemap[p] = h
@@ -157,6 +183,7 @@ for name in sorted(images):
 js = os.path.join(ROOT, 'join', 'codex-reader.js')
 s = open(js, encoding='utf-8').read()
 s = re.sub(r'const PAGE = \{[^}]*\};', 'const PAGE = ' + json.dumps({str(k): v for k, v in pagemap.items()}) + ';', s, count=1)
+s = re.sub(r'const GROUP = \{[^}]*\};', 'const GROUP = ' + json.dumps(GROUP) + ';', s, count=1)
 # a build stamp from everything the reader shows, so phones never keep an old page or picture
 dig = hashlib.sha256()
 for f in sorted(os.listdir(OUT)):
