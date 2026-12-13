@@ -638,8 +638,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.30';
-const REV_DATE = '11 Dec 2026';
+const REV = '3.31';
+const REV_DATE = '13 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
   1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Lands, What Each Land May Hide, the Scoring Reference) as the Herald reaches them. At the end of the Welcome the Herald presses Send on their phone, and every phone receives Chamber & Port, Scoring and Lands.',
@@ -756,6 +756,22 @@ function shuffled(n){
   const a = Array.from({length:n},(_,i)=>i+1);
   for (let i=n-1;i>0;i--){ const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0]%(i+1); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
+}
+/* Rev 3.31: the first to the Iron Gate cycles. Each year's first Warehouse is drawn from those that have not yet been
+   first in this cycle; the rest of the order is random. Once every Warehouse has been first (fewer than ten players),
+   a new cycle begins, and last year's first is never first again straight away. S.firstBy keeps each year's first,
+   so reopening a year draws from the same pool. */
+function drawOrder(){
+  const n = S.players, fb = S.firstBy || (S.firstBy = {});
+  const prev = Object.keys(fb).map(Number).filter(y => y < S.year).sort((a, b) => a - b).map(y => fb[y]);
+  const inCycle = prev.slice(prev.length - (prev.length % n));
+  let pool = Array.from({length:n}, (_, i) => i + 1).filter(k => !inCycle.includes(k));
+  if (!inCycle.length && prev.length && n > 1) pool = pool.filter(k => k !== prev[prev.length - 1]);
+  const r = new Uint32Array(1); crypto.getRandomValues(r);
+  const first = pool[r[0] % pool.length];
+  const rest = shuffled(n).filter(k => k !== first);
+  fb[S.year] = first;
+  return [first, ...rest];
 }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); $('bGear').style.display = (id==='sRun'||id==='sLock'||id==='sEnd') ? 'block':'none'; }
 
@@ -912,7 +928,7 @@ function showLands(on){
 $('lands').addEventListener('click', () => showLands(false));
 function openYear(){
   showLands(false);
-  S.order = shuffled(S.players); S.seatLock = true; renderSeats();
+  S.order = drawOrder(); S.seatLock = true; renderSeats();
   S.idx = 0; S.warned=false;
   if (S.adjYear !== S.year) S.callSec = presetCall(S.year);   // the year's own length, unless the Chairman already changed it
   if (settleFor(S.year) > 0) { S.phase='settle'; S.endAt = Date.now() + settleFor(S.year)*1000; }
@@ -1194,7 +1210,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '');
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.seatLock = false; S.herald = null; S.aids = false; S.names = {}; S.lieG = false; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.aids = false; S.names = {}; S.lieG = false; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
