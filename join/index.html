@@ -250,7 +250,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
   <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Sources on the Port clock</button>
   <button class="btn herald" id="bHAids" hidden>Herald · send Chamber &amp; Port, Scoring and Sources to every phone</button>
-  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Code <span class="badge" id="cBadge" hidden></span></button></div>
+  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Code <span class="badge" id="cBadge" hidden></span></button><button class="btn ghost" id="bScoring" hidden>Scoring</button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
   <button class="textbtn" id="bName">Your name</button>
@@ -335,7 +335,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=bee6a4affd"></script>
+<script src="codex-reader.js?v=e2f3ab2e43"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -381,7 +381,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.45';
+const REV = '0.46';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -721,6 +721,7 @@ function renderWatch(){
   $('bCodex').firstChild.textContent = n ? 'The Code · ' + n + ' pages ' : 'The Code ';
   $('cBadge').hidden = !unseen; $('cBadge').textContent = unseen;
   $('bCodex').disabled = !n;
+  $('bScoring').hidden = !(window.CodexReader && (CodexReader.GROUP.score || []).some(p => myPages().includes(p)));
   const reg = k.started >= 1 || myPages().length > 0;
   $('lgRow').hidden = !reg;
   $('bConfess').hidden = !(reg && titled);
@@ -807,13 +808,18 @@ function callMe(m){
 }
 
 /* the Code: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
+/* The Code opens where the player last read (new pages first, if any), and keeps that place when closed or the phone is switched off */
 function openCodex(start, scroll){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
-  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players, start: typeof start === 'string' ? start : undefined, scroll,
+  const seen = store.get(gkey('ie-seen')) || [], last = store.get(gkey('ie-lastch')), unseen = pages.some(p => !seen.includes(p));
+  if (typeof start !== 'string') { start = unseen ? undefined : (last || undefined); scroll = unseen ? 0 : (store.get(gkey('ie-lasty')) || 0); }
+  CodexReader.open({ pages, seen, players: (held() || {}).players, start, scroll,
+    onShow(id){ if (store.get(gkey('ie-lastch')) !== id) store.set(gkey('ie-lasty'), 0); store.set(gkey('ie-lastch'), id); },
     onSeen(p){ const seen = store.get(gkey('ie-seen')) || []; if (!seen.includes(p)) { seen.push(p); store.set(gkey('ie-seen'), seen); } },
-    onClose(){ store.set(gkey('ie-view'), null); renderWatch(); } });
+    onClose(){ store.set(gkey('ie-lasty'), CodexReader.scrollTop); store.set(gkey('ie-view'), null); renderWatch(); } });
 }
-$('bCodex').addEventListener('click', openCodex);
+$('bCodex').addEventListener('click', () => openCodex());
+$('bScoring').addEventListener('click', () => openCodex('score', 0));   // one tap to the Scoring Reference
 
 /* ---------- the player's private register: In Stock, On Order, and the Trade Register ----------
    Kept only on this phone, cleared with a new Decade. Nothing is checked or worked out: it holds what the player puts in. */
@@ -881,6 +887,7 @@ function saveView(){
   if (window.CodexReader && CodexReader.isOpen) v = { v: 'codex', ch: CodexReader.chapter, y: CodexReader.scrollTop };
   else if (!$('ledger').hidden && $('picker2').hidden) v = { v: 'ledger', m: lgMode, y: $('ledger').scrollTop };
   if (v) v.at = Date.now();
+  if (v && v.v === 'codex') { store.set(gkey('ie-lastch'), v.ch); store.set(gkey('ie-lasty'), v.y); }
   store.set(gkey('ie-view'), v);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveView(); });
