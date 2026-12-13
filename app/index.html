@@ -759,14 +759,13 @@ function shuffled(n){
 }
 /* Rev 3.31: the first to the Iron Gate cycles. Each year's first Warehouse is drawn from those that have not yet been
    first in this cycle; the rest of the order is random. Once every Warehouse has been first (fewer than ten players),
-   a new cycle begins, and last year's first is never first again straight away. S.firstBy keeps each year's first,
-   so reopening a year draws from the same pool. */
+   the cycle simply starts again, with no other adjustment. S.firstBy keeps each year's first, so reopening a year
+   draws from the same pool. */
 function drawOrder(){
   const n = S.players, fb = S.firstBy || (S.firstBy = {});
   const prev = Object.keys(fb).map(Number).filter(y => y < S.year).sort((a, b) => a - b).map(y => fb[y]);
   const inCycle = prev.slice(prev.length - (prev.length % n));
   let pool = Array.from({length:n}, (_, i) => i + 1).filter(k => !inCycle.includes(k));
-  if (!inCycle.length && prev.length && n > 1) pool = pool.filter(k => k !== prev[prev.length - 1]);
   const r = new Uint32Array(1); crypto.getRandomValues(r);
   const first = pool[r[0] % pool.length];
   const rest = shuffled(n).filter(k => k !== first);
