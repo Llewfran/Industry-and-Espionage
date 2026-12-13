@@ -335,7 +335,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=067427dc49"></script>
+<script src="codex-reader.js?v=bee6a4affd"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -381,7 +381,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.44';
+const REV = '0.45';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -790,7 +790,7 @@ const hello = () => { if (!LINK) return; LINK.send({ t: 'hello' });
   if (isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 });
   if (held() && myName() && !store.get(gkey('ie-name-sent'))) sendName(); };
 function toWatch(){ $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sWatch'); renderWatch(); hello();
-  if (myName() == null && $('notice').hidden) setTimeout(askName, 600); }
+  if (myName() == null && $('notice').hidden) setTimeout(askName, 600); else setTimeout(restoreView, 300); }
 function arm(){ wake(); armed = true; stayAwake(); softChime(true); renderWatch(); hello(); }
 $('bWatch').addEventListener('click', () => { toWatch(); arm(); });
 $('bArm').addEventListener('click', arm);
@@ -807,11 +807,11 @@ function callMe(m){
 }
 
 /* the Code: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
-function openCodex(start){
+function openCodex(start, scroll){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
-  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players, start: typeof start === 'string' ? start : undefined,
+  CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players, start: typeof start === 'string' ? start : undefined, scroll,
     onSeen(p){ const seen = store.get(gkey('ie-seen')) || []; if (!seen.includes(p)) { seen.push(p); store.set(gkey('ie-seen'), seen); } },
-    onClose(){ renderWatch(); } });
+    onClose(){ store.set(gkey('ie-view'), null); renderWatch(); } });
 }
 $('bCodex').addEventListener('click', openCodex);
 
@@ -869,11 +869,31 @@ function renderTrade(){
 $('lgTradeList').addEventListener('change', e => { const s = e.target; if (s.tagName !== 'SELECT') return;
   const t = store.get(gkey('ie-trade')) || {}, v = t[s.dataset.ind] || ['?','?']; v[+s.dataset.k] = s.value; t[s.dataset.ind] = v; store.set(gkey('ie-trade'), t);
   s.classList.toggle('set', s.value !== '?'); });
-$('bLgClose').addEventListener('click', () => { $('ledger').hidden = true; renderWatch(); });
+$('bLgClose').addEventListener('click', () => { $('ledger').hidden = true; store.set(gkey('ie-view'), null); renderWatch(); });
 $('bStock').addEventListener('click', () => openLedger('stock'));
 $('bOrder').addEventListener('click', () => openLedger('order'));
 $('bTrade').addEventListener('click', () => openLedger('trade'));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { $('ledger').hidden = true; if (window.CodexReader) CodexReader.close(); } });
+/* Rev 0.45 (after Beta 1): switching the phone off no longer closes The Code or the register. The open view and how far it was
+   scrolled are kept, so it is still there when the phone is switched on, and reopened there if the phone unloaded the page meanwhile. */
+function saveView(){
+  if (!held()) return;
+  let v = null;
+  if (window.CodexReader && CodexReader.isOpen) v = { v: 'codex', ch: CodexReader.chapter, y: CodexReader.scrollTop };
+  else if (!$('ledger').hidden && $('picker2').hidden) v = { v: 'ledger', m: lgMode, y: $('ledger').scrollTop };
+  if (v) v.at = Date.now();
+  store.set(gkey('ie-view'), v);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveView(); });
+window.addEventListener('pagehide', saveView);
+let viewRestored = false;
+function restoreView(){
+  if (viewRestored) return; viewRestored = true;
+  const v = store.get(gkey('ie-view'));
+  if (!v || !held() || Date.now() - (v.at || 0) > 8 * 3600e3) return;          // a view from an earlier evening is not reopened
+  if ((window.CodexReader && CodexReader.isOpen) || !$('ledger').hidden) return;  // something is already open
+  if (v.v === 'codex') openCodex(v.ch, v.y);
+  else if (v.v === 'ledger' && ['stock','order','trade'].includes(v.m)) { openLedger(v.m); requestAnimationFrame(() => { $('ledger').scrollTop = v.y || 0; }); }
+}
 
 /* the number shows only while the player holds the Reminder button, so no one reads it by accident or guile */
 let hideT = null;
