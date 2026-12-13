@@ -249,7 +249,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
   <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Sources on the Port clock</button>
-  <button class="btn herald" id="bHAids" hidden>Herald · send Chamber &amp; Port, Scoring and Sources to every phone</button>
+  <button class="btn herald" id="bHAids" hidden>Herald · open The Code on every phone</button>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Code <span class="badge" id="cBadge" hidden></span></button><button class="btn ghost" id="bScoring" hidden>Scoring</button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
@@ -335,7 +335,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=4f52ef807f"></script>
+<script src="codex-reader.js?v=f7c21fd105"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -381,7 +381,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.46';
+const REV = '0.47';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -430,7 +430,7 @@ function onLink(m){
   if (m.t === 'heraldok' && m.dev === dev) heraldSent = true;
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hshow-r' && m.dev === dev) { landsOn = !!m.on; landsLabel(); return; }
-  if (m.t === 'haids-r' && m.dev === dev) { toast(m.ok ? 'Sent: every phone now has Chamber & Port, Scoring and Sources' : 'The Port clock did not accept that: this phone is not the Herald\u2019s'); return; }
+  if (m.t === 'haids-r' && m.dev === dev) { toast(m.ok ? 'Sent: every phone now has the whole of The Code' : 'The Port clock did not accept that: this phone is not the Herald\u2019s'); return; }
   if (m.t === 'unherald' && m.dev === dev && isHerald()) { store.set('ie-herald', null); $('bHerald').hidden = true; info('The Herald\'s card has moved', 'Another phone has scanned the Herald\'s card, so the proclamations will show there now.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
@@ -450,7 +450,7 @@ function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.
 const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
 let heraldSent = false;
 const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
-const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.pre || []).concat(CodexReader.GROUP.score || [], CodexReader.GROUP.lands || [], CodexReader.GROUP.inds || []) : []) : [] });
+const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.pre || []).concat(...Object.values(CodexReader.GROUP)) : []) : [] });
 const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · The Honour of the Pin', p3: 'Proclamation III · The Warning',
   p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
 const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
@@ -475,7 +475,7 @@ function heraldCue(fresh){
     done.push(c); store.set(gkey('ie-hcue'), done);
     ALARMS.herald = { kick: 'Your cue, Herald', title: CUE_NAME[c].replace(' · ', '<br>'), cls: 'title', auto: 0, btn: 'Read it now',
       text: c === 'p7' ? 'Read it aloud to the Chamber when the Chairman is ready. Then all pass the Iron Gate.'
-          : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber. When you finish its last section, press <b>Herald · send Chamber &amp; Port, Scoring and Sources</b> so those pages reach every phone.'
+          : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber. When you finish its last section, press <b>Herald · open The Code on every phone</b> so the whole of The Code reaches every phone.'
           : 'Read it aloud to the Chamber. Then open the year with the Herald\'s PIN code, here or on the Port clock.' };
     $('alarm').dataset.cue = c; alarm('herald');
   }

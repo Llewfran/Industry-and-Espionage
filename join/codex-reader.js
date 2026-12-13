@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '4f52ef807f';
+const BUILD = 'f7c21fd105';
 const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -17,30 +17,23 @@ const CHAPTERS = [
   { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: G('score'), until: 'the end of the Welcome' },
   { id: 'lands',  tab: 'Sources',          title: 'What Each Source May Provide',   pages: G('lands'), until: 'the end of the Welcome' },
   { id: 'inds',   tab: 'Industries',       title: 'The Industries',                 pages: G('inds'), until: 'the end of the Welcome' },
-  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: G('fm'), until: 'the Honour of the Pin' },
-  { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: G('decade'), until: 'the Warning, in Year Three' },
-  { id: 'pl',     tab: 'Production Line',  title: 'The Production Line',            pages: G('pl'), until: 'the Warning, in Year Three' },
-  { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'Year One opens' },
-  { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: G('p2'), until: 'the end of Year One' },
-  { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: G('p3'), until: 'Year Three' },
-  { id: 'p4',     tab: 'IV · Year Five',   title: 'Proclamation IV · Year Five',    pages: G('p4'), until: 'Year Five' },
-  { id: 'p5',     tab: 'V · Procession',   title: 'Proclamation V · The Silent Procession', pages: G('p5'), until: 'the end of Year Five' },
-  { id: 'p6',     tab: 'VI · Year Ten',    title: 'Proclamation VI · Year Ten',     pages: G('p6'), until: 'Year Ten' },
-  { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: G('p7'), until: 'the end of the Decade' }];
+  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: G('fm'), until: 'the end of the Welcome' },
+  { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: G('decade'), until: 'the end of the Welcome' },
+  { id: 'pl',     tab: 'Production Line',  title: 'The Production Line',            pages: G('pl'), until: 'the end of the Welcome' },
+  { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'the end of the Welcome' },
+  { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: G('p2'), until: 'the end of the Welcome' },
+  { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: G('p3'), until: 'the end of the Welcome' },
+  { id: 'p4',     tab: 'IV · Year Five',   title: 'Proclamation IV · Year Five',    pages: G('p4'), until: 'the end of the Welcome' },
+  { id: 'p5',     tab: 'V · Procession',   title: 'Proclamation V · The Silent Procession', pages: G('p5'), until: 'the end of the Welcome' },
+  { id: 'p6',     tab: 'VI · Year Ten',    title: 'Proclamation VI · Year Ten',     pages: G('p6'), until: 'the end of the Welcome' },
+  { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: G('p7'), until: 'the end of the Welcome' }];
 
-/* which pages a player holds at each point of the Decade (the same schedule as the Player Aids' banners):
+/* which pages a player holds (P7: everything from the end of the Welcome, as the Player Aids are uncovered then):
    Chamber & Port, Scoring and Lands when the Herald sends them at the end of the Welcome (or when Year One opens, if not sent); the Welcome itself once Year One opens;
    the Honour of the Pin and the Stranger Cards from Year Two; the Warning and the Decade from Year Three; and so on */
-function pagesAt(k) {
+function pagesAt(k) {          // P7 (13 Dec 2026): no partial reveals; the whole Code at the end of the Welcome
   const p = [];
-  if (k.aids || k.started >= 1) p.push(...G('port'), ...G('score'), ...G('lands'), ...G('inds'));   // P6 interim: Aid 10 with the Scoring Reference
-  if (k.started >= 1) p.push(...G('p1'));
-  if (k.started >= 2) p.push(...G('p2'), ...G('fm'));
-  if (k.started >= 3) p.push(...G('p3'), ...G('decade'), ...G('pl'));   // P6 interim: Aid 9 with the Shape of the Decade
-  if (k.started >= 5) p.push(...G('p4'));
-  if (k.completed >= 5) p.push(...G('p5'));
-  if (k.started >= 10) p.push(...G('p6'));
-  if (k.completed >= 10) p.push(...G('p7'));
+  if (k.aids || k.started >= 1) Object.keys(GROUP).filter(g => g !== 'pre').forEach(g => p.push(...G(g)));
   return Array.from(new Set(p)).sort((a, b) => a - b);
 }
 

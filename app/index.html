@@ -130,7 +130,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
   background:radial-gradient(circle at 35% 30%,#fbe7aa,#c99a45 55%,#6b4517);border:2px solid #3b210b;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 2px #f7e3ad;
   transition:opacity .4s,transform .4s,filter .4s}
 .tok.done{opacity:.28;filter:grayscale(.7)}
-/* from Year Two, after the Cardinal Rule is proclaimed: Even numbers in steel, Odd numbers in brass */
+/* the Cardinal Rule is taught in the Welcome (P7): Even numbers in steel, Odd numbers in brass, from Year One */
 .tok.even{color:#0f1a24;background:radial-gradient(circle at 35% 30%,#f4f8fb,#9fb4c6 55%,#3d5266);border-color:#141c26;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 2px #e6eef5}
 .tok.cur{transform:scale(1.18);box-shadow:0 0 0 4px var(--brass-l),0 0 24px rgba(255,210,120,.8)}
 .tok.nxt{animation:pulse .8s ease-in-out infinite alternate}
@@ -642,13 +642,13 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.32';
+const REV = '3.33';
 const REV_DATE = '13 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
-  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Sources, What Each Source May Provide, the Scoring Reference) as the Herald reaches them. At the end of the Welcome the Herald presses Send on their phone, and every phone receives Chamber & Port, Scoring and Sources.',
-  2: 'Proclamation II, The Honour of the Pin, before this year’s order is set. Uncover Player Aids 5–7: the Stranger Cards, Force Majeure continued, and the Trade Blocks.',
-  3: 'Proclamation III, The Warning, before the first Call. Then uncover Player Aid 8, the Shape of the Decade.',
+  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome, which teaches the Cardinal Rule. Player Aid 1 is already out. At the end of the Welcome uncover every other Player Aid, and the Herald presses Send on their phone: every phone receives the whole of The Code.',
+  2: 'Proclamation II, The Honour of the Pin, before this year’s order is set: what the Pin means.',
+  3: 'Proclamation III, The Warning, before the first Call: the Production Line is two years away.',
   5: 'Proclamation IV, Year Five. Production Lines begin this year.',
   6: 'First, Proclamation V and the Silent Procession: one minute in the Port, in silence, on the Chairman\u2019s timer. Then the Herald opens Year Six.',
   9: 'Before opening the year, the Herald’s one-line notice: the last year the conveyors run. Year Nine is the last year of shipping and the last draw. The Industrial Wonder, if in play, records its Source sequence with the Chairman at the end of its Year Nine Call.',
@@ -972,7 +972,7 @@ function renderRail(deal){
   const r = $('rail');
   r.classList.toggle('deal', !!deal);
   const st = isSettle();
-  r.innerHTML = S.order.map((n,i)=>`<div class="tok ${S.year>=2 ? (n%2?'odd':'even') : ''} ${i<S.idx?'done':''} ${i===S.idx&&!st?'cur':''} ${(st?i===0:i===S.idx+1)?'nxt':''}" style="animation-delay:${deal?i*0.18:0}s">${n}</div>`).join('');
+  r.innerHTML = S.order.map((n,i)=>`<div class="tok ${n%2?'odd':'even'} ${i<S.idx?'done':''} ${i===S.idx&&!st?'cur':''} ${(st?i===0:i===S.idx+1)?'nxt':''}" style="animation-delay:${deal?i*0.18:0}s">${n}</div>`).join('');
   placeRail();
 }
 function renderRun(deal){
