@@ -59,6 +59,9 @@ button:active{transform:translateY(1px)}
 input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-align:center;padding:8px;border-radius:10px;border:2px solid #6b4517;background:#fff8e6;color:#2a1606}
 .err{color:#8e1d17;font-weight:600;min-height:1.4em;text-align:center;margin-top:8px}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+/* the Year Nine banner (P6) */
+.y9{margin:0 0 1.2vh;padding:.9vh 1vw;border:2px solid #b5372e;border-radius:10px;background:rgba(110,31,22,.55);color:#ffe3c2;font:700 clamp(13px,1.7vh,22px) "Cinzel",serif;letter-spacing:.06em;text-align:center;text-transform:uppercase}
+.y9 small{display:block;font:italic 400 clamp(12px,1.6vh,20px) "Crimson Text",serif;text-transform:none;letter-spacing:0;color:#f2d48a}
 /* status line */
 .status{display:flex;gap:28px;align-items:baseline;justify-content:center;flex-wrap:wrap}
 .status .t{font-size:clamp(20px,2.6vw,30px)}
@@ -445,6 +448,7 @@ body.dial-gauge .steam{display:block}
 <section class="screen" id="sRun">
   <aside class="side" id="side">
     <div class="status"><div class="t" id="rYear">Year One</div><div class="ylen small" id="rLen"></div><div class="s" id="rCall">Call 1 of 6</div></div>
+    <div class="y9" id="y9Ban" hidden>The last year the conveyors run<small>In Year Ten nothing can be shipped</small></div>
     <div class="paused-tag">Paused by the Chairman</div>
     <div class="kick">Order of Access</div>
     <div class="railbox" id="railbox"><div class="rail" id="rail"></div></div>
@@ -517,7 +521,7 @@ body.dial-gauge .steam{display:block}
 <section class="screen" id="sEnd">
   <div class="kick">The Decade is over</div>
   <h1 style="font-size:clamp(34px,6vw,64px)">The Great Reveal</h1>
-  <div class="plaque brass"><div class="t">The Herald's cue</div><p>Proclamation VII. All Industrialists to the Port of Ironreach.</p></div>
+  <div class="plaque brass"><div class="t">The Great Reveal</div><p>The Chairman counts alone in the Port; everyone waits here. Then the Iron Pacts, here in the Chamber; the second Silent Procession; and, back in the Chamber, Proclamation VII, the Herald’s address.</p></div>
   <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN code) for the farewell, or a new Decade.</p>
   <div id="endLocal" hidden style="margin-top:3vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 10px" id="endLocalT">No Decade in Review has come from the Chairman's device yet.</p>
     <button class="ghost" id="bLocalEnd">Score the Great Reveal on this Chamber Device</button></div>
@@ -564,14 +568,14 @@ body.dial-gauge .steam{display:block}
 
 <!-- THE FORMAL REGISTER: shown in the Chamber at the end of the Decade, stepped by the Chairman's device -->
 <div class="gossip" id="gossip" hidden><div class="gk">Port gossip</div><div class="gt" id="gossipT"></div></div>
-<!-- What each Land may hide: called up by the Herald's phone during the Welcome (landscape, no frame) -->
+<!-- What Each Source May Provide: called up by the Herald's phone during the Welcome (landscape, no frame) -->
 <div id="lands" hidden><div class="lw">
   <div class="lk">Industry &amp; Espionage · The Welcome</div>
-  <h2 class="lh2">What Each Land May Hide</h2>
+  <h2 class="lh2">What Each Source May Provide</h2>
   <div class="lcols" id="lCols"></div>
-  <div class="ldevh">The Five Developments <span>· the emblem at the foot of every Resource · each hides in two Lands</span></div>
+  <div class="ldevh">The Five Developments <span>· the emblem at the foot of every Resource · each is provided by two Sources</span></div>
   <div class="ldevs" id="lDevs"></div>
-  <div class="lfoot">Each Resource may carry either of its Land's two Developments. Only the Industrial Wonder ever counts a Land.</div>
+  <div class="lfoot">Each Resource may carry either of its Source's two Developments. Cards travel face down, showing their Source.</div>
 </div></div>
 <div class="reg" id="oReg" hidden><div class="regin" id="regIn"></div></div>
 
@@ -638,17 +642,17 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.31';
+const REV = '3.32';
 const REV_DATE = '13 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
-  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Lands, What Each Land May Hide, the Scoring Reference) as the Herald reaches them. At the end of the Welcome the Herald presses Send on their phone, and every phone receives Chamber & Port, Scoring and Lands.',
+  1: 'Before the Welcome, every Initiate scans the Port clock and their Order Pass, and keeps their number secret; the Herald also scans the Herald\u2019s card. Then Proclamation I, The Welcome: Player Aid 1 (In the Chamber · In the Port) is already out; uncover Aids 2–4 (The Five Sources, What Each Source May Provide, the Scoring Reference) as the Herald reaches them. At the end of the Welcome the Herald presses Send on their phone, and every phone receives Chamber & Port, Scoring and Sources.',
   2: 'Proclamation II, The Honour of the Pin, before this year’s order is set. Uncover Player Aids 5–7: the Stranger Cards, Force Majeure continued, and the Trade Blocks.',
   3: 'Proclamation III, The Warning, before the first Call. Then uncover Player Aid 8, the Shape of the Decade.',
   5: 'Proclamation IV, Year Five. Production Lines begin this year.',
   6: 'First, Proclamation V and the Silent Procession: one minute in the Port, in silence, on the Chairman\u2019s timer. Then the Herald opens Year Six.',
-  9: 'Year Nine brings the last draw of the Decade.',
-  10: 'Proclamation VI, Year Ten. No Ship Through, no Dispatch, and no new card.'
+  9: 'Before opening the year, the Herald’s one-line notice: the last year the conveyors run. Year Nine is the last year of shipping and the last draw. The Industrial Wonder, if in play, records its Source sequence with the Chairman at the end of its Year Nine Call.',
+  10: 'Proclamation VI, Year Ten. No Ship Through, no Dispatch, and no new card. Each lays the Year Ten Production Line card, then any additional scoring cards. Afterwards the Chairman counts alone while everyone waits here.'
 };
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
@@ -903,7 +907,7 @@ $('bOpen').addEventListener('click',()=>{
 /* ---------- locked ---------- */
 function renderLock(){
   const y = S.year;
-  $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman makes the Clearing';
+  $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman makes the Sweep';
   $('lTitle').textContent = 'Year ' + WORDS[y] + ' awaits';
   $('lLen').innerHTML = 'Calls this year <b>' + fmt(S.adjYear === y ? S.callSec : presetCall(y)) + '</b>';
   $('lSub').textContent = y===1 ? 'Who is first? Who is last? When every Initiate has reported, the Chairman opens Year One.' : 'A new Order of Access will be drawn when the Herald opens the year.';
@@ -934,6 +938,7 @@ function openYear(){
   else { S.phase='call'; S.endAt = Date.now() + S.callSec*1000; }
   save(); yearTone(); keepAwake(); callPhone(S.order[0]);
   render(true);
+  if (S.year === 9) setTimeout(() => showGossip('Year Nine: the last year the conveyors run. In Year Ten there is no Ship Through and no Dispatch.'), 4000);   // P6: the Year Nine warning, on the clock and every phone
 }
 
 /* ---------- running ---------- */
@@ -972,6 +977,7 @@ function renderRail(deal){
 }
 function renderRun(deal){
   $('rYear').textContent = 'Year ' + WORDS[S.year];
+  $('y9Ban').hidden = S.year !== 9;
   $('rLen').innerHTML = 'Calls <b>' + fmt(S.callSec) + '</b>';
   const settling = isSettle();
   $('rCall').textContent = settling ? 'Settling · Call 1 next' : 'Call ' + (S.idx+1) + ' of ' + S.players;
@@ -1328,7 +1334,7 @@ function regShow(i, st){
     const n = st.w.reduce((a, w) => a + w.line.length, 0), delay = .6, score = st.w[0].score;
     const kick = st.k === 'torch' ? 'The Brass Torch' : st.k === 'second' ? 'And in second place' : (st.pact ? 'An Iron Pact' : 'The Register');
     h = (st.k === 'torch' ? '<div class="flame"></div>' : '') + `<div class="rk">${kick}</div><div class="who">${st.w.map((w, j) => regWho(w, delay + j*.3)).join('')}</div>
-      <div class="score" id="regScore">0<small>${st.pact ? 'shared by the Iron Pact' : st.w[0].failed ? 'the foundation failed' : 'points'}</small></div>`;
+      <div class="score" id="regScore">0<small>${st.pact ? 'shared by the Iron Pact' : st.w[0].failed ? 'Essentials missing' : 'points'}</small></div>`;
     setTimeout(() => { const sEl = $('regScore'); if (!sEl) return; const small = sEl.querySelector('small').outerHTML;
       const num = document.createElement('span'); sEl.textContent = ''; sEl.appendChild(num); sEl.insertAdjacentHTML('beforeend', small);
       countUp(num, score, () => { if (st.k === 'torch') { fanfare(); setTimeout(gateSound, 2600); } else clank(0, .8); }); }, (delay + n*.18 + .4)*1000);
@@ -1560,7 +1566,7 @@ function rvBuild(){
     const y = TOP + i * RH + (RH - CH) / 2;
     h += `<div class="row" id="rvr${w.s}" style="top:${TOP + i * RH}px;height:${RH}px">
       <div class="id" id="rvid${w.s}"><span class="num">${w.s}</span><img src="../chair/img/ind/${w.img}.jpg" alt=""><span class="who"><b>${esc(w.nm || 'Warehouse ' + w.s)}</b><i>${esc(w.iname)}</i></span></div>
-      <span class="tag" id="rvtg${w.s}"></span>${w.failed ? `<div class="fail" id="rvf${w.s}">Foundation failed</div>` : ''}</div>`;
+      <span class="tag" id="rvtg${w.s}"></span>${w.failed ? `<div class="fail" id="rvf${w.s}">Essentials missing</div>` : ''}</div>`;
     // a starting card that exactly matches a card in the line is taken to have been laid from the Warehouse (blue frame)
     const start = w.start || [], line = w.line || [], used = new Set(); w.from = {};
     start.forEach((c, k) => { const j = line.findIndex((x, jj) => x === c && !used.has(jj)); if (j >= 0) { used.add(j); w.from[j] = k; } });
@@ -1631,7 +1637,7 @@ function rvPlan(B){
       e.className = 'tag ' + (m > 0 ? 'ok' : m < 0 ? 'no' : 'bl'); e.textContent = m ? 'Detective: ' + nmd + (m > 0 ? ' ✓' : ' ✗') : 'Detective: no name'; rvOn('rvtg' + w.s); }));
   }
   const fails = R.filter(w => w.failed);
-  at(114, () => { rvLit(0); if (fails.length) lbl('Foundations'); });
+  at(114, () => { rvLit(0); if (fails.length) lbl('Essentials missing'); });
   fails.forEach((w, i) => at(115 + i * (4 / Math.max(1, fails.length)), () => { rvOn('rvf' + w.s); rvStamp(); rvLit(w.s); }));
   at(119.6, () => { lbl(''); rvLit(0); });
   return E.sort((a, b) => a.t - b.t);

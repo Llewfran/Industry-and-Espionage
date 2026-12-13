@@ -181,7 +181,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 </style>
 </head>
 <body>
-<div id="offBar" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#4a2a0c;color:#f2d48a;font:600 15px/1.3 'Crimson Text',serif;text-align:center;border-bottom:1px solid #c9973f">Offline · your Herald’s Code and notes still work. Calls and alerts return when you reconnect.</div>
+<div id="offBar" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#4a2a0c;color:#f2d48a;font:600 15px/1.3 'Crimson Text',serif;text-align:center;border-bottom:1px solid #c9973f">Offline · The Code and your notes still work. Calls and alerts return when you reconnect.</div>
 <canvas id="gl"></canvas>
 
 <!-- 1. INTRO: the brass gates -->
@@ -248,9 +248,9 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn" id="bArm">Begin the watch</button>
   <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
-  <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Lands on the Port clock</button>
-  <button class="btn herald" id="bHAids" hidden>Herald · send Chamber &amp; Port, Scoring and Lands to every phone</button>
-  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Herald’s Code <span class="badge" id="cBadge" hidden></span></button></div>
+  <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Sources on the Port clock</button>
+  <button class="btn herald" id="bHAids" hidden>Herald · send Chamber &amp; Port, Scoring and Sources to every phone</button>
+  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Code <span class="badge" id="cBadge" hidden></span></button></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
   <button class="textbtn" id="bName">Your name</button>
@@ -321,7 +321,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <div class="confess" id="confess" hidden><div>
   <div class="kick">For the Chairman alone</div>
   <div class="t" style="font-size:24px">A confession</div>
-  <p class="how">One line about your Decade: a promise broken, a bluff, a card sent where it should not have gone. It goes to the Chairman only. If the Chairman approves it, it is told when the Decade is reviewed, after the Reveal.</p>
+  <p class="how">One message about your Decade: a promise broken, a bluff, a card sent where it should not have gone. It goes to the Chairman only. If the Chairman approves it, it is told when the Decade is reviewed, after the Reveal.</p>
   <textarea id="cfText" maxlength="70" placeholder="I confess…"></textarea>
   <div class="cnt" id="cfCnt">70 left</div>
   <div class="row"><button class="btn ghost" id="cfCancel">Not now</button><button class="btn" id="cfSend">Send to the Chairman</button></div>
@@ -335,7 +335,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=6d92510d21"></script>
+<script src="codex-reader.js?v=067427dc49"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -381,7 +381,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.43';
+const REV = '0.44';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -430,7 +430,7 @@ function onLink(m){
   if (m.t === 'heraldok' && m.dev === dev) heraldSent = true;
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hshow-r' && m.dev === dev) { landsOn = !!m.on; landsLabel(); return; }
-  if (m.t === 'haids-r' && m.dev === dev) { toast(m.ok ? 'Sent: every phone now has Chamber & Port, Scoring and Lands' : 'The Port clock did not accept that: this phone is not the Herald\u2019s'); return; }
+  if (m.t === 'haids-r' && m.dev === dev) { toast(m.ok ? 'Sent: every phone now has Chamber & Port, Scoring and Sources' : 'The Port clock did not accept that: this phone is not the Herald\u2019s'); return; }
   if (m.t === 'unherald' && m.dev === dev && isHerald()) { store.set('ie-herald', null); $('bHerald').hidden = true; info('The Herald\'s card has moved', 'Another phone has scanned the Herald\'s card, so the proclamations will show there now.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
@@ -446,11 +446,11 @@ function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.
 /* ---------- the Herald's phone ----------
    The Herald scans the Herald's card after joining. From then on, when the Port clock waits on a proclamation
    (before Years One, Two, Three, Five, Six and Ten, and at the end), this phone alone opens it to be read aloud.
-   The other phones receive each proclamation in their Herald’s Code once the year it belongs to has opened, as before. */
+   The other phones receive each proclamation in The Code once the year it belongs to has opened, as before. */
 const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
 let heraldSent = false;
 const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
-const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.pre || []).concat(CodexReader.GROUP.score || [], CodexReader.GROUP.lands || []) : []) : [] });
+const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.pre || []).concat(CodexReader.GROUP.score || [], CodexReader.GROUP.lands || [], CodexReader.GROUP.inds || []) : []) : [] });
 const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · The Honour of the Pin', p3: 'Proclamation III · The Warning',
   p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
 const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
@@ -475,7 +475,7 @@ function heraldCue(fresh){
     done.push(c); store.set(gkey('ie-hcue'), done);
     ALARMS.herald = { kick: 'Your cue, Herald', title: CUE_NAME[c].replace(' · ', '<br>'), cls: 'title', auto: 0, btn: 'Read it now',
       text: c === 'p7' ? 'Read it aloud to the Chamber when the Chairman is ready. Then all pass the Iron Gate.'
-          : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber. When you finish its last section, press <b>Herald · send Chamber &amp; Port, Scoring and Lands</b> so those pages reach every phone.'
+          : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber. When you finish its last section, press <b>Herald · send Chamber &amp; Port, Scoring and Sources</b> so those pages reach every phone.'
           : 'Read it aloud to the Chamber. Then open the year with the Herald\'s PIN code, here or on the Port clock.' };
     $('alarm').dataset.cue = c; alarm('herald');
   }
@@ -485,9 +485,9 @@ $('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) herald
 
 /* the Herald calls up "What each Land may hide" on the Port clock while reading the Welcome, and puts it away again */
 let landsOn = false;
-const landsLabel = () => { $('bHLands').textContent = landsOn ? 'Herald · put the Lands away' : 'Herald · show the Lands on the Port clock'; };
+const landsLabel = () => { $('bHLands').textContent = landsOn ? 'Herald · put the Sources away' : 'Herald · show the Sources on the Port clock'; };
 $('bHLands').addEventListener('click', async () => { await linkReady; if (!LINK) { toast('Not linked to the Port'); return; } LINK.send({ t: 'hshow', dev, on: !landsOn }); landsOn = !landsOn; landsLabel(); });
-/* at the end of the Welcome the Herald sends Chamber & Port, Scoring and Lands to every phone (the Port clock adds it to its state) */
+/* at the end of the Welcome the Herald sends Chamber & Port, Scoring and Sources to every phone (the Port clock adds it to its state) */
 $('bHAids').addEventListener('click', async () => { await linkReady; if (!LINK) { toast('Not linked to the Port'); return; } LINK.send({ t: 'haids', dev }); $('bHAids').disabled = true; toast('Sending the pages to every phone…'); setTimeout(() => { $('bHAids').disabled = false; }, 6000); });
 /* the Herald opens the year from this phone: the PIN code never leaves it, only a hash of it with a fresh nonce */
 let hNonce = null;
@@ -512,7 +512,7 @@ function heraldReply(m){
 function heraldScanned(){
   if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the Chamber Device) and your Order Pass first, then scan the Herald\'s card again.'); return; }
   store.set('ie-herald', { g: GAME, at: Date.now() });
-  info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: the others receive each proclamation in their Herald’s Code once its year has opened.', 'Very good');
+  info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: the others receive each proclamation in The Code once its year has opened.', 'Very good');
   sendHerald();
 }
 async function sendHerald(){ await linkReady; if (LINK && isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 }); }
@@ -549,7 +549,7 @@ $('nmSkip').addEventListener('click', () => { if (myName() == null) store.set(gk
 $('nmSave').addEventListener('click', () => { const v = $('nmText').value.trim().slice(0, 40); store.set(gkey('ie-name'), v); store.set(gkey('ie-name-sent'), false); $('nameBox').hidden = true; sendName(); if (v) toast('The Port will know you as ' + v); renderWatch(); });
 $('bName').addEventListener('click', askName);
 async function sendName(){ const h = held(), v = myName(); if (!h || v == null) return; await linkReady; if (LINK) LINK.send({ t: 'name', seat: h.seat, dev, name: v, nonce: IE.Link.newId() }); }
-/* a confession: one line to the Chairman, through the Port clock; told at the review only if the Chairman approves it */
+/* a confession: one message to the Chairman, through the Port clock; told at the review only if the Chairman approves it */
 let confWait = null;
 $('bConfess').addEventListener('click', () => { $('confess').hidden = false; $('cfText').focus(); });
 $('cfCancel').addEventListener('click', () => { $('confess').hidden = true; });
@@ -658,7 +658,7 @@ $('bAlt').addEventListener('click', () => { wake(); gateAlt && gateAlt.go(); });
 
 $('bReplay').addEventListener('click', () => startFly());
 
-/* ---------- the Port screen: reminders, the player's own clock, and the Herald’s Code ---------- */
+/* ---------- the Port screen: reminders, the player's own clock, and the Code ---------- */
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 let armed = false, wakeLock = null, alarmTimer = null, ST = null, stAt = 0, firedKey = '';
 const linkState = () => LINK && LINK.status === 'live';
@@ -680,7 +680,7 @@ function me(){
 }
 function pagesFor(k){ return window.CodexReader ? CodexReader.pagesAt(Object.assign({ aids: !!ST && !!ST.aids }, k)) : []; }
 const myPages = () => store.get(gkey('ie-pages')) || [];
-/* offline: keep the app and the earned Herald’s Code pages on the phone (sw.js) */
+/* offline: keep the app and the earned Code pages on the phone (sw.js) */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 const keepPages = () => { if (navigator.onLine && window.CodexReader && GAME) CodexReader.prefetch(myPages()); };
 const offBar = () => { $('offBar').hidden = navigator.onLine; };
@@ -718,7 +718,7 @@ function renderWatch(){
   $('fBeforeL').textContent = k.doneThisYear ? 'Done this year' : inPort ? 'In Port now' : 'Calls before yours';
   $('fLeft').textContent = k.callsLeft == null ? 10 : k.callsLeft;
   const n = myPages().length, unseen = myPages().filter(p => !(store.get(gkey('ie-seen')) || []).includes(p)).length;
-  $('bCodex').firstChild.textContent = n ? 'The Herald’s Code · ' + n + ' pages ' : 'The Herald’s Code ';
+  $('bCodex').firstChild.textContent = n ? 'The Code · ' + n + ' pages ' : 'The Code ';
   $('cBadge').hidden = !unseen; $('cBadge').textContent = unseen;
   $('bCodex').disabled = !n;
   const reg = k.started >= 1 || myPages().length > 0;
@@ -737,9 +737,9 @@ function onState(m){
   ST = m; stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now();
   const fresh = !m._at || Date.now() - m._at < 10000, k = me(), h = k.h; if (!h) return;
   store.set('ie-seat', Object.assign({}, h, { year: m.year, players: m.players || h.players }));
-  // the Herald’s Code: pages earned so far
+  // the Code: pages earned so far
   const had = myPages(), now = pagesFor(k), add = now.filter(p => !had.includes(p));
-  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page of the Herald’s Code is yours' : add.length + ' new pages of the Herald’s Code are yours'); }
+  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page of The Code is yours' : add.length + ' new pages of The Code are yours'); }
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);
@@ -768,7 +768,7 @@ const ALARMS = {
   enter:  { kick: 'The Port is open', title: 'Enter<br>Ironreach', text: 'Your time in the Port has begun.', btn: 'I am In Port', auto: 10 },
   thirty: { kick: 'Thirty seconds', title: 'Finish<br>and prepare to leave', text: 'Your time in Ironreach is running out.', btn: 'Understood', auto: 30, timer: true },
   out:    { kick: 'The Port is open', title: 'Leave<br>Ironreach', text: 'Your time is up. The next to be called enters.', btn: 'Leaving', auto: 10 },
-  title:  { kick: 'The Port is open · Year One is behind you', title: 'Industrialist<br>of Brasshaven', text: 'You entered as an Initiate. You leave with the title earned. New pages of the Herald’s Code are yours.', btn: 'Open the Herald’s Code', auto: 0, cls: 'title' }
+  title:  { kick: 'The Port is open · Year One is behind you', title: 'Industrialist<br>of Brasshaven', text: 'You entered as an Initiate. You leave with the title earned. New pages of The Code are yours.', btn: 'Open The Code', auto: 0, cls: 'title' }
 };
 function alarm(kind){
   const a = ALARMS[kind]; if (!a) return;
@@ -806,7 +806,7 @@ function callMe(m){
   alarm('next');
 }
 
-/* the Herald’s Code: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
+/* the Code: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
 function openCodex(start){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
   CodexReader.open({ pages, seen: store.get(gkey('ie-seen')) || [], players: (held() || {}).players, start: typeof start === 'string' ? start : undefined,
@@ -1060,7 +1060,7 @@ function buildScene(){
   const put = (o) => { sc.objs.push(o); return o; };
   const bx = put({ kind: 'box', pos: [x0 - 2.2, 0, -3.4], scl: [2.3, .42, 3.45], ang: .22, top: 'boxFront', side: 'boxSide' });
   sc.shadows.push({ pos: bx.pos, sz: [1.35, 1.95], ang: bx.ang, a: .55 });
-  // the two books, the Chairman's Story on top of the Herald’s Code
+  // the two books, the Chairman's Story on top of the Code
   const bk1 = put({ kind: 'book', pos: [x1 + 2.1, 0, -2.6], scl: [1.45, .09, 2.1], ang: -.32, top: 'bookCodex' });
   put({ kind: 'book', pos: [x1 + 2.35, .09, -2.45], scl: [1.45, .09, 2.1], ang: -.08, top: 'bookChair' });
   sc.shadows.push({ pos: bk1.pos, sz: [.95, 1.25], ang: -.2, a: .5 });

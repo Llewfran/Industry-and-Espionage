@@ -1,4 +1,4 @@
-/* Industry & Espionage — the Great Reveal scoring engine (Canon v1.11a, with the designer's changes of 10 Dec 2026).
+/* Industry & Espionage — the Great Reveal scoring engine (Canon v1.11a, with the designer's changes of 10 Dec 2026 and P6 of 13 Dec 2026).
    Pure functions: give it what was recorded at the Reveal and it returns every score, the Iron Pacts,
    the Brass Torch and the order of the Formal Register. Used by the Chairman's device. */
 (function (root) {
@@ -10,9 +10,10 @@ const CARDS = ['trade-agriculture','trade-medicine','influence-agriculture','inf
 const BOOM = 20;
 const LAND_OF = { trade: 'ocean', influence: 'ocean', ore: 'mountain', gold: 'mountain', food: 'fields', citizens: 'fields',
   timber: 'forest', textile: 'forest', oil: 'desert', exotics: 'desert' };
-const LANDS = ['ocean', 'mountain', 'fields', 'forest', 'desert'];
+const LANDS = ['ocean', 'mountain', 'fields', 'forest', 'desert'];   // internal keys for the five Sources
+const SOURCE_NAME = { ocean: 'the Sapphire Coast', mountain: 'the Argent Peaks', fields: 'the Verdant Expanse', forest: 'the Umberwild', desert: 'the Ember Wastes' };
 
-/* key, name, foundation (symbol: count), how it scores */
+/* key, name, Essentials (symbol: count), how it scores */
 const INDUSTRIES = {
   banking:   { name: 'Banking', img: 'i_banking', need: { currency: 2, literacy: 1, influence: 1, exotics: 1 }, per: ['gold', 3] },
   cruise:    { name: 'Cruise Lines', img: 'i_cruise', need: { medicine: 1, currency: 1, trade: 1, food: 1, oil: 1 }, per: ['citizens', 3] },
@@ -47,13 +48,19 @@ const BLOCKS = [['trade', 'wonder'], ['retail', 'fashion'], ['hotels', 'cruise']
 const validPair = (a, b) => BLOCKS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
 const face = c => { const [r, d] = CARDS[c].split('-'); return { kind: 'face', r, d, land: LAND_OF[r], c }; };
 
-/* turn the recorded line into what each card counts as: Boom Time copies the card before it (chains included);
-   first in the line it is blank. In the Wonder's line each entry is a Land (left Land-side up) or a face. */
-function resolve(line, wonder){
+/* turn the recorded Production Line into what each card counts as: Boom Time copies the card before it (chains included);
+   first in the line it is blank. The Industrial Wonder (P6, 13 Dec 2026) records at its Year Nine Call whether each of
+   positions 1 to 10 counts as its Source ('S') or its face; every card is then recorded by its face at the Reveal, and a
+   position recorded 'S' counts as that card's Source. Cards after position 10 count as their face only.
+   (Older records, with { land } entries, still read as before.) */
+function resolve(line, wonder, rec){
   const out = []; let prev = null;
-  for (const e of line) {
+  line.forEach((e, i) => {
     let it;
+    const asSource = wonder && rec && i < 10 && rec[i] === 'S';
     if (e.land) it = { kind: 'land', land: e.land };
+    else if (asSource && e.c < BOOM) it = { kind: 'land', land: LAND_OF[CARDS[e.c].split('-')[0]] };
+    else if (asSource && e.c === BOOM) it = prev && prev.land ? { kind: 'land', land: prev.land, boom: true } : { kind: 'blank', boom: true };
     else if (e.c > BOOM) it = { kind: 'cal', c: e.c };              // a Force Majeure card: only Insurance may lay one
     else if (e.c === BOOM) {
       if (!prev || prev.kind === 'blank') it = { kind: 'blank' };
@@ -64,23 +71,21 @@ function resolve(line, wonder){
       it.boom = true;
     } else it = face(e.c);
     out.push(it); prev = it;
-  }
+  });
   return out;
 }
 
 function scoreOne(w, players){
   const ind = INDUSTRIES[w.ind]; if (!ind) return null;
-  const items = resolve(w.line || [], !!ind.wonder), sym = {};
+  const items = resolve(w.line || [], !!ind.wonder, w.rec), sym = {};
   for (const it of items) if (it.kind === 'face') { sym[it.r] = (sym[it.r] || 0) + 1; sym[it.d] = (sym[it.d] || 0) + 1; }
   const cards = (w.line || []).length + (w.wh && w.wh.total || 0);
   const r = { ind: w.ind, name: ind.name, items, sym, cards, base: 0, cal: 0, failed: false, missing: [], note: '' };
   if (ind.phil) {
     const target = PHIL_TARGET(players);
     r.base = Math.max(0, target - cards);
-    r.note = target + ' − ' + cards + ' cards';
-    r.final = r.base; return r;                                    // the Philanthropist counts cards only: no Force Majeure cards
-  }
-  if (ind.pawn) {                                                  // Force Majeure in its Warehouse is not counted; the penalties below apply
+    r.note = target + ' − ' + cards + ' cards';                     // P6 (13 Dec 2026): Force Majeure counts as a card AND its penalty applies (below)
+  } else if (ind.pawn) {                                                  // Force Majeure in its Warehouse is not counted; the penalties below apply
     const wh0 = w.wh || {}, fm = (wh0.fire || 0) + (wh0.war || 0) + (wh0.dep || 0) + (wh0.theft || 0) + (wh0.esp || 0);
     const held = Math.max(0, cards - fm);
     r.base = Math.max(0, held - ind.off); r.note = held + ' cards (Force Majeure not counted) − ' + ind.off;
@@ -92,7 +97,7 @@ function scoreOne(w, players){
   } else if (ind.wonder) {
     const lands = new Set(items.filter(i => i.kind === 'land').map(i => i.land));
     const devs = new Set(items.filter(i => i.kind === 'face').map(i => i.d));
-    LANDS.forEach(l => { if (!lands.has(l)) r.missing.push(l[0].toUpperCase() + l.slice(1) + ' (Land)'); });
+    LANDS.forEach(l => { if (!lands.has(l)) r.missing.push(SOURCE_NAME[l][4].toUpperCase() + SOURCE_NAME[l].slice(5) + ' (Source)'); });
     ['medicine', 'agriculture', 'literacy', 'currency', 'weaponry'].forEach(d => { if (!devs.has(d)) r.missing.push(d[0].toUpperCase() + d.slice(1)); });
     r.failed = r.missing.length > 0; r.base = r.failed ? 0 : 25;
   } else if (ind.news) {
@@ -102,11 +107,13 @@ function scoreOne(w, players){
     r.failed = r.missing.length > 0;
     if (r.failed) r.base = 0;
     else if (ind.flat) r.base = ind.flat;
-    else if (ind.pairs) { const p = Math.min(sym.timber || 0, sym.ore || 0); r.base = 10*p + 1; r.note = p + ' Timber + Ore pairs, +1 foundation'; }
-    else { const n = sym[ind.per[0]] || 0; r.base = ind.per[1]*n + 1; r.note = n + ' ' + ind.per[0][0].toUpperCase() + ind.per[0].slice(1) + ' × ' + ind.per[1] + ', +1 foundation'; }
+    else if (ind.pairs) { const p = Math.min(sym.timber || 0, sym.ore || 0); r.base = 10*p + 1; r.note = p + ' Timber + Ore pairs, +1 Essentials'; }
+    else { const n = sym[ind.per[0]] || 0; r.base = ind.per[1]*n + 1; r.note = n + ' ' + ind.per[0][0].toUpperCase() + ind.per[0].slice(1) + ' × ' + ind.per[1] + ', +1 Essentials'; }
   }
   const wh = w.wh || {};
-  r.cal = (wh.war || 0)*(w.ind === 'weapons' ? 2 : -2) - 3*(wh.dep || 0) - (wh.theft || 0);
+  // Force Majeure in the Warehouse: Theft −1, War −2 (Weapons Manufacture +2), Depression −3.
+  // P6 (13 Dec 2026): Insurance is the only Industry Force Majeure does not touch, anywhere.
+  r.cal = ind.ins ? 0 : (wh.war || 0)*(w.ind === 'weapons' ? 2 : -2) - 3*(wh.dep || 0) - (wh.theft || 0);
   r.final = Math.max(0, r.base + r.cal);                           // the zero floor
   return r;
 }
@@ -164,5 +171,5 @@ function scoreAll(W, pacts, players, torchPick){
   return { S, P, groups, torch, hands, register };
 }
 
-root.IEScore = { CARDS, BOOM, LANDS, INDUSTRIES, BLOCKS, PHIL, PHIL_TARGET, TIER, tierOf, ADV_LIMIT, DET_PTS, inPlay, validPair, resolve, scoreOne, scoreAll };
+root.IEScore = { CARDS, BOOM, LANDS, SOURCE_NAME, LAND_OF, INDUSTRIES, BLOCKS, PHIL, PHIL_TARGET, TIER, tierOf, ADV_LIMIT, DET_PTS, inPlay, validPair, resolve, scoreOne, scoreAll };
 })(typeof window !== 'undefined' ? window : globalThis);

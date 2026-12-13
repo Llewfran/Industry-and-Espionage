@@ -191,7 +191,7 @@ details p{padding:0 14px 12px}
 
   <!-- THE CALL -->
   <section class="tab on" id="tabPort">
-    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five Clearing and Proclamation V: lead every Industrialist into the Port for one minute.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
+    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five Sweep and Proclamation V: lead every Industrialist into the Port for one minute.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
     <div class="box">
       <h3>In Port</h3>
       <div class="row" style="justify-content:space-between"><div class="big" id="pSeat">–</div><label class="muted"><input type="checkbox" id="pFollow" checked> Follow the clock</label></div>
@@ -200,6 +200,7 @@ details p{padding:0 14px 12px}
     <div class="box" id="bxCheck"><h3>The In-Hand check</h3><div id="pCheck"></div></div>
     <div class="box"><h3>The Cardinal Rule</h3><div id="pShip"></div></div>
     <div class="box"><h3>This year</h3><div id="pDuty"></div></div>
+    <div class="box" id="bxWon" hidden><h3>The Industrial Wonder's Source sequence</h3><div id="pWon"></div></div>
     <div class="box" id="bxDet" hidden><h3>The Detective's names</h3><div id="pDet"></div></div>
     <div class="box" id="bxDraw"><h3>At the Iron Gate · the draw</h3><div id="pDraw"></div></div>
   </section>
@@ -485,16 +486,17 @@ function renderPort(){
   const vb = voidBox(d, y); if (vb) $('pCheck').insertAdjacentHTML('afterbegin', vb);
   // the Cardinal Rule
   const to = Array.from({length: n}, (_, i) => i + 1).filter(s => s % 2 !== seat % 2);
-  $('pShip').innerHTML = y >= 10 ? '<p class="muted">Year Ten: no Ship Through and no shipping.</p>' : chk === 'bad' ? '<p class="muted">Penalty year: no shipping at all.</p>'
+  $('pShip').innerHTML = y >= 10 ? '<p class="muted">Year Ten: no Ship Through and no Dispatch.</p>' : chk === 'bad' ? '<p class="muted">Penalty year: no shipping at all.</p>'
     : `<p class="muted">${seat % 2 ? 'Odd' : 'Even'} ships only to ${seat % 2 ? 'Even' : 'Odd'}, never to its own Warehouse:</p><div class="ship">${to.map(s => `<span class="${s % 2 ? '' : 'even'}">${s}</span>`).join('')}</div>`
-      + '<p style="margin-top:8px">Ship Through: <b>no limit</b>. Dispatch from the Warehouse: <b>up to 2 cards</b>.</p>'
+      + '<p style="margin-top:8px">Ship Through first: <b>no limit</b>, finished before the Warehouse opens. Dispatch from the Warehouse: <b>up to 2 cards</b>. <b>Shipments are final.</b> A Landside card never goes into the Warehouse by the player\'s hand.</p>'
+      + (y === 9 ? '<p style="margin-top:6px"><b>Last year of shipping.</b> In Year Ten nothing can be shipped.</p>' : '')
       + (y === 1 ? '<p class="muted" style="margin-top:6px">Year One: never explain. Refuse with only, “The conveyors will not carry that.”</p>' : '');
   // this year's duties
   const duty = y === 1 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), the draw. Take the Order Pass and fix the Pin in silence.'
     : y < 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), the draw.'
-    : y === 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then the <b>Production Line: place 5 cards</b> (or all they have), Land-side up, in order. Then the draw.'
+    : y === 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then the <b>Production Line: place up to 5 cards</b> (all they have, if fewer), face down, landscape, in a column straight back from the Warehouse. Then the draw.'
     : y < 10 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then <b>place exactly 1 card</b> in the Production Line. Then the draw.' + (y === 9 ? ' <b>The last draw of the Decade.</b>' : '')
-    : '<b>No Ship Through, no shipping.</b> Open the Warehouse; the In-Hand card goes inside. Place <b>1 compulsory</b> card, then any optional cards. <b>No draw.</b>';
+    : '<b>No Ship Through, no Dispatch.</b> Open the Warehouse; the In-Hand card goes inside (it may be laid, never shipped). Place the <b>Year Ten Production Line card</b> (compulsory), then any number of additional scoring cards. <b>No draw.</b>';
   const IK = (d.IND || {})[seat];
   $('pDuty').innerHTML = `<p>${duty}</p>` + ((IK === 'pawn' || IK === 'phil') && y >= 6 ? '<p class="muted" style="margin-top:6px"><b>' + (IK === 'pawn' ? 'Pawnbroker' : 'Philanthropist') + '</b> (secret): from Year Six it may choose not to lay, even with legal cards inside. It may keep laying if it wishes.</p>' : '')
     + (IK === 'det' && y === 10 ? '<p class="muted" style="margin-top:6px"><b>Detective Agency</b>: before it leaves, it names the Industry of every other Warehouse to you, privately. Record them below.</p>' : '') + (d.INS && d.INS === seat ? `<p class="muted" style="margin-top:6px"><b>Insurance</b> (secret): Force Majeure cards are its legal cards${y >= 5 ? '; it must lay them first' : ''}. Any Force Majeure card it holds goes into its Warehouse and is never shipped.</p>` : '') + (y >= 6 ? '<p class="muted" style="margin-top:6px">No legal card? Check the Warehouse yourself; if it holds no Resource or Boom Time, none is placed and there is no penalty.</p>' : '');
@@ -509,6 +511,12 @@ function renderPort(){
   else dr = '<p class="muted">As they leave, hand them the top card at the Iron Gate, then record it.</p><button class="btn" style="margin-top:8px" id="drRec">Record the card</button>';
   $('pDraw').innerHTML = dr;
   // the Detective Agency names every other Warehouse's Industry, privately, at its Year Ten Call
+  // the Industrial Wonder records its Source sequence at the end of its Year Nine Call (P6)
+  $('bxWon').hidden = !(IK === 'wonder' && y === 9);
+  if (IK === 'wonder' && y === 9) { const rec = ((d.WREC || {})[seat]) || Array(10).fill('F');
+    $('pWon').innerHTML = `<p class="muted">After they receive their In-Hand card, ask privately for each position of their Production Line, 1 (nearest the Warehouse) to 10: Source or face? Tap to change. ${rec.filter(x => x === 'S').length} Source, ${rec.filter(x => x !== 'S').length} face. Cards after 10 count as faces.</p>
+      <div class="whg" style="margin-top:8px">${rec.map((x, i) => `<button data-wr="${i}" class="${x === 'S' ? 'ok' : ''}" style="font-size:14px">${i + 1}<br>${x === 'S' ? 'Source' : 'face'}</button>`).join('')}</div>`;
+    $('pWon').querySelectorAll('[data-wr]').forEach(b => b.onclick = () => { const d2 = D(); d2.WREC = d2.WREC || {}; const a = (d2.WREC[seat] || Array(10).fill('F')).slice(); const i = +b.dataset.wr; a[i] = a[i] === 'S' ? 'F' : 'S'; d2.WREC[seat] = a; saveD(d2); render(); }); }
   $('bxDet').hidden = !(IK === 'det' && y >= 10);
   if (IK === 'det' && y >= 10) { const G = (d.DG || {}), others = Array.from({length: n}, (_, i) => i + 1).filter(s => s !== seat);
     $('pDet').innerHTML = `<p class="muted">Ask quietly: “Warehouse 1?”, and so on. Every Industry may be named, the Advanced ones too. Leave one blank if they will not say. ${others.filter(s => G[s]).length} of ${others.length} named.</p>
@@ -693,20 +701,20 @@ soundLabel();
 /* ---------- the Decade's setup: the deck and the room, worked out for the number of players ---------- */
 const SETUP = p => [
   ['In Ironreach, alone', [
-    ['wh', `Place <b>${p} Warehouses</b>, numbered 1 to ${p}, in a row. Keep each Landside clear in front and room for 10 or more cards behind.`],
+    ['wh', `Place <b>${p} Warehouses</b>, numbered 1 to ${p}, in a row. Keep each Landside clear in front and room behind for a column of 10 or more cards laid landscape (the Production Line).`],
     ['pins', `Keep the <b>Port Access Pins 1 to ${p}</b> in the velvet case. They do not go in the Warehouses.`],
-    ['lands', `Shuffle each of the five Land decks and draw <b>${2*p} from each</b>: the Sapphire Coast (Ocean), the Argent Peaks (Mountain), the Verdant Expanse (Fields), the Umberwild (Forest) and the Ember Wastes (Desert) (<b>${10*p} cards</b>). Shuffle them together. The rest go back unseen.`],
+    ['lands', `Shuffle each of the five Source decks and draw <b>${2*p} from each</b>: the Sapphire Coast, the Argent Peaks, the Verdant Expanse, the Umberwild and the Ember Wastes (<b>${10*p} cards</b>). Shuffle them together. The rest go back unseen.`],
     ['deal', `Deal <b>3 cards into each Warehouse</b> (${3*p} cards). <b>${7*p}</b> remain.`],
     ['boom', `Add <b>${p} Boom Time</b>.`],
     ['fm', `Draw <b>${p} Force Majeure</b> blind from the case of ten and add them. Do not look. ${p < 10 ? 'The other ' + (10 - p) + ' go back unopened.' : 'All ten are used.'}`],
-    ['shuffle', `Shuffle. The deck now holds <b>${9*p} cards</b>: one draw for each player at the end of Years One to Nine. Set it <b>Land-side up</b>.`],
+    ['shuffle', `Shuffle. The deck now holds <b>${9*p} cards</b>: one draw for each player at the end of Years One to Nine. Set it <b>face down</b> (the top card shows its Source).`],
     ['ind', `<b>The Industries.</b> Take the <b>ten Standard</b> Industries${p >= 7 ? ', with <b>International Trade</b> and the <b>Industrial Wonder</b> (7 or more players)' : ' (International Trade and the Industrial Wonder stay in the box below 7 players)'}. Add the <b>Advanced</b> Industries you want, <b>at most ${p <= 6 ? 'one' : 'two'}</b> at ${p} players: the Philanthropist, Insurance, the Pawnbroker, the Detective Agency. A win with any of them is an achievement: give them to skilled players. Shuffle and place <b>one in each Warehouse</b>, or place an Advanced one yourself for a chosen player (keep that Warehouse's Order Pass aside, check it on this device, and hand it to them). The rest stay unseen; the room is never told which are in play.`],
     ['rec', 'Record each Warehouse below: its <b>Industry</b> and its <b>three starting cards</b>. This device then knows every Industry (Insurance\'s swap, the Detective, the scoring). It can wait until the Herald gives the Welcome.'],
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
     ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their phone shows each proclamation, privately, when its cue comes.'],
     ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately. Put out Player Aid 1 (In the Chamber · In the Port). Not even you know which is which (unless you kept one aside for a skilled player).`],
-    ['fmsheet', 'Keep <b>Player Aids 2–8 covered</b>. Aids 2–4 (the Five Lands, What Each Land May Hide, the Scoring Reference) are uncovered during the Welcome; Aids 5–7 (the Stranger Cards, Force Majeure continued, the Trade Blocks) at the Honour of the Pin; Aid 8 (the Shape of the Decade) after the Warning in Year Three. Each sheet says so at its top.'],
+    ['fmsheet', 'Keep <b>Player Aids 2–8 covered</b>. Aids 2–4 (the Five Sources, What Each Source May Provide, the Scoring Reference) are uncovered during the Welcome; Aids 5–7 (the Stranger Cards, Force Majeure continued, the Trade Blocks) at the Honour of the Pin; Aid 8 (the Shape of the Decade) after the Warning in Year Three. Each sheet says so at its top.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
     ['welcome', 'The Herald reads the Welcome. Nothing is said about which Industries are in play: the players work it out for themselves.']]]];
 const setupDone = () => (D().setup || {});
@@ -714,7 +722,7 @@ function renderSetup(){
   const p = players(), done = setupDone(), joined = ST ? ST.joined || 0 : 0;
   const lists = SETUP(p).map(([h, items]) => `<div class="box"><h3>${h}</h3>${items.map(([k, t]) => `<label class="chk"><input type="checkbox" data-k="${k}" ${done[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`).join('');
   const canOpen = ST && ST.phase === 'locked' && ST.year === 1;
-  $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Land cards drawn</p>
+  $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Source cards drawn</p>
     <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
     + startBox(p)
     + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
@@ -753,7 +761,7 @@ function voidBox(d, y){
   const W = (d.WD || []).map((x, i) => [x, i]).filter(([x]) => !x.done);
   if (!P.length && !W.length) return '';
   const pen = P.length ? `<div class="pen"><b>Void swaps</b><p>${P.map(([s, yy]) => yy === 11 ? `Warehouse ${s}: the swap of Year Ten was void. Before the Reveal, take the card they claimed out of their Warehouse.` : `Warehouse ${s}: at their Call in Year ${WORDS[yy]}, take back the card they hold. No shipping, no draw.`).join('<br>')}</p></div>` : '';
-  const wd = W.length ? `<div class="pen"><b>Insurance named falsely</b>${W.map(([x, i]) => `<p>Warehouse ${x.seat} (Insurance) named a Warehouse that did not show its card (Year ${WORDS[x.year]}). Privately, after this Call or at the Clearing, take the <b style="color:inherit;font-family:inherit">${IECheck.CALNAME[x.cal] || 'Force Majeure card'}</b> it took out of Warehouse ${x.seat}: it leaves the game. Nothing else happens to Insurance.</p><button class="btn ghost" data-wd="${i}" style="margin-top:6px">Withdrawn</button>`).join('')}</div>` : '';
+  const wd = W.length ? `<div class="pen"><b>Insurance named falsely</b>${W.map(([x, i]) => `<p>Warehouse ${x.seat} (Insurance) named a Warehouse that did not show its card (Year ${WORDS[x.year]}). Privately, after this Call or at the Sweep, take the <b style="color:inherit;font-family:inherit">${IECheck.CALNAME[x.cal] || 'Force Majeure card'}</b> it took out of Warehouse ${x.seat}: it leaves the game. Nothing else happens to Insurance.</p><button class="btn ghost" data-wd="${i}" style="margin-top:6px">Withdrawn</button>`).join('')}</div>` : '';
   return wd + pen;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (!b) return; const d = D(); const x = (d.WD || [])[+b.dataset.wd]; if (!x) return; x.done = true; saveD(d); render(); });
@@ -811,8 +819,9 @@ $('suBody').addEventListener('click', e => { const b = e.target.closest('[data-s
 $('suBody').addEventListener('change', e => { const c = e.target; if (!c.dataset.k) return; const d = D(); d.setup = d.setup || {}; d.setup[c.dataset.k] = c.checked; saveD(d); });
 
 /* ---------- the Great Reveal ----------
-   Pacts closed → each Warehouse revealed (Industry, line card by card, the Warehouse) → Complete shows only pass or fail →
-   the Chairman scores alone → the Formal Register on the Chamber Device, lowest to highest, holding the winner and the runner-up to the end. */
+   P6 (13 Dec 2026): the private count first (the Chairman alone turns and records every Production Line, the Wonder by its
+   Year Nine record, and counts every Warehouse) → the Iron Pacts, in the Chamber → the second Silent Procession → the Herald's
+   address → the scores → the Decade in Review and the Formal Register on the Chamber Device. */
 const SC = window.IEScore, IND = SC.INDUSTRIES;
 const R = () => D().R || { started: false, closed: false, W: {}, torchPick: null, reg: -1, sent: false };
 const saveR = r => { const d = D(); d.R = r; saveD(d); };
@@ -824,19 +833,10 @@ function renderReveal(){
   if (!r.started) {
     const over = ST && ST.phase === 'done';
     if (IECheck.settle(d, 11, handed).length) saveD(d);
-    el.innerHTML = `${voidBox(d, 11)}<div class="box"><h3>The Great Reveal</h3><p>${over ? 'The Decade is over. When everyone stands round the Port, begin.' : 'The Decade is not yet over.'}</p>
-      <button class="btn" style="margin-top:12px;width:100%" id="rvBegin">${over ? 'Begin the Great Reveal' : 'Begin anyway (tap twice)'}</button></div>`;
+    el.innerHTML = `${voidBox(d, 11)}<div class="box"><h3>The Great Reveal</h3><p>${over ? 'The Decade is over. The Industrialists wait in the Chamber, with coffee, drinks, final insults and boasts. Go into the Port alone and begin the private count.' : 'The Decade is not yet over.'}</p>
+      <button class="btn" style="margin-top:12px;width:100%" id="rvBegin">${over ? 'Begin the private count' : 'Begin anyway (tap twice)'}</button></div>`;
     $('rvBegin').onclick = () => { if (!over && Date.now() - beginAsk > 4000) { beginAsk = Date.now(); $('rvBegin').textContent = 'Tap again to begin'; return; }
       const r2 = R(); r2.started = true; saveR(r2); render(); };
-    return;
-  }
-  if (!r.closed) {
-    const P = d.P;
-    el.innerHTML = `<div class="box"><h3>1 · The Iron Pact handshakes</h3><p>Round the Port, in front of everyone, before any card is turned. Record them on the Pacts page, then close the ledger. After that, nothing changes.</p>
-      <div>${P.length ? P.map(p => `<div class="pact"><b>${p.a}</b><span class="t">&amp;</span><b>${p.b}</b></div>`).join('') : '<p class="muted">No Iron Pacts.</p>'}</div>
-      <div class="row" style="margin-top:12px"><button class="btn ghost" id="rvToPacts">Pacts page</button><button class="btn" id="rvClose">Close the ledger</button></div></div>`;
-    $('rvToPacts').onclick = () => document.querySelector('#tabs [data-tab="tabPacts"]').click();
-    $('rvClose').onclick = () => { if (Date.now() - lgAsk > 4000) { lgAsk = Date.now(); $('rvClose').textContent = 'Tap again to close'; return; } const r2 = R(); r2.closed = true; saveR(r2); render(); };
     return;
   }
   if (rvView === 'wh' && rvSeat) return renderWh(r);
@@ -845,42 +845,48 @@ function renderReveal(){
   const lined = seats.every(s => r.W[s] && r.W[s].done), counted = seats.every(s => r.W[s] && r.W[s].counted);
   const det = seats.find(s => (d.IND || {})[s] === 'det'), G = d.DG || {};
   const nx = seats.find(s => !(r.W[s] && r.W[s].done)), nc = seats.find(s => !(r.W[s] && r.W[s].counted));
-  el.innerHTML = `<div class="box"><h3>2 · The Herald turns each line</h3><p class="muted">In number order. The Herald turns each card and calls it; enter it here. No Industry card is turned and nobody leaves. Force Majeure in Insurance's line are turned face up. For the Industrial Wonder the Herald asks “Land or Resource?” before each card.</p>
+  const P = d.P;
+  el.innerHTML = `<div class="box"><h3>1 · Alone: turn and record each Production Line</h3><p class="muted">In number order, in the Port, alone. Turn every card face up and record it. Insurance's Force Majeure like any card. The Industrial Wonder: record every card by its face; its Year Nine record decides which count as Sources.</p>
       <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-s="${s}" class="${w && w.done ? 'ok' : w && w.line.length ? 'busy' : s === nx ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
-    <div class="box"><h3>3 · In private: what is left in each Warehouse</h3><p class="muted">${lined ? 'Everyone is back in the Chamber. Open each Warehouse alone and count what is left inside.' : 'When every line is turned and everyone has gone back to the Chamber.'}</p>
-      <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-c="${s}" ${lined ? '' : 'disabled'} class="${w && w.counted ? 'ok' : lined && s === nc ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
+    <div class="box"><h3>2 · Alone: what is left in each Warehouse</h3><p class="muted">Open each Warehouse and count what is left inside: every card, and every Force Majeure card by name.</p>
+      <div class="whg" style="margin-top:10px">${seats.map(s => { const w = r.W[s]; return `<button data-c="${s}" class="${w && w.counted ? 'ok' : lined && s === nc ? 'next' : ''}">${s}</button>`; }).join('')}</div></div>
     ${det ? `<div class="box"><h3>The Detective's names</h3><p class="muted">Warehouse ${det} named ${Object.keys(G).filter(s => +s !== det).length} of ${n - 1} at its Year Ten Call.${Object.keys(G).length < n - 1 ? ' Missing names count as blanks (no points, no penalty).' : ''}</p>
       <button class="btn ghost" style="margin-top:8px" id="rvDet">See or correct the names</button></div>` : ''}
-    <div class="box"><h3>4 · The scores</h3><p class="muted">${counted ? 'Every Warehouse is counted.' : 'When every Warehouse is counted.'}</p>
-      <button class="btn" style="margin-top:10px;width:100%" id="rvScore" ${counted ? '' : 'disabled'}>Score the Decade</button></div>`;
+    <div class="box"><h3>3 · In the Chamber: the Iron Pacts</h3><p class="muted">${lined && counted ? 'Return to the Chamber to call the second Procession. Before anyone rises: “Industrialists. Declare your Iron Pacts.” Record them on the Pacts page, then close the ledger.' : 'When every Production Line is recorded and every Warehouse counted.'}</p>
+      <div>${P.length ? P.map(p => `<div class="pact"><b>${p.a}</b><span class="t">&amp;</span><b>${p.b}</b></div>`).join('') : '<p class="muted">No Iron Pacts yet.</p>'}</div>
+      ${r.closed ? '<p class="t" style="margin-top:8px">✓ The ledger is closed.</p>' : `<div class="row" style="margin-top:12px"><button class="btn ghost" id="rvToPacts">Pacts page</button><button class="btn" id="rvClose" ${lined && counted ? '' : 'disabled'}>Close the ledger</button></div>`}</div>
+    <div class="box"><h3>4 · The second Silent Procession</h3><p class="muted">“Rise.” Lead everyone into the Port for one minute: every Production Line face up where it lies, Warehouses closed, no Industries. Silence, hands at rest, notes allowed, no photographs. Then back to the Chamber for the Herald's address.</p>
+      <button class="btn wide" style="margin-top:10px" id="rvProc" ${r.closed ? '' : 'disabled'}>The Procession timer</button></div>
+    <div class="box"><h3>5 · The scores</h3><p class="muted">${counted && r.closed ? 'Every Warehouse is counted and the ledger is closed.' : 'When every Warehouse is counted and the ledger is closed.'}</p>
+      <button class="btn" style="margin-top:10px;width:100%" id="rvScore" ${counted && r.closed ? '' : 'disabled'}>Score the Decade</button></div>`;
+  if ($('rvToPacts')) $('rvToPacts').onclick = () => document.querySelector('#tabs [data-tab="tabPacts"]').click();
+  if ($('rvClose')) $('rvClose').onclick = () => { if (Date.now() - lgAsk > 4000) { lgAsk = Date.now(); $('rvClose').textContent = 'Tap again to close'; return; } const r2 = R(); r2.closed = true; saveR(r2); render(); };
+  if ($('rvProc')) $('rvProc').onclick = procShow;
   const newW = s => { const r2 = R(); if (!r2.W[s]) { r2.W[s] = { ind: (D().IND || {})[s] || '', line: [], wh: { total: 0, fire: 0, war: 0, dep: 0, theft: 0, esp: 0 }, done: false, counted: false }; saveR(r2); } };
   el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { rvSeat = +b.dataset.s; rvView = 'wh'; newW(rvSeat); render(); window.scrollTo(0, 0); });
   el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { rvSeat = +b.dataset.c; rvView = 'count'; newW(rvSeat); render(); window.scrollTo(0, 0); });
   if ($('rvDet')) $('rvDet').onclick = () => { seat = det; follow = false; document.querySelector('#tabs [data-tab="tabPort"]').click(); };
   $('rvScore').onclick = () => { rvView = 'scores'; render(); window.scrollTo(0, 0); };
 }
-/* one Warehouse's line, card by card, as the Herald turns it (the Industry is already known from setup) */
+/* one Warehouse's Production Line, card by card, turned by the Chairman alone (the Industry is already known from setup) */
 function renderWh(r){
   const w = r.W[rvSeat], el = $('rv'), ind = IND[w.ind], locked = w.done;
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="big">Warehouse ${rvSeat}</div><button class="btn ghost" id="rvBack">All Warehouses</button></div>
     ${w.ind ? `<div class="box"><div class="row"><img src="img/ind/${ind.img}.jpg" style="width:54px;border-radius:6px"><div><div class="t">${ind.name}</div><div class="muted" style="font-size:13px">For your eyes only: the room is not told.</div></div>${locked || w.line.length ? '' : '<button class="btn ghost" id="rvIndCh">Change</button>'}</div></div>`
       : `<div class="box"><h3>Its Industry</h3><p class="muted">Not recorded at setup. Look at the Industry card privately and tap it.</p><button class="btn" style="margin-top:8px" id="rvIndPick">Choose the Industry</button></div>`}
     ${w.ind ? `<div class="box"><h3>The Production Line · ${w.line.length} cards</h3>
-      <div class="line">${w.line.map(e => `<img src="${cardImg(e)}" alt="">`).join('') || '<span class="muted">The Herald turns the first card.</span>'}</div>
-      ${locked ? '' : (ind.wonder ? `<p style="margin:12px 0 8px" class="t">Next card: “Land or Resource?”</p><div class="lr"><button class="btn" id="rvLand">Land</button><button class="btn" id="rvRes">Resource</button></div>
-        <div class="landg" id="rvLands" hidden style="margin-top:10px">${SC.LANDS.map(l => `<button data-l="${l}"><img src="img/land-${l}.jpg" alt="${l}"></button>`).join('')}</div>`
-        : `<button class="btn" style="margin-top:12px;width:100%" id="rvAdd">Record the line</button>`)
+      <div class="line">${w.line.map(e => `<img src="${cardImg(e)}" alt="">`).join('') || '<span class="muted">Turn the first card.</span>'}</div>
+      ${locked ? '' : (ind.wonder ? `<p class="muted" style="margin-top:10px">Record every card by its face. Its Year Nine record: ${(((D().WREC || {})[rvSeat]) || []).map((x, i) => (i + 1) + (x === 'S' ? ' Source' : ' face')).join(' · ') || '<b>not recorded</b> (record it on the Port tab, Year Nine)'}.</p>` : '')
+        + `<button class="btn" style="margin-top:12px;width:100%" id="rvAdd">Record the Production Line</button>`
         + (w.line.length ? '<button class="btn ghost" style="margin-top:8px" id="rvUndo">Remove the last card (entry error)</button>' : '')}</div>
     ${locked ? '<button class="btn ghost" style="width:100%" id="rvReopen">Reopen (correct an entry)</button>'
-      : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">The line is turned · next Warehouse</button>'}` : ''}`;
+      : '<button class="btn" style="width:100%;min-height:62px;font-size:20px" id="rvDone">The Production Line is recorded · next Warehouse</button>'}` : ''}`;
   $('rvBack').onclick = () => { rvView = 'home'; render(); };
   const setInd = v => { if (v === null) return; const r2 = R(); r2.W[rvSeat].ind = String(v).replace('ind:', ''); saveR(r2); const d = D(); d.IND = d.IND || {}; d.IND[rvSeat] = r2.W[rvSeat].ind; syncIns(d); saveD(d); render(); };
   if ($('rvIndPick')) $('rvIndPick').onclick = () => pickInd('Warehouse ' + rvSeat + ' · its Industry', setInd, true);
   if ($('rvIndCh')) $('rvIndCh').onclick = () => pickInd('Warehouse ' + rvSeat + ' · its Industry', setInd, true);
   const push = e => { const r2 = R(); r2.W[rvSeat].line.push(e); saveR(r2); render(); };
   if ($('rvAdd')) $('rvAdd').onclick = () => pickLine(rvSeat, ind);
-  if ($('rvLand')) { $('rvLand').onclick = () => { $('rvLands').hidden = false; }; $('rvRes').onclick = () => pickLine(rvSeat, ind); }
-  el.querySelectorAll('#rvLands button').forEach(b => b.onclick = () => push({ land: b.dataset.l }));
   if ($('rvUndo')) $('rvUndo').onclick = () => { const r2 = R(); r2.W[rvSeat].line.pop(); saveR(r2); render(); };
   if ($('rvReopen')) $('rvReopen').onclick = () => { const r2 = R(); r2.W[rvSeat].done = false; r2.sent = false; saveR(r2); render(); };
   if ($('rvDone')) $('rvDone').onclick = () => { const r2 = R(); r2.W[rvSeat].done = true; r2.sent = false; saveR(r2);
@@ -906,16 +912,16 @@ function renderCount(r){
     if (nx) { rvSeat = nx; } else rvView = 'home'; render(); window.scrollTo(0, 0); };
 }
 /* the faces and Boom Time only: what can be in a Production Line */
-/* the Great Reveal: the picker stays open while the Herald turns the line card by card; Cancel when the line is done */
+/* the Great Reveal: the picker stays open while the Chairman turns the Production Line card by card; Cancel when it is done */
 function pickLine(seat, ind){
-  const withCal = !!ind.ins, wonder = !!ind.wonder;
+  const withCal = !!ind.ins, wonder = false;   // P6: the Wonder's cards are recorded by their faces; its Year Nine record decides
   const draw = () => {
     const w = R().W[seat], n = w.line.length;
-    $('pkT').textContent = 'Warehouse ' + seat + ' · card ' + (n + 1) + (wonder ? ': Land or Resource?' : '');
+    $('pkT').textContent = 'Warehouse ' + seat + ' · card ' + (n + 1);
     const last = w.line.slice(-6);
-    $('pkB').innerHTML = `<div class="land">The line so far: ${n} card${n === 1 ? '' : 's'}. Tap each card as the Herald turns it; Cancel when the line is done.</div>
+    $('pkB').innerHTML = `<div class="land">The Production Line so far: ${n} card${n === 1 ? '' : 's'}. Tap each card as you turn it; Cancel when the Production Line is done.</div>
       <div class="lstrip">${n > 6 ? '<span class="more">…</span>' : ''}${last.map(e => `<img src="${cardImg(e)}" alt="">`).join('')}${n ? '<button class="btn ghost" data-c="U">Undo last</button>' : ''}</div>`
-      + (wonder ? `<div class="land">Left Land-side up (counts as its Land)</div><div class="landg">${SC.LANDS.map(l => `<button data-c="L:${l}"><img src="img/land-${l}.jpg" alt="${l}"></button>`).join('')}</div><div class="land" style="margin-top:10px">Or turned: its face</div>` : '')
+      + (wonder ? `<div class="land">Left face down (counts as its Source)</div><div class="landg">${SC.LANDS.map(l => `<button data-c="L:${l}"><img src="img/land-${l}.jpg" alt="${l}"></button>`).join('')}</div><div class="land" style="margin-top:10px">Or turned: its face</div>` : '')
       + GROUPS.slice(0, withCal ? 7 : 6).map(([g, cs]) => `<div class="land">${g}</div><div class="grid">${cs.map(c => `<button data-c="${c}"><img loading="lazy" src="${img(c)}" alt="${nameOf(c)}"></button>`).join('')}</div>`).join('');
   };
   pickCb = v => {
@@ -935,7 +941,8 @@ function pickFace(title, cb, withCal){
   $('pick').hidden = false; $('pick').scrollTop = 0;
 }
 function scoringW(r){ const d = D(), G = d.DG || {};
-  return Object.fromEntries(Object.entries(r.W).filter(([, w]) => w.done && w.counted && w.ind).map(([s, w]) => [s, IND[w.ind].det ? Object.assign({}, w, { guess: G }) : w])); }
+  const WR = d.WREC || {};
+  return Object.fromEntries(Object.entries(r.W).filter(([, w]) => w.done && w.counted && w.ind).map(([s, w]) => [s, IND[w.ind].det ? Object.assign({}, w, { guess: G }) : IND[w.ind].wonder ? Object.assign({}, w, { rec: WR[s] }) : w])); }
 function results(r){ return SC.scoreAll(scoringW(r), D().P, players(), r.torchPick); }
 function renderScores(r){
   const A = results(r), el = $('rv'), d = D();
@@ -977,7 +984,7 @@ function reviewData(A){
   const pactOf = s => { const p = (A.P || []).find(p => p.valid && (+p.a === s || +p.b === s)); return p ? (+p.a === s ? +p.b : +p.a) : 0; };
   const rows = seats.filter(s => A.S[s]).map(s => { const w = r.W[s], x = A.S[s];
     return { s, nm: (NM[s] || '').slice(0, 40), img: IND[w.ind].img, iname: IND[w.ind].name, start: ((d.S0 || {})[s] || []).filter(c => c !== null && c !== undefined),
-      line: w.line.map(e => e.land ? 'L' + e.land : e.c), wh: w.wh, failed: !!x.failed, pact: pactOf(s),
+      line: w.line.map((e, i) => e.land ? 'L' + e.land : (IND[w.ind].wonder && ((d.WREC || {})[s] || [])[i] === 'S' && i < 10 && e.c < SC.BOOM) ? 'L' + SC.LAND_OF[SC.CARDS[e.c].split('-')[0]] : e.c), wh: w.wh, failed: !!x.failed, pact: pactOf(s),
       det: x.det ? { marks: x.det.marks, names: Object.fromEntries(Object.entries(d.DG || {}).filter(([, k]) => IND[k]).map(([t, k]) => [t, IND[k].name])) } : null }; });
   const conf = Object.values(d.CF || {}).filter(c => c.ok === true).sort((a, b) => a.at - b.at).map(c => [c.y, c.seat, String(c.text).slice(0, 80)]);
   const reg = A.register.filter(e => e.kind !== 'hold').map(e => ({ k: e.kind, seats: e.group.seats, score: e.group.score, pact: e.group.pact }));
@@ -1009,28 +1016,29 @@ $('cfList').addEventListener('click', e => { const b = e.target.closest('[data-c
 const RULES = [
   ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no Dispatch; production only; no new In-Hand card.'],
   ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Applies from the first shipment. In Year One it is never explained: “The conveyors will not carry that.”'],
-  ['Ship Through and Dispatch', 'Ship Through (Landside and the In-Hand card): no limit. Dispatch (from the Warehouse): up to 2 cards in a Call. A third is refused.'],
-  ['The Player Aids', 'Aid 1 (In the Chamber · In the Port) from the start. Aids 2–4 (the Five Lands, What Each Land May Hide, the Scoring Reference) during the Welcome. Aids 5–7 (the Stranger Cards, Force Majeure continued, the Trade Blocks) at the Honour of the Pin, after Year One. Aid 8 (the Shape of the Decade) after the Warning in Year Three. On the phones the Herald\'s Code opens the same pages at the same moments.'],
-  ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (Force Majeure cards and a played Espionage count as cards, no penalties). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The line is no safety net.'],
+  ['Ship Through and Dispatch', 'Ship Through (Landside and the In-Hand card) comes first, with no limit, and is finished before the Warehouse opens. Dispatch (from the Warehouse): up to 2 cards in a Call; a third is refused. A shipment is final: a card placed on a Landside is never taken back. A Landside card never goes into its own Warehouse or Production Line: you move it at the Sweep. Year Nine is the last year of shipping.'],
+  ['The Player Aids', 'Aid 1 (In the Chamber · In the Port) from the start. Aids 2–4 (the Five Sources, What Each Source May Provide, the Scoring Reference) during the Welcome. Aids 5–7 (the Stranger Cards, Force Majeure continued, the Trade Blocks) at the Honour of the Pin, after Year One. Aid 8 (the Shape of the Decade) after the Warning in Year Three. Aids 9 (the Production Line) and 10 (the Industries): timing to be set. On the phones The Code opens the same pages at the same moments.'],
+  ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (Boom Time, Force Majeure cards and a played Espionage all count as cards), minus the Force Majeure penalties as well (P6: Theft −1, War −2, Depression −3). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The Production Line is no safety net.'],
   ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
-  ['The foundation', 'An Industry\'s foundation cards may lie anywhere in its Production Line, in any order: they need not come first or together.'],
+  ['Essentials', 'An Industry\'s Essentials are Resources and Developments, not cards: one card can fill two, and a card can fill an Essential and score. They may lie anywhere in its Production Line, in any order. All present: +1. Any missing: the Industry scores 0 and its Iron Pact fails.'],
   ['The Pawnbroker', 'Scores 1 for every card it holds (Warehouse + Production Line) from the fourth on: every card minus 3. Force Majeure is not counted, and the Force Majeure penalties apply (Theft −1, War −2, Depression −3). Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
   ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal Production Line (a year with no legal card: none laid, no penalty). No Trade Block partner.'],
-  ['The Great Reveal', 'In the Port, before all: the Iron Pact handshakes; then the Herald turns each Production Line card by card (Industry cards stay face down; nobody is cast out); Insurance\'s Force Majeure face up; the Industrial Wonder says Land or Resource for each card. You record the lines. Back in the Chamber you count each Warehouse privately. Then the Decade in Review and the Formal Register play on the Chamber Device.'],
-  ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Land back); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it goes into their Warehouse at the Clearing. Stuck in a Warehouse: −1.'],
+  ['The Great Reveal', 'P6: after the last Year Ten Call the Industrialists wait in the Chamber. Alone in the Port you turn and record every Production Line (the Industrial Wonder by its Year Nine Source sequence) and count every Warehouse. Return to the Chamber: the Iron Pact handshakes there. Then the second Silent Procession: one minute, every Production Line face up, no Industries. Back in the Chamber the Herald\'s address; then the Decade in Review and the Formal Register on the Chamber Device.'],
+  ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Source); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it goes into their Warehouse at the Sweep. Stuck in a Warehouse: −1.'],
   ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded into their own Warehouse, where it stays (a card for the Philanthropist; not counted by the Pawnbroker). Stuck in a Warehouse: no penalty.'],
   ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
-  ['Insurance', 'Secret: only you and this device know if it is in play. Force Majeure cards are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a Force Majeure card copies it), no penalty for them. In the Chamber it may swap its In-Hand card for another player\'s In-Hand Force Majeure card, once a year, never a Force Majeure card of its own. At the check: Insurance may show its own card or any Force Majeure card; the other player may show the card handed to Insurance. If the Warehouse Insurance names does not show its old card, the Force Majeure card is withdrawn from Insurance\'s Warehouse and leaves the game; nothing else happens to Insurance. Anyone else who shows Insurance\'s old card fails the check as usual.'],
-  ['War and Depression', 'Played during Ship Through, from hand or their own Landside, onto one Landside they may ship to; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3.'],
-  ['The Production Line', 'Land-side up, in order, permanent. Legal: Resources and Boom Time; never Force Majeure (Insurance excepted). Year Five: 5 cards (everyone, the Philanthropist and the Pawnbroker included). From Year Six the Philanthropist and the Pawnbroker may choose not to lay. Years Six to Nine: exactly 1. Year Ten: 1 compulsory, then any optional. No legal card: check the Warehouse; none placed, no penalty.'],
-  ['Lines are public from Year Six', 'After the Silent Procession every Production Line may be looked at (Land backs only) by whoever is in the Port. A line that stops growing will be noticed.'],
-  ['Landsides and the Clearing', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse: the Clearing.'],
-  ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Land may be seen inside Ironreach.'],
-  ['Counsel', 'You answer rule questions only in the Chamber, with every Industrialist present, for all to hear: “Is this allowed?”, never “Is this wise?” In the Port you are silent: no private clarification.'],
-  ['Conduct in the Chamber', 'Players may show their In-Hand card and their stock records (app or notes), and claim anything about their Warehouse or Industry, true or false. No photography of any cards, Lines, app, texts or notes, at any time. Nobody tampers with the Chamber Device, your device or another player\'s device. The Industry card stays in its Warehouse all Decade.'],
-  ['A Call', 'Five steps: Ship Through (Landside and In-Hand cards); open the Warehouse and Dispatch up to two; lay cards (from Year Five); close the Warehouse; receive the In-Hand card from you and exit.'],
-  ['The Silent Procession', 'Everyone stands in the Port for one minute (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone; the Herald names them on the return.'],
-  ['Iron Pacts', 'One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after Force Majeure cards; if either is at 0, both score 0.'],
+  ['Insurance', 'Secret: only you and this device know if it is in play. Force Majeure cards are its legal cards: from Year Five it must lay them; 5 points each in its Production Line (Boom Time after a Force Majeure card copies it). Force Majeure has no effect on Insurance anywhere: no penalty, no benefit (P6). It may play Espionage and Theft, but Force Majeure scores only in its Production Line. In the Chamber it may swap its In-Hand card for another player\'s In-Hand Force Majeure card, once a year, never a Force Majeure card of its own. At the check: Insurance may show its own card or any Force Majeure card; the other player may show the card handed to Insurance. If the Warehouse Insurance names does not show its old card, the Force Majeure card is withdrawn from Insurance\'s Warehouse and leaves the game; nothing else happens to Insurance. Anyone else who shows Insurance\'s old card fails the check as usual.'],
+  ['War and Depression', 'Played during Ship Through, from hand or their own Landside, onto one Landside they may ship to; once inside a Warehouse they never move. At scoring: War −2 (+2 for Weapons Manufacture), Depression −3. Every Industry takes them but Insurance.'],
+  ['The Production Line', 'Face down, each card landscape, in a single column straight back from the Warehouse (position 1 nearest), in order, permanent. Legal: Source cards and Boom Time, from inside the Warehouse only; never Force Majeure (Insurance excepted). Year Five: up to 5 cards (everyone, the Philanthropist and the Pawnbroker included). From Year Six the Philanthropist and the Pawnbroker may choose not to lay. Years Six to Nine: exactly 1. Year Ten: the Year Ten Production Line card, then any number of additional scoring cards. No legal card: check the Warehouse; none placed, no penalty.'],
+  ['The Industrial Wonder', 'Each card counts as its Source (left face down) or its face, never both. At the end of its Year Nine Call, after it receives its In-Hand card, it records with you whether each of positions 1 to 10 counts as Source or face (Port tab). Cards after position 10 count as faces only. Score it by that record.'],
+  ['Production Lines are public from Year Six', 'After the Silent Procession every Production Line may be looked at (Sources only) by whoever is in the Port. A Production Line that stops growing will be noticed.'],
+  ['Landsides and the Sweep', 'Cards on a Landside are never usable in the year they arrive. After the last Call you alone move every Landside into its Warehouse: the Sweep.'],
+  ['The draw', 'Hand the top card over at the Iron Gate as they leave, so they never see the card beneath. The top card\'s Source may be seen inside Ironreach.'],
+  ['Counsel', 'You answer rule questions only in the Chamber, with every Industrialist present, for all to hear: “Is this allowed?”, never “Is this wise?” In the Port you are silent: no private clarification. The Herald reads and opens years; the Herald never explains or rules.'],
+  ['Conduct in the Chamber', 'Players may show their In-Hand card and their stock records (app or notes), and claim anything about their Warehouse or Industry, true or false. No photography of any cards, Production Lines, app, texts or notes, at any time. Nobody tampers with the Chamber Device, your device or another player\'s device. The Industry card stays in its Warehouse all Decade.'],
+  ['A Call', 'Five steps: Ship Through (Landside and In-Hand cards), finished before the Warehouse opens; open the Warehouse and Dispatch up to two; lay cards (from Year Five); close the Warehouse; receive the In-Hand card from you and exit. Shipments are final.'],
+  ['The Silent Procession', 'Everyone stands in the Port for one minute (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone. A second Procession, every Production Line face up and no Industries, comes at the Great Reveal.'],
+  ['Iron Pacts', 'In the Chamber, when you return from the private count. One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after Force Majeure cards; if either is at 0, both score 0.'],
   ['The Brass Torch', 'Iron Pact partners at the top share it. An individual beats an equal Pact. Individuals tied: fewest cards (Warehouse + Production Line), then a show of hands by the others; you do not vote.']];
 /* signing out: tell the clock to release this device, then forget everything on it */
 let soAsk = 0;
