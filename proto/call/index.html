@@ -212,7 +212,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h4>Test bed · not part of the game</h4>
   <label>Your Warehouse <select id="tMe"><option>3</option><option>4</option></select></label>
   <label>Year <select id="tYr"><option value="4">Four (no Production Line yet)</option><option value="6" selected>Six (Production Line open)</option></select></label>
-  <label>Call length <select id="tLen"><option value="120">2 minutes</option><option value="60">1 minute</option><option value="45">45 seconds (quick)</option></select></label>
+  <label>Time to act <select id="tLen"><option value="120">2 minutes (+15 s reveal)</option><option value="60">1 minute (+15 s reveal)</option><option value="30">30 seconds (quick)</option></select></label>
   <label>Your In-Hand card <select id="tIH"><option value="res">A Resource (Gold · Currency)</option><option value="theft">Theft</option><option value="esp">Espionage</option><option value="war">War</option></select></label>
   <label>Your Industry <select id="tInd"><option value="bank">Banking</option><option value="insu">Insurance</option></select></label>
   <label>A spy left Espionage in your Warehouse <select id="tSpied"><option value="0">No</option><option value="1">Yes</option></select></label>
@@ -368,17 +368,16 @@ function openPort(){
   renderLand(); show('sPort'); tick();
   clearInterval(G.timer); G.timer = setInterval(tick, 250);
 }
-const GAP = 15;   // the changeover: 15 s after a Call ends before the next Industrialist may enter
+const REVEAL = 15;   // the Call is 15 s longer than its action time: the last 15 s are the In-Hand reveal, the Port locked
+const total = () => G.len + REVEAL;
 function tick(){
-  const left = Math.max(0, G.len - (Date.now() - G.t0) / 1000); G.left = left;
+  const left = Math.max(0, total() - (Date.now() - G.t0) / 1000); G.left = left;
   if (G.phase === 'locked') {
-    const past = (Date.now() - G.t0) / 1000 - G.len;   // seconds since the Call ended
-    $('spinT').textContent = left > 0 ? 'Your Call ends in ' + Math.ceil(left) + ' s · then ' + GAP + ' s to close your card and leave'
-      : 'Changeover · the next Industrialist enters in ' + Math.max(0, Math.ceil(GAP - past)) + ' s';
-    if (left <= 0 && past >= GAP) { leavePort(true); return; }
+    $('spinT').textContent = 'Your Call ends in ' + Math.ceil(left) + ' s. Close your card and leave the Port.';
+    if (left <= 0) { leavePort(true); return; }
   }
   const s = Math.ceil(left); $('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  $('time').classList.toggle('warn', left <= 30); $('progI').style.width = (left / G.len * 100) + '%';
+  $('time').classList.toggle('warn', left <= 30); $('progI').style.width = (left / total() * 100) + '%';
   if (left <= 15 && G.phase !== 'locked') lockPort();
 }
 function renderLand(){
@@ -520,7 +519,7 @@ function leavePort(auto){
   G.ih = G.next; G.next = randRes(); G.ihUsed = false; G.phase = 'chamber';
   G.showP = { s: false, r: false, d: false }; document.querySelectorAll('.tg').forEach(b => b.classList.remove('on'));
   $('callTxt').textContent = 'Your Call is over for this year.'; $('bCalled').disabled = true; G.callDone = true;
-  renderChamber(); show('sCh'); toast(auto ? 'The changeover is over: the next Industrialist is in the Port' : 'Back in the Chamber'); save();
+  renderChamber(); show('sCh'); toast(auto ? 'Your Call is over: the next Industrialist may enter' : 'Back in the Chamber'); save();
 }
 
 /* ---------- the Note Pad ---------- */
