@@ -8,9 +8,13 @@
    - Odd ships only to Even and Even only to Odd, never to your own Warehouse. FIRE! never moves.
      Force Majeure inside a Warehouse never moves. The Clearing sweeps every Landside into its Warehouse.
    - Year Ten: no Ship Through, no Dispatch, no draw.
-   - Theft (from hand or own Landside) onto a Landside you may ship to: one card taken blind, by its Source, onto your own Landside.
+   - Theft (from hand or own Landside) onto any other Landside (not a shipment, so Odd/Even does not bind it; designer 15 Dec):
+     one card taken blind, by its Source, onto your own Landside.
    - Espionage (from hand): look inside one Warehouse; the card is left there (P9).
-   - Insurance: swap its In-Hand card for another player's In-Hand Force Majeure, once a year; that card can never be traded on. */
+   - Insurance: swap its In-Hand card for another player's In-Hand Force Majeure, once a year; it may then use that card
+     like any Force Majeure (ship it, place it, play it), but never swap it again.
+   - Time runs out before the year's compulsory cards are laid: the app lays random legal cards from the Warehouse (designer 15 Dec).
+   - After Year Ten: the Iron Pacts, phone to phone (one handshake each, binding); then the Great Reveal from what the app holds. */
 (function (root) {
 'use strict';
 
@@ -36,7 +40,8 @@ function create(opts){
   const n = opts.players, rnd = opts.rng || (opts.seed != null ? rngFrom(opts.seed) : Math.random);
   if (!(n >= 2 && n <= 10)) throw new Error('players');
   let uid = 0;
-  const G = { v: 1, n, year: 1, ind: {}, deck: [], wh: {}, land: {}, pl: {}, hand: {}, call: {}, start: {}, draws: {}, swap: null, insYear: 0, log: [], uid: 0 };
+  const G = { v: 1, n, year: 1, ind: {}, deck: [], wh: {}, land: {}, pl: {}, hand: {}, call: {}, start: {}, draws: {}, swap: null, insYear: 0, log: [], uid: 0,
+    wrec: {}, dguess: {}, pact: null, pacts: [] };
   // the Source decks: 5 copies of each of the 4 designs per Source; 2 per player from each into the Resource Deck
   let res = [];
   SRC_KEYS.forEach(s => {
@@ -75,6 +80,7 @@ function mustLay(G, w){
 const mayLay = (G, w) => { const y = G.year, C = G.call[w]; return y >= 5 && (y === 10 || C.laid < (y === 5 ? 5 : 1)); };
 
 function take(arr, id){ const i = arr.findIndex(c => c.id === id); return i < 0 ? null : arr.splice(i, 1)[0]; }
+const inPact = (G, w) => (G.pacts || []).some(p => p.a === w || p.b === w);
 function fail(why){ return { ok: false, why }; }
 function logIt(G, w, what, extra){ G.log.push(Object.assign({ y: G.year, w, what }, extra || {})); }
 
@@ -92,14 +98,15 @@ function openWh(G, w){
   if (!C.ihUsed && G.hand[w]) { G.wh[w].push(G.hand[w]); G.hand[w] = null; }
   C.ihUsed = true; C.ph = 'wh';
 }
-function lock(G, w){
+function lock(G, w, rnd){
+  rnd = rnd || Math.random;
   const C = G.call[w];
   if (C.ph === 'wait') enter(G, w);
   if (C.ph === 'land') openWh(G, w);
   if (C.ph !== 'wh') return;
-  // the lays this Call still owes are made for the player, legal cards in Warehouse order
+  // the lays this Call still owes are made for the player: random legal cards from the Warehouse
   let need = mustLay(G, w);
-  while (need-- > 0){ const c = G.wh[w].find(x => legalLay(G, w, x)); if (!c) break; take(G.wh[w], c.id); G.pl[w].push(Object.assign(c, { ly: G.year })); C.laid++; C.auto.push(c.id); }
+  while (need-- > 0){ const legal = G.wh[w].filter(x => legalLay(G, w, x)); if (!legal.length) break; const c = legal[Math.floor(rnd() * legal.length)]; take(G.wh[w], c.id); G.pl[w].push(Object.assign(c, { ly: G.year })); C.laid++; C.auto.push(c.id); }
   if (G.year <= 9 && !C.drew){ const c = G.deck.pop(); if (c){ G.hand[w] = c; C.drew = c.id; G.draws[w].push({ y: G.year, id: c.id }); } }
   C.ph = 'locked';
 }
@@ -139,7 +146,7 @@ function act(G, w, op, a, ctx){
     case 'place': {   // the In-Hand card onto another Landside
       if (C.ph !== 'land') return fail('landclosed');
       const c = G.hand[w]; if (!c || C.ihUsed) return fail('nohand');
-      if (c.locked) return fail('lockedcard'); if (isFire(c)) return fail('fire');
+      if (isFire(c)) return fail('fire');
       if (!canShip(G, me, to)) return fail('parity');
       G.hand[w] = null; C.ihUsed = true; G.land[to].push(c); C.sent.push(c.id); logIt(G, w, 'place', { id: c.id, to });
       return { ok: true };
@@ -147,9 +154,9 @@ function act(G, w, op, a, ctx){
     case 'theft': {   // from hand (a.from = 'hand') or from your own Landside (a.from = card id)
       if (C.ph !== 'land') return fail('landclosed');
       let card;
-      if (a.from === 'hand'){ card = G.hand[w]; if (!card || C.ihUsed || card.t !== 'theft' || card.locked) return fail('nohand'); }
+      if (a.from === 'hand'){ card = G.hand[w]; if (!card || C.ihUsed || card.t !== 'theft') return fail('nohand'); }
       else { card = G.land[w].find(x => x.id === +a.from); if (!card || card.t !== 'theft') return fail('nocard'); }
-      if (!canShip(G, me, to)) return fail('parity');
+      if (!(to >= 1 && to <= G.n) || to === me) return fail('target');
       let stolen = null;
       if (G.land[to].length){ stolen = take(G.land[to], +a.take); if (!stolen) return fail('nocard'); }
       if (a.from === 'hand'){ G.hand[w] = null; C.ihUsed = true; } else take(G.land[w], card.id);
@@ -207,7 +214,6 @@ function act(G, w, op, a, ctx){
       const h = G.hand[w]; if (!h) return fail('nohand');
       if (!isFM(h)) return fail('notfm');
       if (h.fromIns === S.ins) return fail('own');
-      if (h.locked) return fail('lockedcard');
       S.other = w; S.ok = {}; return { ok: true };
     }
     case 'swapAccept': case 'swapRefuse': {
@@ -223,6 +229,41 @@ function act(G, w, op, a, ctx){
       }
       return { ok: true };
     }
+    /* the Industrial Wonder records, for positions 1 to 10, whether each counts as its Source ('S') or its face ('F') (P6): at its Year Nine or Ten Call */
+    case 'wrec': {
+      if (G.ind[w] !== 'wonder') return fail('notwonder');
+      if (!ctx.inPort || (G.year !== 9 && G.year !== 10) || C.ph === 'locked' || C.ph === 'done') return fail('notnow');
+      const r = Array.isArray(a.rec) ? a.rec.slice(0, 10).map(x => x === 'S' ? 'S' : 'F') : null; if (!r) return fail('op');
+      G.wrec[w] = r; return { ok: true };
+    }
+    /* the Detective Agency names every other Warehouse's Industry at its Year Ten Call (v1.11); a Warehouse may be left unnamed */
+    case 'dnames': {
+      if (G.ind[w] !== 'det') return fail('notdet');
+      if (!ctx.inPort || G.year !== 10 || C.ph === 'locked' || C.ph === 'done') return fail('notnow');
+      const g = {}; Object.keys(a.g || {}).forEach(k => { const x = +k; if (x >= 1 && x <= G.n && x !== w && typeof a.g[k] === 'string' && a.g[k]) g[x] = a.g[k].slice(0, 12); });
+      G.dguess[w] = g; return { ok: true };
+    }
+    /* the Iron Pacts, after Year Ten: one phone offers a pact code, the other scans it, both accept. One handshake each, and it binds */
+    case 'pactOffer': {
+      if (G.year <= 10) return fail('notyet');
+      if (inPact(G, w)) return fail('pacted');
+      G.pact = { a: w, code: String(a.code || Math.floor(Math.random() * 1e9)), b: 0, ok: {} };
+      return { ok: true, code: G.pact.code };
+    }
+    case 'pactJoin': {
+      const P = G.pact; if (!P || P.code !== String(a.code)) return fail('nocode');
+      if (P.a === w) return fail('self'); if (P.b && P.b !== w) return fail('taken');
+      if (inPact(G, w)) return fail('pacted');
+      P.b = w; P.ok = {}; return { ok: true };
+    }
+    case 'pactAccept': case 'pactRefuse': {
+      const P = G.pact; if (!P || !P.b || (w !== P.a && w !== P.b)) return fail('nooffer');
+      if (op === 'pactRefuse'){ G.pact = null; return { ok: true }; }
+      P.ok[w] = true;
+      if (P.ok[P.a] && P.ok[P.b]){ G.pacts.push({ a: P.a, b: P.b }); G.pact = null; return { ok: true, done: true }; }
+      return { ok: true };
+    }
+    case 'pactCancel': { if (G.pact && (G.pact.a === w || G.pact.b === w)) G.pact = null; return { ok: true }; }
     case 'swapCancel': { if (G.swap && (G.swap.ins === w || G.swap.other === w)) G.swap = null; return { ok: true }; }
   }
   return fail('op');
@@ -235,7 +276,11 @@ function view(G, w, ctx){
   const C = G.call[w] || {}, inPort = !!ctx.inPort, port = inPort || C.ph === 'locked';
   const v = { w, n: G.n, year: G.year, ph: C.ph || 'wait', hand: G.hand[w] || null, ihUsed: !!C.ihUsed, disp: C.disp || 0, laid: C.laid || 0,
     need: G.year <= 10 ? mustLay(G, w) : 0, mayLay: G.year <= 10 ? mayLay(G, w) : false, drew: 0, early: !!C.early, auto: C.auto || [],
-    ins: G.ind[w] === 'insurance', insUsed: G.insYear === G.year, swap: null };
+    ins: G.ind[w] === 'insurance', insUsed: G.insYear === G.year, swap: null,
+    pacted: inPact(G, w), pact: null, over: G.year > 10 };
+  if (G.pact && (G.pact.a === w || G.pact.b === w)){
+    const P = G.pact; v.pact = { role: w === P.a ? 'a' : 'b', code: w === P.a ? P.code : null, joined: !!P.b, ok: !!P.ok[w], theyOk: !!P.ok[w === P.a ? P.b : P.a] };
+  }
   if (G.swap && (G.swap.ins === w || G.swap.other === w)){
     const S = G.swap, other = w === S.ins ? S.other : S.ins;
     v.swap = { role: w === S.ins ? 'ins' : 'other', code: w === S.ins ? S.code : null, offer: S.other ? G.hand[other] : null, mine: G.hand[w], ok: !!S.ok[w], theyOk: !!S.ok[other] };
@@ -244,13 +289,35 @@ function view(G, w, ctx){
     v.ind = G.ind[w];
     v.land = {}; for (let x = 1; x <= G.n; x++) v.land[x] = x === w ? G.land[x] : G.land[x].map(c => ({ id: c.id, s: c.s }));
     v.sent = C.sent || [];
-    v.top = G.deck.length ? G.deck[G.deck.length - 1].s : null;   // the deck lies Land-side up: its top card's Source is seen in Ironreach
     v.spy = C.spy;
     if (C.ph === 'wh' || C.ph === 'locked' || C.ph === 'done'){ v.wh = G.wh[w]; v.pl = G.pl[w]; }
     if (C.drew) v.drew = C.drew;
+    if (G.ind[w] === 'wonder' && (G.year === 9 || G.year === 10)) v.wrec = G.wrec[w] || null;
+    if (G.ind[w] === 'det' && G.year === 10) v.dguess = G.dguess[w] || {};
   }
   return v;
 }
+/* everything the Great Reveal needs, in the form shared/score.js reads: per Warehouse its Industry, its line as card numbers,
+   what is left inside (with each Force Majeure counted), the Wonder's record and the Detective's names; and the Iron Pacts */
+const SCORE_CARDS = ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine','ore-weaponry','ore-currency','gold-weaponry','gold-currency',
+  'food-agriculture','food-literacy','citizens-agriculture','citizens-literacy','timber-literacy','timber-weaponry','textile-literacy','textile-weaponry',
+  'oil-currency','oil-medicine','exotics-currency','exotics-medicine'];
+const FM_NUM = { theft: 21, espionage: 22, war: 23, depression: 24, fire: 25 };
+const cardNum = c => c.k === 'res' ? SCORE_CARDS.indexOf(c.r + '-' + c.d) : c.t === 'boom' ? 20 : FM_NUM[c.t];
+function reveal(G){
+  const W = {}, S0 = {};
+  for (let w = 1; w <= G.n; w++){
+    const inside = G.wh[w].concat(G.land[w]), cnt = t => inside.filter(c => c.t === t).length;
+    W[w] = { ind: G.ind[w], done: true, counted: true, line: G.pl[w].map(c => ({ c: cardNum(c) })),
+      wh: { total: inside.length, fire: cnt('fire'), war: cnt('war'), dep: cnt('depression'), theft: cnt('theft'), esp: cnt('espionage') } };
+    if (G.ind[w] === 'wonder') W[w].rec = G.wrec[w] || [];
+    if (G.ind[w] === 'det') W[w].guess = G.dguess[w] || {};
+    const all = {}; [].concat(G.wh[w], G.pl[w], G.land[w], ...Object.values(G.wh), ...Object.values(G.pl), ...Object.values(G.land), G.deck, Object.values(G.hand).filter(Boolean)).forEach(c => all[c.id] = c);
+    S0[w] = (G.start[w] || []).map(id => all[id] ? cardNum(all[id]) : null);
+  }
+  return { W, S0, pacts: (G.pacts || []).slice() };
+}
+
 /* the Production Lines for the Port clock's screen: Sources only, with Warehouse numbers */
 function lines(G){ const r = {}; for (let w = 1; w <= G.n; w++) r[w] = G.pl[w].map(c => c.s); return r; }
 
@@ -288,7 +355,7 @@ function unpack(o){
   if (o.top) v.top = LS[o.top];
   return v; }
 
-const api = { pack, unpack, packCard, unpackCard, create, act, view, lock, finish, reopen, clearing, lines, mustLay, canShip, isFM, rngFrom, SOURCES };
+const api = { reveal, cardNum, pack, unpack, packCard, unpackCard, create, act, view, lock, finish, reopen, clearing, lines, mustLay, canShip, isFM, rngFrom, SOURCES };
 if (typeof module === 'object' && module.exports) module.exports = api;
 root.IEVGame = api;
 })(typeof self !== 'undefined' ? self : this);

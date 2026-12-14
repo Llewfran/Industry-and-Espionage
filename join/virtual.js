@@ -206,13 +206,15 @@ root.innerHTML = `
 <div class="vx-full" id="vxShowBox"><div class="vx-kick">Shown to you</div><div id="vxShowCard"></div><p class="vx-sub" id="vxShowTxt"></p><button class="vx-btn ghost" id="vxShowDone" style="max-width:340px">Done</button></div>
 <div class="vx-full" id="vxSpyBox"><div class="vx-kick">Espionage</div><div class="vx-t" id="vxSpyT"></div><div class="vx-cards" id="vxSpyCards" style="flex-wrap:wrap;justify-content:center;max-width:94vw"></div><p class="vx-sub" id="vxSpyTime"></p><button class="vx-btn ghost" id="vxSpyDone" style="max-width:340px">Done</button></div>
 <div class="vx-full" id="vxSwapBox"></div>
+<div class="vx-full" id="vxPactBox"></div>
 <div class="vx-busy" id="vxBusy">The Port clock…</div>
 <div class="vx-toast" id="vxToast"></div>`;
 document.body.appendChild(root);
 
 /* the panel on the watch screen */
 const panel = document.createElement('div'); panel.id = 'vxPanel'; panel.hidden = true;
-panel.innerHTML = `<div id="vxMini"></div><div class="vx-pbtns"><button class="btn" id="vxOpenHand">Your In-Hand card</button><button class="btn ghost" id="vxOpenNotes">Note Pad</button></div>`;
+panel.innerHTML = `<div id="vxMini"></div><div class="vx-pbtns"><button class="btn" id="vxOpenHand">Your In-Hand card</button><button class="btn ghost" id="vxOpenNotes">Note Pad</button>
+  <button class="btn" id="vxPactOffer" hidden>Offer an Iron Pact</button><button class="btn ghost" id="vxPactScan" hidden>Scan a pact code</button></div>`;
 (() => { const f = $('wFacts'); if (f && f.parentNode) f.parentNode.insertBefore(panel, f.nextSibling); })();
 
 /* ---------- a card ---------- */
@@ -250,7 +252,7 @@ const setStep = st => store.set(gk('ie-vcall'), { key: callKey(), step: st });
 try { const v = store.get(gk('ie-vview')); if (v) VW = V.unpack(v); } catch (e) {}
 
 function show(id){ scr = id; root.querySelectorAll('.vx-scr').forEach(s => { if (s.id !== 'vxNotes') s.classList.toggle('on', s.id === id); }); root.classList.add('on'); on = true; }
-function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
+function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
 let tT; function toast(t){ $('vxToast').textContent = t; $('vxToast').classList.add('on'); clearTimeout(tT); tT = setTimeout(() => $('vxToast').classList.remove('on'), 2800); }
 function sheet(html){ $('vxSheetIn').innerHTML = html; $('vxSheet').classList.add('on'); }
 function closeSheet(){ $('vxSheet').classList.remove('on'); }
@@ -284,7 +286,8 @@ const WHY = {
   target: 'Choose another Warehouse.', onceayear: 'Insurance may swap only once a year.', nocode: 'That swap code is not open. Ask for a new one.',
   self: 'That is your own swap code.', taken: 'Someone else is already answering that swap.', notfm: 'Insurance may take only a Force Majeure. No swap.',
   own: 'Insurance cannot take back a card it gave.', inport: 'Swap in the Chamber, not during your Call.', notins: 'Only Insurance may offer a swap.',
-  nooffer: 'There is no swap open.', gone: 'The swap could not be made.', over: 'The Decade is over.', seat: 'This phone holds no Warehouse.', op: 'The Port clock did not understand.'
+  nooffer: 'There is nothing open to accept.', pacted: 'You have already made your Iron Pact: one handshake each.', notwonder: 'Only the Industrial Wonder records this.',
+  notdet: 'Only the Detective Agency names the Industries.', notnow: 'Not now.', gone: 'The swap could not be made.', over: 'The Decade is over.', seat: 'This phone holds no Warehouse.', op: 'The Port clock did not understand.'
 };
 const why = w => { const m = /^laymore:(\d+)$/.exec(w || ''); return m ? 'Lay ' + m[1] + ' more card' + (+m[1] === 1 ? '' : 's') + ' in your Production Line first.' : WHY[w] || 'Not allowed.'; };
 
@@ -299,7 +302,10 @@ function onView(m){
     if (m.r && !m.r.ok) { soundRefuse(); toast(why(m.r.why)); }
     if (b.cb) try { b.cb(m.r || {}, prev); } catch (e) { console.error(e); }
   }
-  if (m.r && m.r.done) { renderSwap.done = true; toast('The swap is made: you now hold ' + title(VW.hand) + '.'); }
+  if (m.r && m.r.done) {
+    if (m.r.kind === 'pact' || (!m.r.kind && prev && prev.pact)) { renderPact.done = true; toast('Your Iron Pact is made. It binds you both.'); }
+    else { renderSwap.done = true; toast('The swap is made: you now hold ' + title(VW.hand) + '.'); }
+  }
   renderAll(prev);
 }
 
@@ -310,6 +316,10 @@ function renderPanel(){
   const mini = $('vxMini'); mini.innerHTML = '';
   mini.appendChild(cardEl(VW && VW.hand, { w: 54, show: { s: false, r: false, d: false } }));
   if (!(VW && VW.hand)) mini.firstChild.innerHTML = '<div class="mask" style="font-size:12px;letter-spacing:.1em">NONE</div>';
+  const over = !!(VW && VW.over);
+  $('vxPactOffer').hidden = $('vxPactScan').hidden = !over || !!VW.pacted;
+  $('vxOpenHand').hidden = over;
+  if (over && VW.pacted) { $('vxMini').innerHTML = '<div class="vx-kick" style="max-width:90px;text-align:center">Iron Pact made</div>'; }
 }
 function renderChamber(){
   const c = VW && VW.hand, box = $('vxIh'); box.innerHTML = '';
@@ -325,7 +335,7 @@ function renderChamber(){
     root.querySelector('.vx-tg[data-p="d"]').hidden = strc; if (strc) showP.d = false;
     root.querySelectorAll('.vx-tg').forEach(b => b.classList.toggle('on', !!showP[b.dataset.p]));
     box.appendChild(cardEl(c, { w: 120, show: showP }));
-    $('vxIhHint').textContent = c.locked ? 'Taken in your swap: it can never be traded on. Hidden until you choose.' : 'Hidden until you choose. What you show is always the truth.';
+    $('vxIhHint').textContent = c.locked ? 'Taken in your swap: it cannot be swapped again. Hidden until you choose.' : 'Hidden until you choose. What you show is always the truth.';
   }
   $('vxSwapOffer').hidden = !(VW && VW.ins);
   $('vxSwapOffer').disabled = !!(VW && VW.insUsed);
@@ -371,6 +381,11 @@ async function startCam(){
 function stopCam(){ clearTimeout(camT); if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; $('vxCamBox').hidden = true; $('vxCam').hidden = false; }
 function bad(msg){ soundRefuse(); try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch (e) {} $('vxScanBad').textContent = msg; $('vxScanBad').hidden = false; }
 function scanned(text){
+  if (camMode === 'pact') {
+    const m = /IE-PACT:([A-Za-z0-9]+)/.exec(text);
+    if (m) { stopCam(); act('pactJoin', { code: m[1] }, r => { if (r.ok) renderPact(); else hideAll(); }); return; }
+    if (Date.now() - lastBad > 2500) { lastBad = Date.now(); bad('That is not a pact code.'); } return;
+  }
   if (camMode === 'swap') {
     const m = /IE-SWAP:([A-Za-z0-9]+)/.exec(text);
     if (m) { stopCam(); joinSwap(m[1]); return; }
@@ -458,7 +473,6 @@ function renderLand(){
     pile.forEach(c => { const up = w === me; const el = cardEl(c, { up, w: up ? 96 : 66, tag: sent.includes(c.id) ? 'from you' : '' }); el.onclick = () => landCard(c, w); row.appendChild(el); });
     list.appendChild(box);
   });
-  if (VW.top) list.insertAdjacentHTML('beforeend', `<p class="vx-hint" style="text-align:center">The deck lies Land-side up: its top card is from the <b>${SRC[VW.top].name}</b>.</p>`);
   const row = $('vxIhRow'); row.innerHTML = '';
   const ih = VW.hand;
   if (VW.ihUsed || !ih) row.innerHTML = `<div class="vx-hint">${VW.year === 1 && !ih ? 'Initiates arrive empty-handed: no In-Hand card this year.' : 'Your In-Hand card has been placed.'}</div>`;
@@ -487,11 +501,11 @@ function landCard(c, w){
 function inHandSheet(){
   const c = VW.hand; if (!c) return; const t = c.k === 'str' ? c.t : null;
   const btns = [];
-  if (t === 'theft' && !c.locked) btns.push('<button class="vx-btn red" id="vxIhT">Play Theft on a rival Landside</button>');
+  if (t === 'theft') btns.push('<button class="vx-btn red" id="vxIhT">Play Theft on a rival Landside</button>');
   if (t === 'espionage') btns.push('<button class="vx-btn red" id="vxIhS">Play Espionage on a Warehouse</button>');
-  if (!c.locked && t !== 'fire') btns.push('<button class="vx-btn" id="vxIhP">Place it on another Landside…</button>');
+  if (t !== 'fire') btns.push('<button class="vx-btn" id="vxIhP">Place it on another Landside…</button>');
   btns.push('<button class="vx-btn ghost" id="vxIhK">Put it into my Warehouse</button>');
-  sheet(`<div class="vx-kick">Your In-Hand card</div><div style="display:flex;justify-content:center" id="vxShC"></div>${c.locked ? '<p class="vx-hint" style="text-align:center">Taken in a swap: it can never be traded on. It goes into your Warehouse.</p>' : ''}${btns.join('')}<button class="vx-btn ghost" id="vxShX">Not yet</button>`);
+  sheet(`<div class="vx-kick">Your In-Hand card</div><div style="display:flex;justify-content:center" id="vxShC"></div>${btns.join('')}<button class="vx-btn ghost" id="vxShX">Not yet</button>`);
   $('vxShC').appendChild(cardEl(c, { w: 130 }));
   if ($('vxIhP')) $('vxIhP').onclick = () => targets(w => act('place', { to: w }, r => { if (r.ok) toast(title(c) + ' placed on Warehouse ' + w + '’s Landside'); }), 'Place your In-Hand card');
   $('vxIhK').onclick = () => { closeSheet(); openWhAsk(); };
@@ -501,13 +515,19 @@ function inHandSheet(){
 }
 /* Theft: onto a Landside you may ship to; one of its cards taken blind, by its Source, onto your own Landside */
 function theft(from){
-  targets(w => {
+  const me = seat();
+  sheet(`<div class="vx-kick">Theft · choose a rival Landside</div><p class="vx-hint">Any Warehouse but your own: Theft is not a shipment.</p>
+    <div class="vx-tgts">${Array.from({ length: VW.n }, (_, i) => i + 1).map(w => `<button data-w="${w}" ${w === me ? 'disabled' : ''}>${w}</button>`).join('')}</div>
+    <button class="vx-btn ghost" id="vxShX">Cancel</button>`);
+  $('vxShX').onclick = closeSheet;
+  $('vxSheetIn').querySelectorAll('.vx-tgts button').forEach(b => b.onclick = () => { closeSheet(); steal(+b.dataset.w); });
+  function steal(w){
     const pile = (VW.land && VW.land[w]) || [];
     if (!pile.length) { act('theft', { from, to: w }, r => { if (r.ok) toast('Theft placed on Warehouse ' + w + '’s Landside. There was nothing to take.'); }); return; }
     sheet(`<div class="vx-kick">Warehouse ${w} · take one, blind</div><p class="vx-hint">You see only their Sources.</p><div class="vx-cards" id="vxThC" style="flex-wrap:wrap;justify-content:center"></div><button class="vx-btn ghost" id="vxShX">Cancel</button>`);
     $('vxShX').onclick = closeSheet;
     pile.forEach(c => { const el = cardEl(c, { up: false, w: 80 }); el.onclick = () => { closeSheet(); act('theft', { from, to: w, take: c.id }, r => { if (r.ok) toast('Stolen: a ' + SRC[c.s].name + ' card is now on your Landside'); }); }; $('vxThC').appendChild(el); });
-  }, 'Theft · choose a rival Landside');
+  }
 }
 /* Espionage: look inside one Warehouse; the card is left there */
 function spy(){
@@ -522,8 +542,8 @@ function showSpy(){
   if (!sp.cards.length) $('vxSpyCards').innerHTML = '<div class="vx-none">It is empty.</div>';
   sp.cards.forEach(c => { const el = cardEl(c, { w: 76 }); el.onclick = () => note('W' + sp.w + ' ' + code(c, true)); $('vxSpyCards').appendChild(el); });
   $('vxSpyBox').classList.add('on');
-  let s = 20; $('vxSpyTime').textContent = 'Tap a card to note it. ' + s + ' s';
-  clearInterval(showSpy.iv); showSpy.iv = setInterval(() => { s--; $('vxSpyTime').textContent = 'Tap a card to note it. ' + s + ' s'; if (s <= 0 || (VW && (VW.ph === 'locked' || VW.ph === 'done'))) { clearInterval(showSpy.iv); $('vxSpyBox').classList.remove('on'); } }, 1000);
+  $('vxSpyTime').textContent = 'Tap a card to note it. Take as long as you like: it is your own time in the Port.';
+  clearInterval(showSpy.iv); showSpy.iv = setInterval(() => { if (VW && (VW.ph === 'locked' || VW.ph === 'done')) { clearInterval(showSpy.iv); $('vxSpyBox').classList.remove('on'); } }, 1000);
   toast('Your Espionage is left inside Warehouse ' + sp.w);
 }
 $('vxSpyDone').addEventListener('click', () => { clearInterval(showSpy.iv); $('vxSpyBox').classList.remove('on'); });
@@ -544,8 +564,14 @@ function renderWh(){
   const hints = [];
   if (y <= 9) hints.push('Dispatched ' + VW.disp + ' of 2.');
   else hints.push('Year Ten: nothing can be dispatched.');
-  if (y >= 5) hints.push(VW.need > 0 ? 'Lay ' + VW.need + ' more in your Production Line.' : y === 10 ? 'You may lay any more legal cards.' : 'Laying done for this year.');
+  if (y >= 5) hints.push(VW.need > 0 ? 'Lay ' + VW.need + ' more in your Production Line. If time runs out first, the Port lays a random legal card from your Warehouse for you and closes.' : y === 10 ? 'You may lay any more legal cards.' : 'Laying done for this year.');
   $('vxWhHint').textContent = hints.join(' ');
+  let extra = $('vxExtra'); if (!extra) { extra = document.createElement('div'); extra.id = 'vxExtra'; $('vxPlBox').after(extra); }
+  extra.innerHTML = '';
+  if (VW.ind === 'wonder' && (y === 9 || y === 10)) extra.innerHTML = `<div class="vx-panel"><div class="vx-kick">The Industrial Wonder · Land or Resource?</div><p class="vx-hint">For each of the first ten places in your line, record now whether it counts as its Source or its face.${VW.wrec ? ' Recorded.' : ''}</p><button class="vx-btn" id="vxWrec">${VW.wrec ? 'Change your record' : 'Record your line'}</button></div>`;
+  if (VW.ind === 'det' && y === 10) { const k = Object.keys(VW.dguess || {}).length; extra.innerHTML = `<div class="vx-panel"><div class="vx-kick">The Detective Agency · your names</div><p class="vx-hint">Name the Industry of every other Warehouse, in private. ${k ? k + ' named.' : 'None named yet.'} A Warehouse left unnamed neither scores nor costs.</p><button class="vx-btn" id="vxDet">${k ? 'Change your names' : 'Name the Industries'}</button></div>`; }
+  if ($('vxWrec')) $('vxWrec').onclick = wonderSheet;
+  if ($('vxDet')) $('vxDet').onclick = detSheet;
   const pl = $('vxPlCards'); pl.innerHTML = '';
   (VW.pl || []).forEach((c, i) => pl.appendChild(cardEl(c, { up: !!renderWh.up, w: 58, tag: String(i + 1) })));
   pl.onclick = () => { renderWh.up = !renderWh.up; renderWh(); };
@@ -553,6 +579,30 @@ function renderWh(){
   $('vxPlHint').textContent = y >= 5 ? ((VW.pl || []).length ? (renderWh.up ? 'Face up, for your eyes only. Tap the line to turn it face down. ' : 'Face down, in the order laid. Tap the line to see its faces. ') : '') + 'Tap a card in your Warehouse to lay it at the end of the line.' : '';
   $('vxLeaveHint').textContent = y >= 10 ? 'Finished? Leave the Warehouse: your last Call is done.' : 'Finished early? Draw your In-Hand card now. The next Industrialist still waits for the clock.';
   if (cs.some(c => c.spy) && !renderWh.said) { renderWh.said = callKey(); toast('Your Warehouse is compromised: someone spied on it'); }
+}
+function wonderSheet(){
+  const line = VW.pl || [], rec = (VW.wrec || []).slice(); while (rec.length < 10) rec.push('F');
+  const draw = () => {
+    sheet(`<div class="vx-kick">Land or Resource?</div><p class="vx-hint">Tap a place to switch it. <b>Source</b>: the card counts as its Land. <b>Face</b>: its Resource and Development. Never both.</p>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${rec.map((r, i) => `<button data-i="${i}" style="border:2px solid ${r === 'S' ? '#d9b25f' : '#6b4517'};border-radius:10px;background:${r === 'S' ? '#4a2a0c' : 'transparent'};padding:4px;color:#f2d48a"><div style="font:700 12px Cinzel,serif">${i + 1}</div><div class="vxwc"></div><div style="font:700 12px Cinzel,serif">${r === 'S' ? 'Source' : 'Face'}</div></button>`).join('')}</div>
+      <button class="vx-btn" id="vxOk">Record</button><button class="vx-btn ghost" id="vxShX">Cancel</button>`);
+    $('vxSheetIn').querySelectorAll('[data-i]').forEach(b => { const i = +b.dataset.i, c = line[i];
+      b.querySelector('.vxwc').appendChild(c ? cardEl(c, { w: 46, up: rec[i] !== 'S' }) : Object.assign(document.createElement('div'), { textContent: 'not laid', style: 'font:italic 12px serif;color:#8a6a3a;padding:18px 0' }));
+      b.onclick = () => { rec[i] = rec[i] === 'S' ? 'F' : 'S'; draw(); }; });
+    $('vxShX').onclick = closeSheet;
+    $('vxOk').onclick = () => { closeSheet(); act('wrec', { rec }, r => { if (r.ok) toast('Your line is recorded.'); }); };
+  };
+  draw();
+}
+const IND_CODES = Object.keys(IND);
+function detSheet(){
+  const g = Object.assign({}, VW.dguess || {}), me = seat();
+  sheet(`<div class="vx-kick">The Detective Agency · name the Industries</div><p class="vx-hint">Each right name scores; each wrong one costs 1; every name right wins outright.</p>
+    ${Array.from({ length: VW.n }, (_, i) => i + 1).filter(w => w !== me).map(w => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><b style="font:900 20px Cinzel,serif;width:36px;text-align:center">${w}</b>
+      <select data-w="${w}" style="flex:1;min-height:42px;border-radius:8px;background:#f3e6c8;color:#2a1606;font:600 16px 'Crimson Text',serif"><option value="">Leave unnamed</option>${IND_CODES.map(k => `<option value="${k}" ${g[w] === k ? 'selected' : ''}>${IND[k]}</option>`).join('')}</select></div>`).join('')}
+    <button class="vx-btn" id="vxOk">Record my names</button><button class="vx-btn ghost" id="vxShX">Cancel</button>`);
+  $('vxShX').onclick = closeSheet;
+  $('vxOk').onclick = () => { const out = {}; $('vxSheetIn').querySelectorAll('select').forEach(s => { if (s.value) out[s.dataset.w] = s.value; }); closeSheet(); act('dnames', { g: out }, r => { if (r.ok) toast('Your names are recorded.'); }); };
 }
 $('vxNoteAll').addEventListener('click', () => { const cs = (VW && VW.wh) || []; if (!cs.length) { toast('Your Warehouse is empty'); return; } note('W' + seat() + ': ' + cs.map(c => code(c, true)).join(', ')); });
 function whCard(c){
@@ -650,6 +700,35 @@ function renderSwap(){
   b.classList.add('on'); show('vxCh');
 }
 
+/* ---------- the Iron Pacts, after Year Ten: phone to phone ---------- */
+$('vxPactOffer').addEventListener('click', () => { J.wake(); const c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); act('pactOffer', { code: c }, r => { if (r.ok) renderPact(); }); });
+$('vxPactScan').addEventListener('click', () => {
+  J.wake(); camMode = 'pact'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true;
+  $('vxScanKick').textContent = 'The Iron Pact'; $('vxScanT').textContent = 'Scan the pact code'; $('vxCam').textContent = 'Scan the pact code';
+  $('vxScanSub').textContent = 'Your partner shows the pact code on their phone. One handshake each, and it binds.';
+  show('vxScan'); startCam();
+});
+function renderPact(){
+  const b = $('vxPactBox'), p = VW && VW.pact;
+  if (!p) { if (b.classList.contains('on')) { b.classList.remove('on'); if (!renderPact.done) toast('The pact offer is closed.'); hideAll(); } renderPact.done = false; renderPanel(); return; }
+  if (p.role === 'a' && !p.joined) {
+    b.innerHTML = `<div class="vx-kick">The Iron Pact</div><div class="vx-t" style="text-align:center">Offer your hand</div>
+      <div id="vxPcQ" style="background:#f3e3bd;border-radius:8px;padding:8px;width:min(70vw,260px)"></div>
+      <p class="vx-sub" style="text-align:center;max-width:340px">Your partner taps <b>Scan a pact code</b> and scans this. You both accept. One handshake each, and it binds: if either of you scores nothing, so do both.</p>
+      <button class="vx-btn ghost" id="vxPcX" style="max-width:340px">Cancel</button>`;
+    $('vxPcQ').innerHTML = J.qr('IE-PACT:' + p.code); const sv = $('vxPcQ').querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; }
+    $('vxPcX').onclick = () => act('pactCancel', {}, () => { renderPact.done = true; b.classList.remove('on'); hideAll(); });
+  } else {
+    b.innerHTML = `<div class="vx-kick">The Iron Pact</div><div class="vx-t" style="text-align:center">Shake hands</div>
+      <p class="vx-sub" style="text-align:center;max-width:340px">You and the Industrialist beside you bind your fortunes: both receive your combined score, or both score nothing. Only the Trade Blocks count; any other pair is ignored and each scores alone.</p>
+      <p class="vx-hint" style="text-align:center">${p.ok ? 'You have accepted. Waiting for your partner…' : p.theyOk ? 'Your partner has accepted.' : 'Both phones must accept.'}</p>
+      <button class="vx-btn" id="vxPcOk" style="max-width:340px" ${p.ok ? 'disabled' : ''}>Accept the Iron Pact</button><button class="vx-btn ghost" id="vxPcNo" style="max-width:340px">Refuse</button>`;
+    $('vxPcOk').onclick = () => act('pactAccept', {}, r => { if (r.done) { renderPact.done = true; toast('Your Iron Pact is made. It binds you both.'); } });
+    $('vxPcNo').onclick = () => act('pactRefuse', {}, () => { renderPact.done = true; b.classList.remove('on'); hideAll(); toast('No pact.'); });
+  }
+  b.classList.add('on'); root.classList.add('on'); on = true;
+}
+
 /* ---------- the Note Pad ---------- */
 function codes(){
   const n = (ST() || {}).players || 10;
@@ -689,12 +768,14 @@ function renderAll(prev){
   if (scr === 'vxPort') renderPort();
   if (VW && VW.spy && (!prev || !prev.spy) && scr === 'vxPort') showSpy();
   if (VW && VW.swap) renderSwap(); else if ($('vxSwapBox').classList.contains('on')) renderSwap();
+  if (VW && VW.pact) renderPact(); else if ($('vxPactBox').classList.contains('on')) renderPact();
 }
 let lastSig = '', wasIn = false;
 function onState(s, k){
   if (!s || s.play !== 'virtual' || !k || !k.h) { panel.hidden = true; if (on && !$('vxNotes').classList.contains('on')) hideAll(); return; }
   const sig = [s.year, s.phase, s.idx].join('|');
   if (sig !== lastSig) { lastSig = sig; askSoon(); }
+  if (s.phase === 'done' && !(VW && VW.over)) askSoon();
   renderPanel();
   if (k.inPort && !wasIn) myCall();
   if (k.inPort && !on && step() !== 'left') myCall();
@@ -708,5 +789,6 @@ J.onLive(() => askSoon());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && virtual()) askSoon(); });
 
 window.IEV = { onView, onState, myCall, isOpen: () => on, _view: () => VW };
-window.IEVtestJoin = c => { stopCam(); joinSwap(c); };   // test hook: a scanned swap code
+window.IEVtestJoin = c => { stopCam(); joinSwap(c); };   // test hooks: a scanned swap or pact code
+window.IEVtestPact = c => { stopCam(); act('pactJoin', { code: c }, r => { if (r.ok) renderPact(); }); };
 })();

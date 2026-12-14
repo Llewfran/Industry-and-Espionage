@@ -4,6 +4,17 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.44 · Phones Rev 0.62 (15 Dec 2026): virtual play, the designer's corrections and the Great Reveal
+- **No Order Pass to join in virtual play.** The Port clock's QR code carries the virtual flag; the phone shows *Take your Warehouse*, the clock deals it a random free Warehouse and the fly-over reveals the number. The printed passes are used only at the Warehouses, to open the Port at each Call.
+- **Theft does not follow Odd ↔ Even** (it is not a shipment): any Landside but your own.
+- **Time runs out before the compulsory cards are laid:** the app lays a **random** legal card from the Warehouse, issues the new In-Hand card and closes the Port. The Warehouse screen warns of this (the printed rules must say it too).
+- **Espionage has no time limit:** the player looks for as long as they like, on their own Call's time.
+- **Insurance's swapped card** may be used like any Force Majeure (shipped, placed, played); it only cannot be swapped again.
+- **The deck's top card is no longer shown** in the Port: every card stays hidden until it is issued.
+- **The Industrial Wonder** records *Land or Resource?* for the first ten places of its line at its Year Nine or Year Ten Call; **the Detective Agency** names the Industries at its Year Ten Call, both on their phones.
+- **The Iron Pacts:** after Year Ten each pair makes its pact phone to phone (*Offer an Iron Pact* / *Scan a pact code*, both accept; one handshake each). The clock counts the pacts made.
+- **The Great Reveal:** *Close the Pacts · begin the Great Reveal* on the clock scores everything from what the app holds (shared/score.js) and plays the same Decade in Review and Formal Register as physical play. A tie for the Brass Torch puts a show-of-hands choice on the screen for the Herald.
+
 ## Year Clock 3.43 · Phones Rev 0.61 (14 Dec 2026): virtual play, first working version
 Choose **Virtual** on Game Setup and the app runs the cards. Physical play is unchanged.
 - **The Port clock keeps every card** (`shared/vgame.js`, the rules engine). When Year One opens it deals tonight's Industries in secret, builds the deck by the canon rules (2 per Source per player, 3 into each Warehouse, then 1 Boom Time and 1 Force Majeure per player: 9 draws each) and keeps every Warehouse, Landside and Production Line. Phones hold no cards; each sees only what its Warehouse may see.

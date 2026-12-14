@@ -370,7 +370,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <script src="../shared/jsQR.js"></script>
 <script src="../shared/gate-sound.js"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
 <script src="herald-text.js?v=1"></script>
-<script src="../shared/vgame.js?v=1"></script>
+<script src="../shared/vgame.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.61';
+const REV = '0.62';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -424,10 +424,11 @@ const HSCAN = !!hash.get('h') && hash.get('h') === IE.HERALD;      // the Herald
 // the Chairman's own device checking a Pass with its camera app: hand the Pass to the Chairman's page, which shows its number
 { const ch = store.get('ie-chair'), t = hash.get('t');
   if (t && ch && ch.dev && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
-if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), k: hash.get('k') || '' });
+if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), k: hash.get('k') || '', v: hash.get('v') === '1' });
 const joined = store.get('ie-join');
 const GAME = joined && Date.now() - joined.at < HOURS16 ? joined.g : null;
-const TOKEN = (joined && joined.k) || '';   // the relay account token, carried in the Port clock's code
+const TOKEN = (joined && joined.k) || '';
+const VJOIN = !!(GAME && joined && joined.v);   // virtual play: no Order Pass to join; the Port clock deals this phone its Warehouse   // the relay account token, carried in the Port clock's code
 // the Pass: its secret code (#t=…); never a readable number
 const PASSTOKEN = hash.get('t') || '';
 const PASS = IE.passOf(PASSTOKEN);
@@ -640,7 +641,8 @@ async function claim(n){
 
 /* intro */
 $('bEnter').addEventListener('click', () => { ac(); fanfare(); $('sIntro').classList.add('opened'); });
-$('bToPass').addEventListener('click', () => { show('sScan'); renderPicker(); });
+if (VJOIN) $('bToPass').textContent = 'Take your Warehouse';
+$('bToPass').addEventListener('click', () => { if (VJOIN) { wake(); present(0); return; } show('sScan'); renderPicker(); });
 
 /* the Pass: the phone's camera (live), or the demo picker */
 function renderPicker(){
@@ -705,7 +707,7 @@ function gateView(state, msg, alt){
 }
 const flyTo = (n, p) => { players = p; mine = n; startFly(); };
 async function present(n){
-  gateN = n; show('sGate'); $('gKick').textContent = 'The Iron Gate'; $('gTitle').textContent = 'Your Order Pass';
+  gateN = n; show('sGate'); $('gKick').textContent = 'The Iron Gate'; $('gTitle').textContent = VJOIN ? 'Your Warehouse' : 'Your Order Pass';
   if (!GAME) {
     $('gKick').textContent = 'First, the Port clock';
     gateView('need', 'Scan the QR code on the <b>Port clock</b> (the Chamber Device) first: tap <b>Scan here</b> and point at it. Then scan your Order Pass.'
@@ -713,8 +715,9 @@ async function present(n){
       { label: 'Scan here', go(){ show('sScan'); renderPicker(); $('scanHow').innerHTML = 'Point at the QR code on the <b>Port clock</b>, then at your Order Pass.'; startCam(); } });
     return;
   }
-  gateView('checking', '<i>The Iron Gate checks your Pass…</i>');
+  gateView('checking', VJOIN ? '<i>The Port assigns your Warehouse…</i>' : '<i>The Iron Gate checks your Pass…</i>');
   const r = await claim(n);
+  if (r.ok && r.seat) n = r.seat;
   if (r.ok) {
     store.set('ie-seat', { g: GAME, seat: n, players: r.players, at: Date.now() });
     gateView('ok', 'The Gate opens. Welcome, Initiate.');
@@ -724,9 +727,10 @@ async function present(n){
   const h = held(), mineAlt = h ? { label: 'Fly to my Warehouse', go(){ flyTo(h.seat, h.players); } } : null;
   if (r.why === 'hold' && r.held) store.set('ie-seat', { g: GAME, seat: r.held, players: r.players, at: Date.now() });
   const why = {
-    sealed: 'This Order Pass is already sealed to another phone. Show it to the Chairman.',
+    sealed: VJOIN ? 'The Decade has begun: no new Warehouse can be taken.' : 'This Order Pass is already sealed to another phone. Show it to the Chairman.',
     range: 'This Order Pass is not in play tonight. Hand it back to the Chairman.',
     hold: 'This phone is already sealed to its own Order Pass. The Passes were sealed when the Chairman opened the year.',
+    full: 'Every Warehouse is taken tonight.',
     timeout: relayProblem || 'The Port clock did not answer. Make sure the Chamber Device is showing the Port clock, then try again.',
     nolink: 'This phone could not reach the Port. Check its connection, then try again.'
   }[r.why] || 'The Iron Gate stays shut.';
@@ -1033,11 +1037,11 @@ $('bRestart').addEventListener('click', () => { $('sFly').classList.remove('arri
 /* where to begin */
 if (PASS) present(PASS);
 else if (BADPASS) { show('sGate'); gateView('no', 'That QR code is not an Order Pass of the Port.'); $('bPresent').hidden = true; }
-else if (!DEMO && !hash.get('g')) { if (held()) toWatch(); else { show('sScan'); renderPicker(); } }
+else if (!DEMO && !hash.get('g')) { if (held()) toWatch(); else if (!VJOIN) { show('sScan'); renderPicker(); } }
 if (HSCAN) heraldScanned();
 else if (hash.get('h')) info('Not the Herald\'s card', 'That QR code is not the Herald\'s card of the Port.');
 $('fSecret').innerHTML = '<b>Your first secret.</b> Tell no one your number, not by word or look, until it is called and you report to the Iron Gate.'
-  + '<small>Scanned the wrong Pass? Scan the right one with your camera before the Chairman opens Year One.</small>';
+  + (VJOIN ? '' : '<small>Scanned the wrong Pass? Scan the right one with your camera before the Chairman opens Year One.</small>');
 
 /* =====================================================================
    A small WebGL engine: textured, lit, fogged meshes and sprites
@@ -1353,6 +1357,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=1"></script>
+<script src="virtual.js?v=2"></script>
 </body>
 </html>

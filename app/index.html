@@ -458,7 +458,7 @@ body.dial-gauge .steam{display:block}
   <div class="joinrow" id="lJoin">
     <div class="qr" id="lQr" role="button" aria-label="Show the joining QR code full screen"></div>
     <div class="jtext"><div class="t" id="lJoinT">Initiates, report to the Port</div>
-      <p>Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.</p>
+      <p id="lJoinP">Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.</p>
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
@@ -549,6 +549,12 @@ body.dial-gauge .steam{display:block}
   <p style="margin-top:2vh;font:italic 17px 'Crimson Text',serif;color:#e8d6ae" id="endHerald">Herald: when everyone is ready to walk into the Port, start the Silent Procession from your phone. Two minutes.</p>
   <button class="hreload" id="bHReload2" type="button">Reload the Herald</button>
   <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN code) for the farewell, or a new Decade.</p>
+  <div id="vEnd" hidden style="margin-top:2vh;text-align:center">
+    <p style="font:italic 18px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 6px" id="vEndPacts"></p>
+    <p style="font:italic 16px 'Crimson Text',serif;color:#cdb37e;margin:0 0 12px">Iron Pacts: one phone taps <b>Offer an Iron Pact</b>, the partner taps <b>Scan a pact code</b>, both accept. One handshake each, and it binds.</p>
+    <button class="brass" id="bVReveal">Close the Pacts · begin the Great Reveal</button>
+    <div id="vHands" hidden style="margin-top:2vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 8px">A tie for the Brass Torch. Herald: call a show of hands by the other Industrialists, then choose:</p><div id="vHandsB" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div></div>
+  </div>
   <div id="endLocal" hidden style="margin-top:3vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 10px" id="endLocalT">No Decade in Review has come from the Chairman's device yet.</p>
     <button class="ghost" id="bLocalEnd">Score the Great Reveal on this Chamber Device</button></div>
 </section>
@@ -613,7 +619,7 @@ body.dial-gauge .steam{display:block}
     <div class="kick">Tonight’s Decade</div>
     <div class="t" style="font-size:28px">Enter the Port of Ironreach</div>
     <div class="qr big" id="jQr"></div>
-    <p class="sub">Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.</p>
+    <p class="sub" id="jJoinP">Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.</p>
     <div class="seats" id="jSeats"></div>
     <div class="lnk" id="jCount"></div>
     <div class="row"><button class="ghost" id="jUnseal">Let the Passes be scanned again</button><button class="brass" id="jClose">Close</button></div>
@@ -694,12 +700,13 @@ body.dial-gauge .steam{display:block}
 
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
-<script src="../shared/vgame.js?v=1"></script>
+<script src="../shared/vgame.js?v=2"></script>
+<script src="../shared/score.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.43';
+const REV = '3.44';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -955,7 +962,7 @@ function renderInds(){
   const n = S.players, mode = S.indMode || 'advanced';
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
-  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; phones play each Call. Each Call is 15 s longer for the In-Hand reveal. First version: the Great Reveal is still being built' : 'With the printed cards and Warehouses';
+  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; phones join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. 6 to 8 Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
     : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
@@ -1217,20 +1224,55 @@ function vMsg(m){
   S.vlast = S.vlast || {};
   const last = S.vlast[seat];
   if (last && last.n === m.nonce) { vSend(seat, { nonce: m.nonce, r: last.r }); return; }   // the same action sent again: answer, do not repeat it
-  const before = S.vg.swap, peer = before ? (before.ins === seat ? before.other : before.ins) : 0;
+  const sw0 = S.vg.swap, pc0 = S.vg.pact;
+  const peer = /^pact/.test(m.op || '') ? (pc0 ? (pc0.a === seat ? pc0.b : pc0.a) : 0) : (sw0 ? (sw0.ins === seat ? sw0.other : sw0.ins) : 0);
   const r = VG.act(S.vg, seat, String(m.op || ''), m.a || {}, vCtx(seat));
   S.vlast[seat] = { n: m.nonce, r };
   save();
   vSend(seat, { nonce: m.nonce, r });
-  if (/^swap/.test(m.op || '')) {   // the other side of a swap sees the offer change
-    const sw = S.vg.swap, other = sw ? (sw.ins === seat ? sw.other : sw.ins) : peer;
-    if (other && other !== seat) vSend(other, r.done ? { r: { ok: true, done: true } } : {});
+  if (/^(swap|pact)/.test(m.op || '')) {   // the other side of a swap or a pact sees the offer change
+    const sw = S.vg.swap, pc = S.vg.pact, other = /^pact/.test(m.op) ? (pc ? (pc.a === seat ? pc.b : pc.a) : peer) : (sw ? (sw.ins === seat ? sw.other : sw.ins) : peer);
+    if (other && other !== seat) vSend(other, r.done ? { r: { ok: true, done: true, kind: /^pact/.test(m.op) ? 'pact' : 'swap' } } : {});
+    if (/^pact/.test(m.op) && r.done) renderVEnd();
   }
 }
 function vLock(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; const C = S.vg.call[seat]; if (!C || C.ph === 'locked' || C.ph === 'done') return; VG.lock(S.vg, seat); save(); vSend(seat); }
 function vFinish(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; const C = S.vg.call[seat]; if (!C || C.ph === 'done') return; VG.finish(S.vg, seat); save(); vSend(seat); }
 function vReopen(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; VG.reopen(S.vg, seat); save(); setTimeout(() => vSend(seat), 400); }
 function vClearing(){ if (!S.vg || S.vg.year !== S.year) return; if (S.swapLast) S.swapLast = null; VG.clearing(S.vg); save(); }
+/* the end of a virtual Decade: the Iron Pacts on the phones, then the Great Reveal from what the clock holds (the same Review and Register as physical play) */
+function renderVEnd(){
+  const on = !!S.vg && S.phase === 'done'; $('vEnd').hidden = !on;
+  document.querySelectorAll('#sEnd .plaque, #sEnd > p').forEach(e => e.style.display = on ? 'none' : '');
+  if (!on) return;
+  $('endHerald').style.display = ''; $('endHerald').textContent = 'Herald: when the Iron Pacts are made and everyone is round this screen, start the Silent Procession from your phone (one minute). Then close the Pacts here.';
+  const k = (S.vg.pacts || []).length; $('vEndPacts').textContent = k ? k + ' Iron Pact' + (k === 1 ? ' has' : 's have') + ' been made.' : 'No Iron Pacts yet.';
+  const e = $('endLocal'); if (e) e.hidden = true;
+}
+function vReveal(pick){
+  if (!S.vg || !window.IEScore) return;
+  const R = VG.reveal(S.vg), A = IEScore.scoreAll(R.W, R.pacts, S.players, pick || S.vTorch);
+  if (!A.torch) {   // a tie: the Herald calls a show of hands
+    $('vHands').hidden = false;
+    $('vHandsB').innerHTML = A.hands.map((g, i) => `<button class="brass" data-h="${i}">Warehouse ${g.seats.join(' & ')}</button>`).join('');
+    $('vHandsB').querySelectorAll('button').forEach(b => b.onclick = () => { S.vTorch = A.hands[+b.dataset.h].seats; save(); vReveal(S.vTorch); });
+    return;
+  }
+  $('vHands').hidden = true;
+  const I = IEScore.INDUSTRIES, NM = S.names || {};
+  const pactOf = s => { const p = (A.P || []).find(p => p.valid && (+p.a === s || +p.b === s)); return p ? (+p.a === s ? +p.b : +p.a) : 0; };
+  const rows = Object.keys(R.W).map(Number).sort((a, b) => a - b).filter(s => A.S[s]).map(s => { const w = R.W[s], x = A.S[s], wonder = w.ind === 'wonder';
+    return { s, nm: String(NM[s] || '').slice(0, 40), img: I[w.ind].img, iname: I[w.ind].name, start: (R.S0[s] || []).filter(c => c !== null && c !== undefined),
+      line: w.line.map((e, i) => wonder && (w.rec || [])[i] === 'S' && i < 10 && e.c < IEScore.BOOM ? 'L' + IEScore.LAND_OF[IEScore.CARDS[e.c].split('-')[0]] : e.c),
+      wh: w.wh, failed: !!x.failed, pact: pactOf(s),
+      det: x.det ? { marks: x.det.marks, names: Object.fromEntries(Object.entries(w.guess || {}).filter(([, k]) => I[k]).map(([t, k]) => [t, I[k].name])) } : null }; });
+  const conf = (S.conf || []).filter(c => c.ok === true).sort((a, b) => a.at - b.at).map(c => [c.y, c.seat, String(c.text).slice(0, 80)]);
+  const reg = A.register.filter(e => e.kind !== 'hold').map(e => ({ k: e.kind, seats: e.group.seats, score: e.group.score, pact: e.group.pact }));
+  RVD = { id: 'v' + Date.now().toString(36), n: S.players, rows, conf, reg };
+  try { localStorage.setItem('ie-rvd', JSON.stringify(RVD)); } catch (e) {}
+  startReview();
+}
+$('bVReveal').addEventListener('click', () => { audio(); vReveal(); });
 function vLinesIn(id){
   const el = $(id); if (!el) return; if (!S.vg || S.vg.year <= 5) { el.innerHTML = ''; return; }
   const L = VG.lines(S.vg);
@@ -1414,7 +1456,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    Each phone claims a seat with its Order Pass. No screen here ever shows which number a phone holds:
    the numbers stay secret until each is called. Until the Chairman opens a year, a Pass may be scanned
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
-const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '');
+const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '') + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
 function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
@@ -1616,6 +1658,12 @@ function onLink(m){
   if (m.t !== 'claim' || !LINK) return;
   if (S.seen.includes(m._id)) return;           // replayed from the relay after a reload: already answered
   S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
+  if (S.play === 'virtual' && !+m.seat) {   // virtual play: no Order Pass; this phone's Warehouse, or a random free one
+    const mine = Object.keys(S.seats).find(k => S.seats[k].dev === m.dev);
+    const free = Array.from({ length: S.players }, (_, i) => i + 1).filter(k => !S.seats[k]);
+    m.seat = mine ? +mine : (!S.seatLock && free.length ? free[Math.floor(Math.random() * free.length)] : 0);
+    if (!m.seat) { LINK.send({ t: 'seat', seat: 0, dev: m.dev, nonce: m.nonce, ok: false, why: S.seatLock ? 'sealed' : 'full', players: S.players, year: S.year, sealed: !!S.seatLock }); return; }
+  }
   const n = +m.seat, cur = S.seats[n], other = Object.keys(S.seats).find(k => S.seats[k].dev === m.dev && +k !== n);
   const before = Object.keys(S.seats).length;
   let ok = false, why = '';
@@ -1661,6 +1709,8 @@ function renderSeats(){
   if (!S.game || !$('lJoin')) { if ($('lJoin')) $('lJoin').style.display = 'none'; return; }
   $('lJoin').style.display = '';
   const url = joinUrl();
+  $('lJoinP').textContent = S.play === 'virtual' ? 'Scan this with your phone’s camera. The Port gives you a Warehouse; your number is your first secret.' : 'Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.';
+  $('jJoinP').textContent = S.play === 'virtual' ? 'Scan with your phone’s camera. Tell no one your number.' : 'Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.';
   if ($('lQr').dataset.url !== url) { $('lQr').innerHTML = $('jQr').innerHTML = IE.QR.svg(url, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('lQr').dataset.url = url; }
   const c = Object.keys(S.seats).length, t = titleOf();
   $('lJoinT').textContent = t + ', report to the Port';
@@ -1680,7 +1730,7 @@ $('jUnseal').addEventListener('click', () => { S.seatLock = false; save(); rende
 function render(deal){
   if (S.phase==='setup') { renderSetup(); show('sSetup'); }
   else if (S.phase==='locked') { renderLock(); show('sLock'); }
-  else if (S.phase==='done') { show('sEnd');
+  else if (S.phase==='done') { show('sEnd'); renderVEnd();
     // the prompt: no Review has come yet, so offer to score the Reveal here (the Chairman's PIN code)
     const e = $('endLocal'); if (e) { e.hidden = !!RVD; $('endLocalT').textContent = S.cdev ? 'No Decade in Review has come from the Chairman\u2019s device yet. If it has failed:' : 'No Chairman\u2019s device is paired for this Decade.'; } }
   else {
