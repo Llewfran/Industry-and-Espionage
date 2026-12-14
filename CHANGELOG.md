@@ -4,6 +4,13 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Test bed: the printed Order Passes open the Iron Gate (14 Dec 2026, late)
+- **Scan your Warehouse** opens the phone's camera inside the test bed and reads the designer's printed Order Pass QR codes (Pass N = Warehouse N, by the hidden code word each pass carries). The tap row stays as a fallback.
+- The right pass: **the Iron Gate** fills the screen; the brass lock and bolt slide back with a heavy bolt-and-clunk sound, the gates swing open with a creak and a thud, warm light from the Port, then the Landsides. The phone buzzes too.
+- Any other pass: a low double buzz and a red line ("That is Warehouse 2's pass, not yours. The Port stays shut."). A code that is not a pass is refused too.
+- The test now starts as **Warehouse 1** (any of 1–8 in the ⚙ drawer); saved tests start fresh once.
+- QR reading uses jsQR 1.4.0 (Apache 2.0), bundled in `proto/call/` with its licence, so nothing is loaded from elsewhere. Sounds are made in the browser; no sound files.
+
 ## Test bed: a Call (14 Dec 2026, evening)
 - The In-Hand card shows as a card at the foot of the Landsides (tap it to place it), not just its name.
 - Card codes are SOURCE-RESOURCE-DEVELOPMENT (A-Go-c, S-Tr-m); Stranger Cards SOURCE-XX (U-FI, V-BT); face down, the Source alone (W6 A). The code keyboard joins them with hyphens as you tap.

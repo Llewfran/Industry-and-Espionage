@@ -76,6 +76,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{font-style:italic;color:#b89a6a;font-size:15px;margin:4px 0}
 .warn{border:2px solid #e0533f;background:#5a120b;color:#ffd9cf;border-radius:12px;padding:10px 12px;margin:8px 0;font:600 16px/1.35 'Crimson Text',serif}
 .warn b{color:#fff;font-family:'Cinzel',serif;font-size:15px;letter-spacing:.02em}
+.cam{position:relative;margin:10px 0;border-radius:14px;overflow:hidden;border:2px solid #8a6326;background:#000}
+.cam video{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.camframe{position:absolute;left:18%;top:12%;width:64%;aspect-ratio:1;border:3px solid rgba(242,212,138,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.cam .hint{position:absolute;left:0;right:0;bottom:56px;color:#f2d48a;text-shadow:0 1px 3px #000}
+.cam .btn{position:absolute;left:12px;right:12px;bottom:8px;width:auto;min-height:40px;background:rgba(18,10,5,.75)}
+#gate{position:fixed;inset:0;z-index:85;background:#050302;display:none;overflow:hidden;perspective:1400px}
+#gate.on{display:block}
+#gate .door{position:absolute;top:0;bottom:0;width:50%;background:
+  repeating-linear-gradient(90deg,transparent 0 30px,#2b2b2e 30px 40px,#6d6d72 40px 42px,#2b2b2e 42px 50px),
+  repeating-linear-gradient(0deg,transparent 0 120px,#2b2b2e 120px 134px,#77777c 134px 136px,#2b2b2e 136px 150px),
+  radial-gradient(ellipse at 50% 40%,#3a2a1a,#0b0703);transition:transform 2.2s cubic-bezier(.55,.05,.4,1);box-shadow:inset 0 0 0 10px #1c1c1f,inset 0 0 0 13px #5c5c62}
+#gate .l{left:0;transform-origin:left center;border-right:4px solid #111}
+#gate .r{right:0;transform-origin:right center;border-left:4px solid #111}
+#gate.open .l{transform:rotateY(-105deg)}
+#gate.open .r{transform:rotateY(105deg)}
+#gate .bolt{position:absolute;top:50%;left:22%;width:56%;height:34px;margin-top:-17px;border-radius:8px;background:linear-gradient(#a7a7ad,#4a4a50 55%,#2a2a2e);box-shadow:0 4px 10px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .45s cubic-bezier(.6,0,.3,1),opacity .4s;z-index:2}
+#gate .bolt::after{content:"";position:absolute;right:-30px;top:-14px;width:46px;height:62px;border-radius:10px;background:linear-gradient(#8d6a2a,#4a3410);box-shadow:inset 0 0 0 3px #2a1a06}
+#gate.unbolt .bolt{transform:translateX(-62%)}
+#gate.open .bolt{opacity:0}
+#gate .lock{position:absolute;top:50%;left:50%;width:120px;height:150px;margin:-75px 0 0 -60px;border-radius:14px;background:radial-gradient(circle at 50% 38%,#c9a24e,#7a5a1c 60%,#3a2608);box-shadow:0 6px 20px rgba(0,0,0,.8),inset 0 0 0 4px #2a1a06;z-index:3;transition:opacity .5s}
+#gate .lock::before{content:"";position:absolute;left:50%;top:40%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#140c04}
+#gate .lock::after{content:"";position:absolute;left:50%;top:52%;width:12px;height:34px;margin-left:-6px;background:#140c04;border-radius:0 0 4px 4px}
+#gate.unbolt .lock{opacity:0}
+#gate .gt{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 7vh);text-align:center;z-index:4;font:900 clamp(26px,7vw,40px) "Cinzel",serif;color:#f2d48a;text-shadow:0 2px 10px #000;letter-spacing:.06em;transition:opacity .6s}
+#gate .gs{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9vh);text-align:center;z-index:4;font:italic 600 20px "Crimson Text",serif;color:#e8d6ae;text-shadow:0 2px 8px #000}
+#gate .light{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,214,140,.55),rgba(255,180,90,.15) 45%,transparent 70%);opacity:0;transition:opacity 1.6s .5s}
+#gate.open .light{opacity:1}
 .ihrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .note{display:flex;align-items:flex-start;gap:8px}
 .note .tx{flex:1;word-break:break-word}
@@ -173,7 +200,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="scr" id="sScan">
   <div class="top"><div class="kick">Your Call</div><div class="t">Go to the Port</div><p class="sub">Alone in the Port, scan the barcode on your own Warehouse. The Port opens only for your phone, your Call and your Warehouse.</p></div>
   <div class="scroll">
-    <div class="panel" style="text-align:center"><div class="kick">The row of Warehouses (tap one to scan it)</div>
+    <button class="btn" id="bCam">Scan your Warehouse</button>
+    <div class="cam" id="camBox" hidden><video id="camV" playsinline muted></video><div class="camframe"></div><p class="hint" id="camMsg" style="text-align:center">Hold your Warehouse's pass inside the frame.</p>
+      <button class="btn ghost" id="bCamStop">Stop the camera</button></div>
+    <p class="warn" id="scanBad" hidden></p>
+    <div class="panel" style="text-align:center"><div class="kick">No camera? Tap a Warehouse instead</div>
       <div class="tgts" id="scanRow" style="grid-template-columns:repeat(4,1fr)"></div>
       <p class="hint" id="scanMsg"></p></div>
     <button class="btn ghost" id="bScanBack">Back</button>
@@ -225,11 +256,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="pad" style="padding-bottom:calc(env(safe-area-inset-bottom) + 10px)"><button class="btn ghost" id="bNotesClose">Close</button></div>
 </section>
 
+<div id="gate"><div class="light"></div><div class="door l"></div><div class="door r"></div><div class="bolt"></div><div class="lock"></div>
+  <div class="gt" id="gateT">THE IRON GATE</div><div class="gs" id="gateS"></div></div>
 <div class="toast" id="toast"></div>
 <button id="tb" title="Test-bed settings">⚙</button>
 <div id="tbp">
   <h4>Test bed · not part of the game</h4>
-  <label>Your Warehouse <select id="tMe"><option>3</option><option>4</option></select></label>
+  <label>Your Warehouse <select id="tMe"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
   <label>Year <select id="tYr"><option value="4">Four (no Production Line yet)</option><option value="6" selected>Six (Production Line open)</option></select></label>
   <label>Time to act <select id="tLen"><option value="120">2 minutes (+15 s reveal)</option><option value="60">1 minute (+15 s reveal)</option><option value="30">30 seconds (quick)</option></select></label>
   <label>Your In-Hand card <select id="tIH"><option value="res">A Resource (Gold · Currency)</option><option value="theft">Theft</option><option value="esp">Espionage</option><option value="war">War</option></select></label>
@@ -238,8 +271,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:20 · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:35 · made-up cards · nothing is sent anywhere</div>
 
+<script src="jsQR.js"></script><!-- jsQR 1.4.0, Apache 2.0, github.com/cozmo/jsQR (licence: jsQR-LICENSE.txt) -->
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -315,7 +349,7 @@ function newGame(){
   $('bSwap').hidden = G.ind !== 'insu';
   $('callTxt').textContent = 'Two Calls before yours.'; $('bCalled').disabled = false;
   G.showP = { s: false, r: false, d: false }; document.querySelectorAll('.tg').forEach(b => b.classList.remove('on'));
-  renderChamber(); show('sCh'); try { localStorage.removeItem('ie-proto-call-v1'); } catch (e) {}
+  renderChamber(); show('sCh'); try { localStorage.removeItem('ie-proto-call-v2'); } catch (e) {}
 }
 const odd = n => n % 2 === 1;
 const canShipTo = w => w !== G.me && odd(w) !== odd(G.me);
@@ -392,16 +426,109 @@ $('bSwap').addEventListener('click', () => {
 });
 
 /* ---------- scanning in ---------- */
+/* ---------- the printed Order Passes open the Port: Pass N carries PASSES[N-1] in its address (#t=…) ---------- */
+const PASSES = ['YJJu1i17','Qy2j1Zf7','2pRVM83X','Q3WLzdvI','A8V78iTA','hVO5ffW4','726TXYc5','ZlRXJblh','8G8PxlUh','cB2IrHkl'];
+function passFrom(text){ const m = /[#&?]t=([A-Za-z0-9]+)/.exec(text || ''); const n = m ? PASSES.indexOf(m[1]) + 1 : 0; return n; }
+
+/* ---------- sound: built in the browser, no files ---------- */
+let AC = null;
+function ac(){ if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function noise(a, t, dur, f0, f1, q, gain){
+  const n = a.createBufferSource(), b = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  n.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dur);
+}
+function thud(a, t, f, dur, gain){
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur);
+}
+function clank(a, t, gain){ [523, 1187, 1873, 2711].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain / (i + 1), t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 - i * 0.15);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 1); }); }
+function creak(a, t, dur){
+  const o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(70, t + dur);
+  lfo.frequency.value = 23; lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
+  f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 6;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(a.destination); o.start(t); lfo.start(t); o.stop(t + dur); lfo.stop(t + dur);
+}
+function soundUnlock(){
+  const a = ac(); if (!a) return; const t = a.currentTime + 0.05;
+  noise(a, t, 0.35, 900, 300, 1.5, 0.5);          // the bolt drawn back
+  thud(a, t + 0.36, 55, 0.6, 0.9); noise(a, t + 0.36, 0.12, 3000, 1500, 0.8, 0.6); clank(a, t + 0.37, 0.25);   // CLUNK
+  creak(a, t + 0.9, 1.9);                         // the gate swings
+  thud(a, t + 2.9, 40, 0.7, 0.5);                 // and comes to rest
+}
+function soundRefuse(){ const a = ac(); if (!a) return; const t = a.currentTime + 0.02;
+  [0, 0.22].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 110; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.12, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18); o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + 0.2); });
+  thud(a, t, 70, 0.3, 0.6); }
+
+/* ---------- the Iron Gate ---------- */
+function ironGate(){
+  stopCam();
+  const g = $('gate'); g.className = 'on'; $('gateT').style.opacity = 1; $('gateS').textContent = 'Warehouse ' + G.me + ' · your Call';
+  soundUnlock(); if (navigator.vibrate) navigator.vibrate([40, 320, 160]);
+  setTimeout(() => g.classList.add('unbolt'), 380);
+  setTimeout(() => { g.classList.add('open'); $('gateS').textContent = 'The Port is open.'; }, 900);
+  setTimeout(() => { $('gateT').style.opacity = 0; }, 2300);
+  setTimeout(() => { g.className = ''; openPort(); }, 3300);
+}
+function refuse(msg){ soundRefuse(); if (navigator.vibrate) navigator.vibrate([200, 80, 200]); $('scanBad').textContent = msg; $('scanBad').hidden = false; }
+
+/* ---------- the camera ---------- */
+let camStream = null, camLoop = 0, camBusy = false, lastBad = 0;
+async function startCam(){
+  ac(); $('scanBad').hidden = true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { refuse('This browser cannot use the camera here. Tap a Warehouse below instead.'); return; }
+  try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch (e) { refuse('The camera was not allowed. Allow it in your browser settings, or tap a Warehouse below.'); return; }
+  const v = $('camV'); v.srcObject = camStream; await v.play().catch(() => {});
+  $('camBox').hidden = false; $('bCam').hidden = true; $('camMsg').textContent = "Hold your Warehouse's pass inside the frame.";
+  const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  const step = async () => {
+    if (!camStream) return;
+    if (!camBusy && v.readyState >= 2) {
+      camBusy = true; let text = null;
+      try {
+        if (det) { const r = await det.detect(v); if (r.length) text = r[0].rawValue; }
+        else if (window.jsQR) { const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth) || 480; cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }); if (r) text = r.data; }
+      } catch (e) {}
+      camBusy = false;
+      if (text) scanned(text);
+    }
+    camLoop = requestAnimationFrame(step);
+  };
+  step();
+}
+function stopCam(){ cancelAnimationFrame(camLoop); if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $('camBox').hidden = true; $('bCam').hidden = false; }
+function scanned(text){
+  if (!camStream) return;
+  const n = passFrom(text);
+  if (n === G.me) { ironGate(); return; }
+  if (Date.now() - lastBad < 2500) return; lastBad = Date.now();
+  if (!n) refuse('That code is not a Warehouse pass.');
+  else refuse('That is Warehouse ' + n + '’s pass, not yours. The Port stays shut.');
+}
+$('bCam').addEventListener('click', startCam);
+$('bCamStop').addEventListener('click', stopCam);
+
 function buildScan(){
+  $('scanBad').hidden = true;
   $('scanMsg').textContent = '';
   $('scanRow').innerHTML = Array.from({ length: N }, (_, i) => `<button data-w="${i + 1}">${i + 1}</button>`).join('');
 }
 $('scanRow').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const w = +b.dataset.w;
-  if (w !== G.me) { $('scanMsg').textContent = 'That is not your Warehouse. The Port stays shut.'; if (navigator.vibrate) navigator.vibrate(200); return; }
-  openPort();
+  ac();
+  if (w !== G.me) { $('scanMsg').textContent = ''; refuse('That is not your Warehouse. The Port stays shut.'); return; }
+  ironGate();
 });
-$('bScanBack').addEventListener('click', () => show('sCh'));
+$('bScanBack').addEventListener('click', () => { stopCam(); show('sCh'); });
 
 /* ---------- the Port ---------- */
 function openPort(){
@@ -603,7 +730,7 @@ $('tClose').addEventListener('click', () => $('tbp').classList.remove('on'));
 $('tGo').addEventListener('click', () => { clearInterval(G && G.timer); $('tbp').classList.remove('on'); ['spinBox', 'showBox', 'spyBox', 'swapBox'].forEach(i => $(i).classList.remove('on')); closeSheet(); $('sNotes').classList.remove('on'); newGame(); toast('New test: Warehouse ' + G.me); });
 
 /* ---------- reopen where the player left off ---------- */
-const KEY = 'ie-proto-call-v1';
+const KEY = 'ie-proto-call-v2';
 function save(){
   if (!G) return;
   const cur = [...document.querySelectorAll('.scr.on')].map(x => x.id).find(i => i !== 'sNotes') || 'sCh';
