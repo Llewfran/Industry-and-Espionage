@@ -410,7 +410,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.55';
+const REV = '0.56';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -754,7 +754,7 @@ function renderWatch(){
   if (!armed) msg = 'Tap below once so your phone may chime and stay awake. Keep this page open, phone unlocked.';
   else if (!ST) msg = 'On watch. Waiting for the Port clock.';
   else if (k.done) msg = 'The Decade is over. Go to the Port for the Great Reveal.';
-  else if (ST.paused) msg = 'The Chairman has paused the clock.';
+  else if (ST.paused) msg = 'The Port clock is paused.';
   else if (!k.open) msg = 'The year is not yet open. The Herald will open it.';
   else if (inPort) msg = 'You are In Port. Your time in Ironreach is running.';
   else if (k.before === 0) msg = ST.phase === 'settle' ? 'You are first this year. Go and stand at the Iron Gate.' : 'Your Call is next.';

@@ -4,6 +4,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Phones Rev 0.56 (14 Dec 2026)
+- Every armed phone now says "The Port clock is paused" (it said the Chairman had paused it), since the Herald can pause it too.
+- Tested on the bench during a running Call: the Herald's Pause froze the clock (100 s left stayed 100 s), Resume ran it on, Reset put the same player's Call back to its full two minutes, and Reset while paused restarts and stays paused.
+
 ## Year Clock 3.37 · Phones Rev 0.55 (14 Dec 2026): the Herald's controls
 - While a year runs, the Herald's phone (and no other) shows **Pause the clock** (it becomes **Resume the clock**, in red, while paused) and **Reset the last Call**.
 - Reset restarts the Call now in the Port from its full time (or the settling minute, if the year has just opened). A second tap within 5 s confirms; the first names whose Call it is. The Port clock posts "The Herald has restarted this Call".
