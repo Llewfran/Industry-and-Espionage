@@ -118,6 +118,19 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   color:#2a1606;background:linear-gradient(#f6dc96,#c99a45 45%,#8d5e1f);border:2px solid #3b210b;box-shadow:0 4px 14px #000}
 .confess{position:fixed;inset:0;z-index:38;background:rgba(10,5,2,.94);display:flex;align-items:center;justify-content:center;padding:20px}
 .confess[hidden]{display:none}
+.hmsg{position:fixed;inset:0;z-index:39;background:#120a05;display:flex;flex-direction:column}
+.hmsg[hidden]{display:none}
+.hmtop{padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;text-align:center}
+.hmtop .t{font:700 24px "Cinzel",serif;color:#f2d48a}
+.hmbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 12px;padding:18px 18px 28px;background:#f3e6c8;color:#2a1606;border:2px solid #6b4517;border-radius:10px;
+  font:21px/1.55 "Crimson Text",serif;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.hmbody p{margin:0 0 .8em}
+.hmfoot{display:flex;gap:10px;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.hmfoot .btn{flex:1}
+.procbar{position:fixed;left:0;right:0;top:0;z-index:37;display:flex;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background:#4a2a0c;color:#f2d48a;font:700 15px "Cinzel",serif;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.procbar[hidden]{display:none}
+.procbar b{font-size:22px}
 .confess>div{width:100%;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .confess textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:18px/1.4 "Crimson Text",serif;padding:12px;resize:vertical}
 .confess input{width:100%;min-height:52px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:20px "Crimson Text",serif;padding:0 12px}
@@ -254,10 +267,8 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <p class="how" id="wMsg"></p>
   <div class="facts" id="wFacts"><div><b id="fBefore">–</b><span id="fBeforeL">Calls before yours</span></div><div><b id="fLeft">10</b><span>Calls left in the Decade</span></div></div>
   <button class="btn" id="bArm">Begin the watch</button>
-  <button class="btn herald" id="bHerald" hidden>Herald · read the proclamation</button>
-  <button class="btn herald" id="bHOpen" hidden>Open the year</button>
-  <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Sources on the Port clock</button>
-  <button class="btn herald" id="bHAids" hidden>Herald · open The Code on every phone</button>
+  <button class="btn herald" id="bHStart" hidden>Start Year One</button>
+  <button class="textbtn" id="bHAgain" hidden>Herald · read the message again</button>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button></div>
   <div class="aidhead">Player Aids</div><div class="aidgrid" id="aidGrid"></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
@@ -326,14 +337,12 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="cnt" id="nmCnt">40 left</div>
   <div class="row"><button class="btn ghost" id="nmSkip">Not now</button><button class="btn" id="nmSave">This is my name</button></div>
 </div></div>
-<div class="confess" id="hPinBox" hidden><div>
-  <div class="kick">The Herald</div>
-  <div class="t" style="font-size:24px" id="hPinT">Open the year</div>
-  <p class="how">Enter the Herald's PIN code. The Port clock opens the year at once: the order is drawn and the settling minute begins.</p>
-  <input id="hPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="• • • •" style="text-align:center;letter-spacing:12px">
-  <div class="cnt" id="hPinMsg">&nbsp;</div>
-  <div class="row"><button class="btn ghost" id="hPinNo">Not yet</button><button class="btn" id="hPinGo">Open it</button></div>
-</div></div>
+<div class="hmsg" id="hMsg" hidden>
+  <div class="hmtop"><div class="kick" id="hmKick">Herald · before Year One</div><div class="t" id="hmTitle">The Welcome</div></div>
+  <div class="hmbody" id="hmBody"></div>
+  <div class="hmfoot"><button class="btn ghost" id="hmAgain">Start again</button><button class="btn" id="hmDone">Finish</button></div>
+</div>
+<div class="procbar" id="procBar" hidden><span>The Silent Procession</span><b id="procT">2:00</b></div>
 <div class="confess" id="confess" hidden><div>
   <div class="kick">For the Chairman alone</div>
   <div class="t" style="font-size:24px">A confession</div>
@@ -354,6 +363,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <script src="codex-reader.js?v=bb169ab77d"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
+<script src="herald-text.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -397,7 +407,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.53';
+const REV = '0.54';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -443,95 +453,93 @@ function onLink(m){
   if (m.t === 'state') onState(m);
   if (m.t === 'closed') portClosed();
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
-  if (m.t === 'heraldok' && m.dev === dev) heraldSent = true;
+  if (m.t === 'heraldok' && m.dev === dev) becameHerald();
+  if (m.t === 'hproc-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
-  if (m.t === 'hshow-r' && m.dev === dev) { landsOn = !!m.on; landsLabel(); return; }
-  if (m.t === 'haids-r' && m.dev === dev) { toast(m.ok ? 'Sent: every phone now has the whole of The Code' : 'The Port clock did not accept that: this phone is not the Herald\u2019s'); return; }
-  if (m.t === 'unherald' && m.dev === dev && isHerald()) { store.set('ie-herald', null); $('bHerald').hidden = true; info('The Herald\'s card has moved', 'Another phone has scanned the Herald\'s card, so the proclamations will show there now.'); }
+  if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another phone.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
     $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
 $('bNotice').addEventListener('click', () => { $('notice').hidden = true;
-  if ($('notice').dataset.k === 'info') { $('notice').dataset.k = ''; if (held()) { toWatch(); heraldCue(true); } return; }
+  if ($('notice').dataset.k === 'info') { $('notice').dataset.k = ''; if (held()) { toWatch(); heraldCue(); } return; }
   show('sScan'); renderPicker(); });
 /* a plain message that leaves the player where they were */
 function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.querySelector('.t').textContent = title; n.querySelector('.how').innerHTML = text; $('bNotice').textContent = btn || 'Understood'; n.hidden = false; }
 
 /* ---------- the Herald's phone ----------
-   The Herald scans the Herald's card after joining. From then on, when the Port clock waits on a proclamation
-   (before Years One, Two, Three, Five, Six and Ten, and at the end), this phone alone opens it to be read aloud.
-   The other phones receive each proclamation in The Code once the year it belongs to has opened, as before. */
-const isHerald = () => { const x = store.get('ie-herald'); return !!x && x.g === GAME; };
-let heraldSent = false;
-const CUE_CH = { 1: 'p1', 2: 'p2', 3: 'p3', 5: 'p4', 6: 'p5', 10: 'p6' };
-const CUE_PAGES = new Proxy({}, { get: (o, c) => window.CodexReader ? ((CodexReader.GROUP || {})[c] || []).concat(c === 'p1' ? (CodexReader.GROUP.pre || []).concat(...Object.values(CodexReader.GROUP)) : []) : [] });
-const CUE_NAME = { p1: 'Proclamation I · The Welcome', p2: 'Proclamation II · The Honour of the Pin', p3: 'Proclamation III · The Warning',
-  p4: 'Proclamation IV · Year Five', p5: 'Proclamation V · The Silent Procession', p6: 'Proclamation VI · Year Ten', p7: 'Proclamation VII · The Great Reveal' };
-const cueNow = () => !ST ? null : ST.phase === 'done' ? 'p7' : ST.phase === 'locked' ? (CUE_CH[ST.year] || null) : null;
-function heraldCue(fresh){
-  const canOpen = isHerald() && held() && ST && ST.phase === 'locked' && ST.year >= 2 && ST.year <= 10;
-  $('bHOpen').hidden = !canOpen; if (canOpen) $('bHOpen').textContent = 'Herald · open Year ' + WORDS[ST.year];
-  if (!canOpen && !$('hPinBox').hidden) $('hPinBox').hidden = true;
-  $('bHLands').hidden = !(isHerald() && held() && ST && ST.phase !== 'done' && ST.phase !== 'closed');
-  $('bHAids').hidden = true;   // every sheet is on every phone from the start
-  if (!isHerald() || !held()) { $('bHerald').hidden = true; return; }
-  // the Herald's Code on the Herald's phone starts with Before the Welcome
-  const pre = CUE_PAGES.pre, had0 = myPages();
-  if (pre.length && pre.some(p => !had0.includes(p))) { store.set(gkey('ie-pages'), Array.from(new Set(had0.concat(pre))).sort((a, b) => a - b)); setTimeout(keepPages, 800); renderWatch(); }
-  const c = cueNow(); $('bHerald').hidden = !c;
-  if (!c) return;
-  $('bHerald').textContent = 'Herald · read ' + CUE_NAME[c].split(' · ')[0];
-  const had = myPages(), add = CUE_PAGES[c].filter(p => !had.includes(p));
-  if (add.length) { store.set(gkey('ie-pages'), had.concat(add).sort((a, b) => a - b)); setTimeout(keepPages, 800); }
-  if (!$('notice').hidden || (!$('alarm').hidden && $('alarm').dataset.kind !== 'herald')) return;   // after the notice or another alarm is closed
-  const done = store.get(gkey('ie-hcue')) || [];
-  if (!done.includes(c)) {
-    done.push(c); store.set(gkey('ie-hcue'), done);
-    ALARMS.herald = { kick: 'Your cue, Herald', title: CUE_NAME[c].replace(' · ', '<br>'), cls: 'title', auto: 0, btn: 'Read it now',
-      text: c === 'p7' ? 'Read it aloud to the Chamber when the Chairman is ready. Then all pass the Iron Gate.'
-          : c === 'p1' ? 'When every Initiate has reported and the Chairman gives the nod, read it aloud to the Chamber.'
-          : 'Read it aloud to the Chamber. Then open the year with the Herald\'s PIN code, here or on the Port clock.' };
-    $('alarm').dataset.cue = c; alarm('herald');
-  }
+   The players choose their Herald; the Herald gives their Warehouse number on the Port clock, and the phone holding that
+   Warehouse becomes the Herald's (the clock names it in its state, as hdev). Before every year, and after Year Ten, this phone
+   alone opens the Herald's message (join/herald-text.js) to read aloud, at the Herald's own pace: Start again, or Finish.
+   Then one button starts the year (Year One included), or first the Silent Procession (before Year Six, and after Year Ten).
+   No PIN code: the phone is the Herald's. Once the year is started the button goes, and this phone is like every other. */
+const isHerald = () => !!ST && !!ST.hdev && ST.hdev === dev && !!held();
+const H_TEXT = () => window.HERALD_TEXT || {};
+const hKey = () => !ST ? null : ST.phase === 'locked' && ST.year >= 1 && ST.year <= 10 ? ST.year : ST.phase === 'done' ? 'reveal' : null;
+const hRead = () => store.get(gkey('ie-hread')) || [];
+let procEnd = 0, hWait = null;
+function becameHerald(){
+  if (store.get(gkey('ie-washerald'))) return;
+  store.set(gkey('ie-washerald'), true);
+  if (!ST || hKey() != null || !$('hMsg').hidden) return;   // between years the message itself says enough
+  info('You are the Herald', 'Before every year this phone will show you a message to read aloud to the Chamber, at your own pace. When you finish, a button here starts the year.', 'Very good');
 }
-const heraldRead = c => openCodex(c === 'p1' && myPages().some(p => CUE_PAGES.pre.includes(p)) ? 'pre' : c);   // the Welcome starts with Before the Welcome
-$('bHerald').addEventListener('click', () => { const c = cueNow(); if (c) heraldRead(c); });
-
-/* the Herald calls up "What each Land may hide" on the Port clock while reading the Welcome, and puts it away again */
-let landsOn = false;
-const landsLabel = () => { $('bHLands').textContent = landsOn ? 'Herald · put the Sources away' : 'Herald · show the Sources on the Port clock'; };
-$('bHLands').addEventListener('click', async () => { await linkReady; if (!LINK) { toast('Not linked to the Port'); return; } LINK.send({ t: 'hshow', dev, on: !landsOn }); landsOn = !landsOn; landsLabel(); });
-/* at the end of the Welcome the Herald sends Chamber & Port, Scoring and Sources to every phone (the Port clock adds it to its state) */
-$('bHAids').addEventListener('click', async () => { await linkReady; if (!LINK) { toast('Not linked to the Port'); return; } LINK.send({ t: 'haids', dev }); $('bHAids').disabled = true; toast('Sending the pages to every phone…'); setTimeout(() => { $('bHAids').disabled = false; }, 6000); });
-/* the Herald opens the year from this phone: the PIN code never leaves it, only a hash of it with a fresh nonce */
-let hNonce = null;
-$('bHOpen').addEventListener('click', () => { $('hPinT').textContent = 'Open Year ' + WORDS[ST.year]; $('hPin').value = ''; $('hPinMsg').innerHTML = '&nbsp;'; $('hPinBox').hidden = false; setTimeout(() => $('hPin').focus(), 50); });
-$('hPinNo').addEventListener('click', () => { $('hPinBox').hidden = true; });
-$('hPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('hPinGo').click(); });
-$('hPinGo').addEventListener('click', async () => {
-  const p = $('hPin').value.trim(); if (!/^\d{4}$/.test(p)) { $('hPinMsg').textContent = 'Four digits.'; return; }
-  hNonce = IE.Link.newId() + IE.Link.newId();
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(hNonce + '|' + p));
-  const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
-  await linkReady; if (!LINK) { $('hPinMsg').textContent = 'Not linked to the Port.'; return; }
-  $('hPinMsg').textContent = 'Asking the Port…'; $('hPinGo').disabled = true;
-  LINK.send({ t: 'hopen', dev, year: ST.year, nonce: hNonce, h });
-  setTimeout(() => { if ($('hPinGo').disabled) { $('hPinGo').disabled = false; $('hPinMsg').textContent = 'No answer from the Port. Try again, or use the Port clock.'; } }, 8000);
+function heraldMsg(key){
+  const t = H_TEXT()[key]; if (!t) return;
+  $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : 'Herald · before Year ' + WORDS[key];
+  $('hmTitle').textContent = t.title; $('hmBody').innerHTML = t.html; $('hmBody').scrollTop = 0; $('hMsg').hidden = false;
+}
+$('hmAgain').addEventListener('click', () => $('hmBody').scrollTo({ top: 0, behavior: 'smooth' }));
+$('hmDone').addEventListener('click', () => {
+  const k = $('hMsg').dataset.key; $('hMsg').hidden = true;
+  const r = hRead(); if (k && !r.includes(k)) { r.push(k); store.set(gkey('ie-hread'), r); }
+  if (!$('sWatch').classList.contains('on') && held()) toWatch();   // the Start button lives on the watch screen
+  heraldCue();
+});
+$('bHAgain').addEventListener('click', () => { const k = hKey(); if (k != null) { $('hMsg').dataset.key = String(k); heraldMsg(k); } });
+function heraldCue(){
+  // the Silent Procession, on every phone
+  if (ST && ST.procLeft > 0 && ST.procKey != null) procEnd = (stAt || Date.now()) + ST.procLeft * 1000; else procEnd = 0;
+  procBar();
+  const k = hKey(), mine = isHerald();
+  if (mine) becameHerald();
+  if (!mine || k == null) { $('bHStart').hidden = true; $('bHAgain').hidden = true; if (!mine) $('hMsg').hidden = true; return; }
+  const ks = String(k), t = H_TEXT()[k] || {}, read = hRead().includes(ks);
+  if (!read) {
+    if ($('hMsg').hidden || $('hMsg').dataset.key !== ks) { $('hMsg').dataset.key = ks; heraldMsg(k); softChime(false); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+    $('bHStart').hidden = true; $('bHAgain').hidden = true; return;
+  }
+  const procKey = t.proc ? (k === 'reveal' ? 'reveal' : k) : null, procDone = !!(ST.procDone || {})[procKey];
+  let label = null;
+  if (procKey && !procDone) label = procEnd > Date.now() ? null : 'Start the Silent Procession';
+  else if (k !== 'reveal') label = 'Start Year ' + WORDS[k];
+  $('bHStart').hidden = !label; if (label) $('bHStart').textContent = label;
+  $('bHStart').dataset.act = procKey && !procDone ? 'proc' : 'year';
+  $('bHAgain').hidden = false;
+}
+$('bHStart').addEventListener('click', async () => {
+  await linkReady; if (!LINK) { toast('Not linked to the Port'); return; }
+  const k = hKey(); if (k == null) return;
+  hWait = IE.Link.newId(); $('bHStart').disabled = true;
+  if ($('bHStart').dataset.act === 'proc') LINK.send({ t: 'hproc', dev, key: k, nonce: hWait });
+  else LINK.send({ t: 'hopen', dev, year: k, nonce: hWait });
+  setTimeout(() => { if ($('bHStart').disabled) { $('bHStart').disabled = false; toast('No answer from the Port clock. Try again.'); } }, 8000);
 });
 function heraldReply(m){
-  if (m.nonce !== hNonce) return; $('hPinGo').disabled = false; $('hPin').value = '';
-  if (m.ok) { $('hPinBox').hidden = true; toast('The year is open'); return; }
-  $('hPinMsg').textContent = { pin: 'That is not the Herald\'s PIN code.', wait: 'Too many tries. Wait half a minute.', notnow: 'The year cannot be opened from here now.', notherald: 'This phone no longer holds the Herald\'s card.' }[m.why] || 'Refused.';
+  if (m.nonce !== hWait) return; $('bHStart').disabled = false;
+  if (m.ok) { toast(m.t === 'hproc-r' ? 'The Silent Procession has begun' : 'The year has begun'); return; }
+  toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: 'Not now: the Port clock is not waiting for that.', proc: 'First the Silent Procession.', done: 'The Procession has already been walked.' }[m.why] || 'The Port clock refused.');
 }
+function procBar(){
+  const left = procEnd ? (procEnd - Date.now()) / 1000 : 0;
+  if (left <= 0) { $('procBar').hidden = true; return; }
+  const sec = Math.ceil(left); $('procT').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); $('procBar').hidden = false;
+}
+setInterval(() => { const was = !$('procBar').hidden; procBar(); if (was && $('procBar').hidden) heraldCue(); }, 500);
 function heraldScanned(){
-  if (!GAME) { info('First, the Port clock', 'This is the <b>Herald\'s card</b>. Scan the QR code on the <b>Port clock</b> (the Chamber Device) and your Order Pass first, then scan the Herald\'s card again.'); return; }
-  store.set('ie-herald', { g: GAME, at: Date.now() });
-  info('You are the Herald', 'When a proclamation is due, this phone will chime and open it for you to read aloud. Keep it to yourself until then: only your phone carries the proclamations.', 'Very good');
-  sendHerald();
+  info('The Herald is chosen at the Port clock', 'The Herald’s card is no longer used. When every Initiate has reported, the Herald taps <b>Add the Herald</b> on the Port clock and gives their Warehouse number.');
 }
-async function sendHerald(){ await linkReady; if (LINK && isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 }); }
 
 /* ---------- the player's name: asked once, after the fly-over; changeable later ---------- */
 const myName = () => store.get(gkey('ie-name'));
@@ -756,9 +764,9 @@ function onState(m){
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);
-    if (fresh && prevST) { alarm('title'); renderWatch(); heraldCue(fresh); return; }
+    if (fresh && prevST) { alarm('title'); renderWatch(); heraldCue(); return; }
   }
-  heraldCue(fresh);
+  heraldCue();
   if (fresh && prevST) {
     if (k.inPort && !before.inPort) alarm('enter');
     else if (before.inPort && !k.inPort) alarm('out');
@@ -792,7 +800,7 @@ function alarm(kind){
   try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
   clearTimeout(alarmTimer); if (a.auto) alarmTimer = setTimeout(() => $('alarm').hidden = true, a.auto*1000);
 }
-$('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); if (kind === 'herald') heraldRead($('alarm').dataset.cue); else setTimeout(() => heraldCue(true), 400); });
+$('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); setTimeout(heraldCue, 400); });
 let toastT = null;
 function toast(t){ $('toast').dataset.undo = ''; $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 6000); renderWatch(); }
 $('toast').addEventListener('click', () => { $('toast').hidden = true; if ($('toast').dataset.undo) { $('toast').dataset.undo = ''; undoRemove(); } else openCodex(); });
@@ -800,7 +808,6 @@ $('toast').addEventListener('click', () => { $('toast').hidden = true; if ($('to
 function stayAwake(){ IEAwake.start(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (armed) stayAwake(); hello(); } });
 const hello = () => { if (!LINK) return; LINK.send({ t: 'hello' });
-  if (isHerald() && !heraldSent) LINK.send({ t: 'herald', dev, seat: (held() || {}).seat || 0 });
   if (held() && myName() && !store.get(gkey('ie-name-sent'))) sendName(); };
 function toWatch(){ $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sWatch'); renderWatch(); hello();
   if (myName() == null && $('notice').hidden) setTimeout(askName, 600); else setTimeout(restoreView, 300); }

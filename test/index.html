@@ -40,7 +40,6 @@ h2 { font: 700 13px Georgia, serif; letter-spacing: .2em; text-transform: upperc
   <button class="main" id="bJoinAll" title="Every test phone opens the Port clock's join link and its own Order Pass">Join all phones</button>
   <label>Phones <select id="nPhones"></select></label>
   <label>Phone size <select id="zoom"><option value=".42">small</option><option value=".55" selected>medium</option><option value=".7">large</option></select></label>
-  <button id="bHerald" title="The Herald scans the Herald's card on their phone">Herald's card →</button><select id="hSeat"></select>
   <button id="bReset" title="Forget every test game, phone and Chairman's device in this browser">Reset everything</button>
   <span class="status" id="st"></span>
 </header>
@@ -58,7 +57,7 @@ h2 { font: 700 13px Georgia, serif; letter-spacing: .2em; text-transform: upperc
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const PASSES = IE.PASSES, HERALD = IE.HERALD;
+const PASSES = IE.PASSES;   // the Herald is added on the Port clock (Add the Herald), by Warehouse number
 const CLOCK = { w: 1280, h: 800 }, CHAIR = { w: 430, h: 900 }, PHONE = { w: 390, h: 844 };
 const url = (path, bench, hash) => new URL(path, location.href).href.split('#')[0] + '?bench=' + bench + (hash ? '#' + hash : '');
 let zoom = +$('zoom').value;
@@ -94,7 +93,6 @@ function drawPhones(){
   const want = +$('nPhones').value, box = $('phones');
   while (box.children.length > want) box.lastElementChild.remove();
   for (let n = box.children.length + 1; n <= want; n++) box.appendChild(phoneCard(n));
-  $('hSeat').innerHTML = Array.from({ length: want }, (_, i) => `<option value="${i + 1}">on phone ${i + 1}</option>`).join('');
 }
 function frameOf(n){ return document.querySelector(`.dev[data-n="${n}"] iframe`); }
 function join(n){
@@ -138,7 +136,6 @@ document.addEventListener('click', e => {
 });
 $('bJoinAll').addEventListener('click', () => { const S = decade(); if (!S.game) return say('Set up a Decade on the Port clock first: the phones need its join link.');
   Array.from($('phones').children).forEach((c, i) => setTimeout(() => join(+c.dataset.n), i * 350)); say('Joining every phone…'); });
-$('bHerald').addEventListener('click', () => { const n = +$('hSeat').value; frameOf(n).src = url('../join/', 'p' + n, 'h=' + HERALD); say('Phone ' + n + ' scanned the Herald\'s card.'); });
 $('bReset').addEventListener('click', () => {
   if (!confirm('Forget every test game, test phone and test Chairman\'s device in this browser? A real game on this computer is not touched.')) return;
   Object.keys(localStorage).filter(k => k.startsWith('bench-')).forEach(k => localStorage.removeItem(k));

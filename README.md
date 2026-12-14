@@ -32,7 +32,7 @@ A single web page that runs the rhythm of the Decade on the Chamber's Chamber De
 - **Order of Access**: a new random order is drawn each year, Year One included.
 - **Call timer**: adjustable length (default 3:00). At 30 seconds a bell sounds and the next Warehouse number flashes on screen.
 - **End of year**: the clock stops and waits. Only the Chairman's 4-digit PIN code opens the next year. A phone remote will replace the PIN code later.
-- **Herald's cues**: each locked screen shows which proclamation the Herald reads before that year opens (Welcome, Honour of the Pin, Warning, Year Five, Silent Procession, Year Ten, Great Reveal).
+- **The Herald**: chosen by the players and added on the clock (*Add the Herald*, by Warehouse number, in private) while Year One awaits. Before every year, and after Year Ten, the Herald's phone shows a message to read aloud (`join/herald-text.js`), then starts the year, or first the two-minute Silent Procession (before Year Six, after Year Ten). *Reload the Herald* (small, foot of the clock) moves it.
 - **Chairman's controls** (gear button, PIN code): pause, +30 seconds, next Call, restart Call, change Call length, end the year, start a new Decade.
 - Keeps the screen awake where the browser allows, and survives a reload.
 
@@ -44,7 +44,7 @@ A single web page that runs the rhythm of the Decade on the Chamber's Chamber De
 
 Open `https://llewfran.github.io/Industry-and-Espionage/test/` on a computer (Chrome, Edge or Safari). One page holds the Port clock, the Chairman's device and four to ten phones, side by side. They talk to each other inside that browser (no internet relay), and each keeps its own test data apart, so a test never touches a real game saved on the same computer.
 
-1. On the Port clock: choose the Chairman's PIN, set the number of Industrialists and the Herald's PIN, then **Seal the clock**.
+1. On the Port clock: choose the Chairman's PIN, set the number of Industrialists, then **Seal the clock**. When the phones have joined, **Add the Herald** on the clock and pick a phone's Warehouse number.
 2. Press **Join all phones**: each phone joins with its own Order Pass (phone 1 = Warehouse 1, and so on).
 3. Press **Pair** above the Chairman's device and enter the Chairman's PIN there.
 4. Play. Each phone has **Join**, **Reload** (as when a phone drops the page while asleep), **Screen off/on**, **Close app/Reopen app**, **Show Pass** (at the Iron Gate, on the Chairman's device) and **Clear** (as if it had never joined). **Herald's card** makes one phone the Herald's. **Reset everything** forgets every test game, phone and Chairman's device in this browser.

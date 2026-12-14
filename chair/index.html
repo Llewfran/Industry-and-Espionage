@@ -192,7 +192,7 @@ details p{padding:0 14px 12px}
 
   <!-- THE CALL -->
   <section class="tab on" id="tabPort">
-    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five Sweep and Proclamation V: lead every Industrialist into the Port for one minute.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
+    <div class="box procban" id="procBan" hidden><h3>The Silent Procession</h3><p class="muted">After the Year Five Sweep and Proclamation V: lead every Industrialist into the Port for two minutes.</p><button class="btn wide" id="procOpen1">The Procession timer</button></div>
     <div class="box">
       <h3>In Port</h3>
       <div class="row" style="justify-content:space-between"><div class="big" id="pSeat">–</div><label class="muted"><input type="checkbox" id="pFollow" checked> Follow the clock</label></div>
@@ -218,7 +218,7 @@ details p{padding:0 14px 12px}
     </div>
     <p class="muted" style="margin-top:10px" id="kNote"></p>
     <div class="box" style="margin-top:14px"><h3>The Silent Procession</h3>
-      <p class="muted">Between Year Five and Year Six. Everyone enters the Port and stands in silence for one minute, looking at the Production Lines. Notes may be taken; nothing is touched. A whistle starts it and a whistle ends it.</p>
+      <p class="muted">Between Year Five and Year Six. Everyone enters the Port and stands in silence for two minutes, looking at the Production Lines. Notes may be taken; nothing is touched. A whistle starts it and a whistle ends it.</p>
       <button class="btn wide" id="procOpen2">The Procession timer</button></div>
     <div class="box"><h3>Port gossip</h3>
       <p class="muted">Shown in the Chamber on the Port clock and on every phone. Set the theme, the pace, the excitement. Never a secret: no numbers, no names, no Industries.</p>
@@ -266,7 +266,7 @@ details p{padding:0 14px 12px}
 <div class="prompt" id="oProc" hidden>
   <div class="kick" style="font:700 12px Cinzel,serif;letter-spacing:.3em;color:#c9973f;margin-top:10px">Between Year Five and Year Six</div>
   <h2 style="font:700 26px Cinzel,serif;color:#f2d48a;margin:4px 0">The Silent Procession</h2>
-  <p class="muted" id="procHow" style="max-width:420px">When everyone stands inside the Port, blow the whistle. They look in silence for one minute; notes may be taken; nothing is touched. At the whistle they return to the Chamber.</p>
+  <p class="muted" id="procHow" style="max-width:420px">When everyone stands inside the Port, blow the whistle. They look in silence for two minutes; notes may be taken; nothing is touched. At the whistle they return to the Chamber.</p>
   <div class="procdial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#3a2610" stroke-width="12"/><circle id="procArc" cx="100" cy="100" r="88" fill="none" stroke="#e9c46a" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="0"/></svg><div id="procT">1:00</div></div>
   <p id="procSay" style="font:italic 18px 'Crimson Text',serif;color:#f3e3bd;min-height:26px"></p>
   <div class="row" id="procAdj" style="gap:8px"><button class="btn ghost" id="procLess">−15 s</button><button class="btn ghost" id="procMore">+15 s</button></div>
@@ -452,7 +452,7 @@ function render(){
   const y = year();
   $('tYear').textContent = ST ? (ST.phase === 'done' ? 'The Decade is over' : 'Year ' + WORDS[y]) : 'The Chairman';
   let st = relayProblem ? '⚠ ' + relayProblem : !live ? 'Reaching the clock…' : !ST ? 'Waiting for the clock' : ST.paused ? 'Paused' : ST.phase === 'settle' ? 'Settling · first: ' + (ST.order || [])[0]
-    : ST.phase === 'call' ? 'In Port: ' + ST.inPort + (ST.idx < ST.players - 1 ? ' · next: ' + ST.order[ST.idx + 1] : ' · last Call') : ST.phase === 'locked' ? (ST.year === 1 ? 'Year One waits for you to open it' : 'Waiting for the Herald to open the year') : '';
+    : ST.phase === 'call' ? 'In Port: ' + ST.inPort + (ST.idx < ST.players - 1 ? ' · next: ' + ST.order[ST.idx + 1] : ' · last Call') : ST.phase === 'locked' ? 'Waiting for the Herald to start Year ' + WORDS[ST.year] : '';
   $('tStat').textContent = st;
   const open = ST && (ST.phase === 'call' || ST.phase === 'settle');
   $('tCd').textContent = open ? fmt(leftNow()) : '–'; $('tCd').classList.toggle('late', open && ST.phase === 'call' && leftNow() <= 30);
@@ -656,8 +656,8 @@ function whistle(len){
   const bp = a.createBiquadFilter(), ng = a.createGain(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.8; ng.gain.value = 0.07; n.buffer = b; n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t + L + 0.05);
   lfo.start(t); lfo.stop(t + L + 0.05);
 }
-/* ---------- the Silent Procession: one minute in the Port, a whistle to begin and a whistle to end ---------- */
-let procSec = 60, procEnd = 0, procTimer = null;
+/* ---------- the Silent Procession: two minutes in the Port, a whistle to begin and a whistle to end ---------- */
+let procSec = 120, procEnd = 0, procTimer = null;
 function procDraw(left){
   const sec = Math.max(0, Math.ceil(left)); $('procT').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   $('procArc').setAttribute('stroke-dashoffset', String(553 * (1 - Math.max(0, left) / procSec)));
@@ -856,7 +856,7 @@ function renderReveal(){
     <div class="box"><h3>3 · In the Chamber: the Iron Pacts</h3><p class="muted">${lined && counted ? 'Return to the Chamber to call the second Procession. Before anyone rises: “Industrialists. Declare your Iron Pacts.” Record them on the Pacts page, then close the ledger.' : 'When every Production Line is recorded and every Warehouse counted.'}</p>
       <div>${P.length ? P.map(p => `<div class="pact"><b>${p.a}</b><span class="t">&amp;</span><b>${p.b}</b></div>`).join('') : '<p class="muted">No Iron Pacts yet.</p>'}</div>
       ${r.closed ? '<p class="t" style="margin-top:8px">✓ The ledger is closed.</p>' : `<div class="row" style="margin-top:12px"><button class="btn ghost" id="rvToPacts">Pacts page</button><button class="btn" id="rvClose" ${lined && counted ? '' : 'disabled'}>Close the ledger</button></div>`}</div>
-    <div class="box"><h3>4 · The second Silent Procession</h3><p class="muted">“Rise.” Lead everyone into the Port for one minute: every Production Line face up where it lies, Warehouses closed, no Industries. Silence, hands at rest, notes allowed, no photographs. Then back to the Chamber for the Herald's address.</p>
+    <div class="box"><h3>4 · The second Silent Procession</h3><p class="muted">“Rise.” Lead everyone into the Port for two minutes: every Production Line face up where it lies, Warehouses closed, no Industries. Silence, hands at rest, notes allowed, no photographs. Then back to the Chamber for the Herald's address.</p>
       <button class="btn wide" style="margin-top:10px" id="rvProc" ${r.closed ? '' : 'disabled'}>The Procession timer</button></div>
     <div class="box"><h3>5 · The scores</h3><p class="muted">${counted && r.closed ? 'Every Warehouse is counted and the ledger is closed.' : 'When every Warehouse is counted and the ledger is closed.'}</p>
       <button class="btn" style="margin-top:10px;width:100%" id="rvScore" ${counted && r.closed ? '' : 'disabled'}>Score the Decade</button></div>`;
@@ -1024,7 +1024,7 @@ const RULES = [
   ['Essentials', 'An Industry\'s Essentials are Resources and Developments, not cards: one card can fill two, and a card can fill an Essential and score. They may lie anywhere in its Production Line, in any order. All present: +1. Any missing: the Industry scores 0 and its Iron Pact fails.'],
   ['The Pawnbroker', 'Scores 1 for every card it holds (Warehouse + Production Line) from the fourth on: every card minus 3. Force Majeure is not counted, and the Force Majeure penalties apply (Theft −1, War −2, Depression −3). Like everyone it must lay its legal cards in Year Five; from Year Six it may choose not to lay. No Trade Block partner.'],
   ['The Detective Agency', 'In its Year Ten Call it names, privately to you, the Industry of every other Warehouse (the Philanthropist and Insurance included); record them in the Port tab. Each right name: 4p 6, 5p 5, 6p 5, 7p 4, 8p 4, 9p 3, 10p 3. Each wrong name −1. Every name right: it wins outright. It may use Espionage, suffers Force Majeure and must lay a legal Production Line (a year with no legal card: none laid, no penalty). No Trade Block partner.'],
-  ['The Great Reveal', 'P6: after the last Year Ten Call the Industrialists wait in the Chamber. Alone in the Port you turn and record every Production Line (the Industrial Wonder by its Year Nine Source sequence) and count every Warehouse. Return to the Chamber: the Iron Pact handshakes there. Then the second Silent Procession: one minute, every Production Line face up, no Industries. Back in the Chamber the Herald\'s address; then the Decade in Review and the Formal Register on the Chamber Device.'],
+  ['The Great Reveal', 'P6: after the last Year Ten Call the Industrialists wait in the Chamber. Alone in the Port you turn and record every Production Line (the Industrial Wonder by its Year Nine Source sequence) and count every Warehouse. Return to the Chamber: the Iron Pact handshakes there. Then the second Silent Procession: two minutes, every Production Line face up, no Industries. Back in the Chamber the Herald\'s address; then the Decade in Review and the Formal Register on the Chamber Device.'],
   ['Theft', 'Played during Ship Through, from hand or their own Landside, onto one opposite-parity Landside. They take one card blind (by its Source); it goes to their own Landside, usable next year. On an empty Landside nothing is stolen. The victim may play it on their own turn; if their turn has passed, it goes into their Warehouse at the Sweep. Stuck in a Warehouse: −1.'],
   ['Espionage', 'Played from hand on their own turn, before Ship Through, by showing it to you. They see one other Warehouse\'s Landside or Production Line face side. Then it is discarded into their own Warehouse, where it stays (a card for the Philanthropist; not counted by the Pawnbroker). Stuck in a Warehouse: no penalty.'],
   ['FIRE!', 'Arrives only as the end-of-Call draw. It is their In-Hand card for the year: at their next Call they show it and it goes into the Warehouse. It can never be shipped. No points penalty.'],
@@ -1038,7 +1038,7 @@ const RULES = [
   ['Counsel', 'You answer rule questions only in the Chamber, with every Industrialist present, for all to hear: “Is this allowed?”, never “Is this wise?” In the Port you are silent: no private clarification. The Herald reads and opens years; the Herald never explains or rules.'],
   ['Conduct in the Chamber', 'Players may show their In-Hand card and their stock records (app or notes), and claim anything about their Warehouse or Industry, true or false. No photography of any cards, Production Lines, app, texts or notes, at any time. Nobody tampers with the Chamber Device, your device or another player\'s device. The Industry card stays in its Warehouse all Decade.'],
   ['A Call', 'Five steps: Ship Through (Landside and In-Hand cards), finished before the Warehouse opens; open the Warehouse and Dispatch up to two; lay cards (from Year Five); close the Warehouse; receive the In-Hand card from you and exit. Shipments are final.'],
-  ['The Silent Procession', 'Everyone stands in the Port for one minute (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone. A second Procession, every Production Line face up and no Industries, comes at the Great Reveal.'],
+  ['The Silent Procession', 'Everyone stands in the Port for two minutes (the Procession timer, Clock tab): silence, hands at rest, notes allowed, no photographs. An offender is sent back alone. A second Procession, every Production Line face up and no Industries, comes at the Great Reveal.'],
   ['Iron Pacts', 'In the Chamber, when you return from the private count. One binding handshake each, open declarations in any order until you close the ledger. Both partners receive the combined total after Force Majeure cards; if either is at 0, both score 0.'],
   ['The Brass Torch', 'Iron Pact partners at the top share it. An individual beats an equal Pact. Individuals tied: fewest cards (Warehouse + Production Line), then a show of hands by the others; you do not vote.']];
 /* signing out: tell the clock to release this device, then forget everything on it */

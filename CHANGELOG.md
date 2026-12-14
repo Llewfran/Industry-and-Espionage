@@ -4,6 +4,15 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.36 · Phones Rev 0.54 (14 Dec 2026): the new Herald
+- **The players choose their Herald.** No Herald's card, no QR code, no PIN code. While the Port clock shows *Year One awaits*, once every Initiate has reported, **Add the Herald**: the Herald gives their Warehouse number in private (everyone else looks away) and the phone holding that Warehouse becomes the Herald's for the Decade. The clock shows only *The Herald is ready*.
+- **A message before every year, and after Year Ten**, on the Herald's phone alone (`join/herald-text.js`, drafts to be written with the designer): a scrolling parchment page to read aloud at the Herald's own pace, **Start again** or **Finish**. Then one button: **Start Year One** (Two, Three…). The year starts at once; the button goes, and the Herald's phone is like every other until the next year. *Read the message again* stays beside the button until then.
+- **The Silent Procession is two minutes** and is started from the Herald's phone: before Year Six (after its message; Year Six can start only once the Procession is over) and after Year Ten. The Port clock shows the countdown full screen with a gate sound at each end; every phone shows a Procession bar.
+- **Reload the Herald**: a small button at the foot of the clock's waiting and Great Reveal screens, to move the Herald to another Warehouse or a replacement phone. If the Herald's Warehouse is re-scanned on a new phone, the Herald moves with it.
+- The Chairman no longer opens Year One; the Herald's PIN code is gone from setup; the Herald's old buttons (proclamations, Sources on the clock, The Code to every phone) are gone. The Chairman's Procession timer defaults to two minutes.
+- Phones that reconnect together get the clock's state too (a burst of hellos gets one more state at its end).
+- Test bench: the Herald's card button removed (use Add the Herald on the bench's Port clock).
+
 ## Phones Rev 0.53 (14 Dec 2026)
 - The demo (`join/#demo`) goes on past the fly-over: a **Player Aids** button opens every Player Aid as a player sees it, The Industries included, scored for the number of Initiates chosen in the demo. Back to your Warehouse flies again; Start over returns to the invitation.
 
