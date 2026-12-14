@@ -291,6 +291,12 @@ body.dial-gauge .steam{display:block}
 .steam i:nth-child(2){--dx:-22px}.steam i:nth-child(3){--dx:6px}
 .seg{display:flex;border:2px solid #6b4517;border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:48px;padding:0 16px;font-size:15px;background:rgba(255,248,230,.5);color:#3b210b;box-shadow:none}
+.inddeal{grid-column:1/-1;margin-top:4px}
+.inddeal .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.inddeal figure{margin:0;width:74px;text-align:center;font:600 12px/1.15 "Crimson Text",serif;color:#3b210b}
+.inddeal img{width:74px;border-radius:6px;box-shadow:0 2px 6px rgba(40,20,5,.45);display:block;margin-bottom:3px}
+.inddeal .how{font:italic 15px/1.35 "Crimson Text",serif;color:#5a3a1a;text-align:center;margin:4px 0}
+.inddeal .redraw{min-height:38px;font-size:14px;padding:0 14px}
 .seg button.on{background:linear-gradient(180deg,#f6dc96,#c99a45 50%,#8d5e1f);color:#2a1606}
 @media (prefers-reduced-motion:reduce){.warn .steam i{animation:none}}
 
@@ -406,6 +412,11 @@ body.dial-gauge .steam{display:block}
     <p class="sub" style="color:#5a3a1a;margin:6px auto 8px">Set before the Welcome.</p>
     <div class="field"><label>Initiates<small>Warehouses in play, 4 to 10</small></label>
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
+    <div class="field" style="flex-wrap:wrap"><label>Gameplay<small id="playNote">With the printed cards and Warehouses</small></label>
+      <div class="seg"><button data-play="physical">Physical</button><button data-play="virtual">Virtual</button></div></div>
+    <div class="field" style="flex-wrap:wrap"><label>Industries<small id="indNote"></small></label>
+      <div class="seg"><button data-ind="basic">Basic</button><button data-ind="balanced">Balanced</button><button data-ind="advanced">Advanced</button></div>
+      <div class="inddeal" id="indDeal"></div></div>
     <div class="field" style="flex-wrap:wrap"><label>Pace of the Calls<small>Set for each year (warning tone 30 seconds before the end). A year's Calls can be changed during play from the clock's controls</small></label>
       <div class="seg" id="paceSeg"><button data-pace="relaxed">Relaxed</button><button data-pace="standard">Standard</button><button data-pace="brisk">Brisk</button></div>
       <div id="paceTbl" class="pacetbl"></div></div>
@@ -667,7 +678,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.40';
+const REV = '3.41';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -893,12 +904,56 @@ const YEAR_CALL = [0, 120, 105, 90, 90, 180, 90, 90, 90, 105, 75];
 function presetCall(y){ const b = YEAR_CALL[Math.min(10, Math.max(1, y))], p = S.pace || 'standard';
   return b + (p === 'relaxed' ? 15 : p === 'brisk' && y !== 1 && y !== 5 ? -15 : 0); }
 const settleFor = y => S.settleSec > 0 ? S.settleSec + (y === 1 ? 60 : 0) : 0;
+/* ---------- Gameplay and Industries (Game Setup) ----------
+   Physical: the printed cards. Virtual: the app deals everything (being built; placeholder for now).
+   Basic: the Industries with short Essentials that score from one Resource. Balanced: being playtested.
+   Advanced: every Industry, with Advanced ones by table size (1 at 4–6, 2 at 7–8, 3 at 9–10).
+   For physical play the clock draws tonight's Industry cards; whoever sets up shuffles them face down and deals one per Warehouse. */
+const IND = {
+  banking: ['Banking', 'banking'], cruise: ['Cruise Lines', 'cruise'], retail: ['Food Retail', 'retail'], hotels: ['Hotels', 'hotels'],
+  fashion: ['Fashion', 'fashion'], politics: ['Politics', 'politics'], oil: ['Oil & Gas', 'oil'], property: ['Property Development', 'property'],
+  news: ['Newspapers', 'news'], weapons: ['Weapons Manufacture', 'weapons'], trade: ['International Trade', 'trade'], wonder: ['Industrial Wonder', 'wonder'],
+  phil: ['Philanthropist', 'phil'], insurance: ['Insurance', 'insurance'], pawn: ['Pawnbroker', 'pawn'], det: ['Detective Agency', 'det'] };
+const BASIC = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics', 'oil', 'property'];
+const STANDARD = BASIC.concat(['news', 'weapons']), SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
+const advCount = n => n >= 9 ? 3 : n >= 7 ? 2 : 1;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function drawInds(){
+  const n = S.players, mode = S.indMode || 'advanced';
+  let pick;
+  if (mode === 'basic') pick = shuffle(BASIC).slice(0, Math.min(n, BASIC.length));
+  else {
+    const base = STANDARD.concat(n >= 7 ? SEVEN : []);
+    const adv = mode === 'advanced' ? shuffle(ADV).slice(0, advCount(n)) : [];
+    pick = adv.concat(shuffle(base).slice(0, n - adv.length));
+  }
+  S.inds = shuffle(pick); S.indsFor = mode + ':' + n; save(); renderInds();
+}
+function renderInds(){
+  const n = S.players, mode = S.indMode || 'advanced';
+  document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
+  document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
+  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps the Warehouses. Being built: for now the clock runs the physical game' : 'With the printed cards and Warehouses';
+  $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. Up to 8 Initiates'
+    : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
+    : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 4–6, 2 at 7–8, 3 at 9–10)';
+  if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC.length) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
+  const d = $('indDeal');
+  if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
+  d.innerHTML = '<p class="how">Tonight’s Industry cards: shuffle these ' + n + ' face down and deal one into each Warehouse. Return the rest to the box unseen.</p>'
+    + '<div class="row">' + S.inds.map(k => `<figure><img alt="" src="../join/codex/img/i_${IND[k][1]}.jpg">${IND[k][0].replace('&', '&amp;')}</figure>`).join('') + '</div>'
+    + '<div class="row"><button class="ghost redraw" id="bRedraw" type="button">Draw again</button></div>';
+  $('bRedraw').onclick = drawInds;
+}
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; save(); renderInds(); }));
+document.querySelectorAll('[data-ind]').forEach(b => b.addEventListener('click', () => { S.indMode = b.dataset.ind; save(); renderInds(); }));
 function renderPace(){
   document.querySelectorAll('[data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === (S.pace || 'standard')));
   $('paceTbl').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(y => `<span><i>${WORDS[y]}</i><b>${fmt(presetCall(y))}</b></span>`).join('');
 }
 document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
 function renderSetup(){
+  renderInds();
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;

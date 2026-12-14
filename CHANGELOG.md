@@ -4,6 +4,14 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.41 (14 Dec 2026): Gameplay and Industries on Game Setup
+- **Gameplay: Physical or Virtual.** Physical is the game as played, with the printed cards and Warehouses. Virtual (the app deals the cards and keeps the Warehouses) is a placeholder while it is built; for now the clock runs the physical game either way.
+- **Industries: Basic, Balanced or Advanced** (Advanced replaces "Competitive").
+  - **Basic:** the Industries with short Essentials that score from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. Up to 8 Initiates (greyed out at 9–10).
+  - **Balanced:** being playtested; until then it deals the usual Industries (the ten Standard, with International Trade and the Industrial Wonder at 7 or more).
+  - **Advanced:** every Industry, with Advanced Industries by table size: 1 at 4–6 Initiates, 2 at 7–8, 3 at 9–10.
+- **Tonight's Industry cards (physical play):** the clock draws exactly one per Warehouse by those rules and shows the cards; whoever sets up shuffles them face down, deals one into each Warehouse and returns the rest to the box unseen. **Draw again** redraws. They redraw by themselves when the number of Initiates or the mode changes.
+
 ## Year Clock 3.40 (14 Dec 2026): Game Setup
 - The first page is **Game Setup**, set before the Welcome. No Chairman and no PIN on it: the PIN field is gone, a PIN kept from an earlier game is cleared, and the clock's controls open freely.
 
