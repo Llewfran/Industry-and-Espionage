@@ -8,6 +8,8 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 - The In-Hand card shows as a card at the foot of the Landsides (tap it to place it), not just its name.
 - Card codes are SOURCE-RESOURCE-DEVELOPMENT (A-Go-c, S-Tr-m); Stranger Cards SOURCE-XX (U-FI, V-BT); face down, the Source alone (W6 A). The code keyboard joins them with hyphens as you tap.
 - **Note my whole Warehouse**: one push notes every card in it on one line, with the year.
+- **The changeover:** 15 s after a Call ends before the next Industrialist may enter. The In-Hand card stays on screen through the locked 15 s and the changeover ("Your Call ends in 8 s · then 15 s to close your card and leave"; "Changeover · the next Industrialist enters in 10 s"), then the phone returns to the Chamber by itself.
+- **Reopens where it was:** closing the phone or reloading brings back the same screen and step, the Port included, with the time that is really left (the timer runs on the clock's time, not the phone's).
 - From your Warehouse, the action is **Dispatch** (the button reads *Dispatch to…*), not ship; Ship Through stays for the Landside.
 - The Note Pad: × deletes a line; **Clear the whole page** (tap twice). Codes never break across lines.
 

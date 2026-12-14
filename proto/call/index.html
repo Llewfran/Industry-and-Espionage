@@ -190,6 +190,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="kick">The Port is closed · your In-Hand card</div>
   <div class="spin"><div class="flip" id="flip"><div class="ff"></div><div class="fb"></div></div></div>
   <p class="sub" style="text-align:center;margin:0">Carry it to the Chamber. It stays hidden there until you choose to show it.</p>
+  <p id="spinT" style="text-align:center;margin:0;font:700 15px Cinzel,serif;color:#f2d48a"></p>
   <button class="btn" id="bLeave" style="max-width:340px">Leave the Port</button>
 </div>
 <div class="full" id="showBox"><div class="kick">Shown by Warehouse ?</div><div id="showCard"></div><p class="sub" id="showTxt"></p><button class="btn ghost" id="bShowDone" style="max-width:340px">Done</button></div>
@@ -295,7 +296,7 @@ function newGame(){
   $('bSwap').hidden = G.ind !== 'insu';
   $('callTxt').textContent = 'Two Calls before yours.'; $('bCalled').disabled = false;
   G.showP = { s: false, r: false, d: false }; document.querySelectorAll('.tg').forEach(b => b.classList.remove('on'));
-  renderChamber(); show('sCh');
+  renderChamber(); show('sCh'); try { localStorage.removeItem('ie-proto-call-v1'); } catch (e) {}
 }
 const odd = n => n % 2 === 1;
 const canShipTo = w => w !== G.me && odd(w) !== odd(G.me);
@@ -367,8 +368,15 @@ function openPort(){
   renderLand(); show('sPort'); tick();
   clearInterval(G.timer); G.timer = setInterval(tick, 250);
 }
+const GAP = 15;   // the changeover: 15 s after a Call ends before the next Industrialist may enter
 function tick(){
   const left = Math.max(0, G.len - (Date.now() - G.t0) / 1000); G.left = left;
+  if (G.phase === 'locked') {
+    const past = (Date.now() - G.t0) / 1000 - G.len;   // seconds since the Call ended
+    $('spinT').textContent = left > 0 ? 'Your Call ends in ' + Math.ceil(left) + ' s · then ' + GAP + ' s to close your card and leave'
+      : 'Changeover · the next Industrialist enters in ' + Math.max(0, Math.ceil(GAP - past)) + ' s';
+    if (left <= 0 && past >= GAP) { leavePort(true); return; }
+  }
   const s = Math.ceil(left); $('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   $('time').classList.toggle('warn', left <= 30); $('progI').style.width = (left / G.len * 100) + '%';
   if (left <= 15 && G.phase !== 'locked') lockPort();
@@ -417,7 +425,7 @@ function landCard(c, w){
     ${fire ? '' : '<button class="btn" id="shp">Ship Through to…</button>'}
     <button class="btn ghost" id="nt">Note it (${code(c, true)})</button><button class="btn ghost" id="shX">Leave it here</button>`);
   $('shC').appendChild(cardEl(c, { w: 130 }));
-  if (!fire) $('shp').onclick = () => targets(t => { G.land[G.me] = G.land[G.me].filter(x => x !== c); G.land[t].push(c); G.placed[c.id] = 1; toast(title(c) + ' shipped to Warehouse ' + t); renderLand(); }, 'Ship Through: ' + title(c));
+  if (!fire) $('shp').onclick = () => targets(t => { G.land[G.me] = G.land[G.me].filter(x => x.id !== c.id); G.land[t].push(c); G.placed[c.id] = 1; toast(title(c) + ' shipped to Warehouse ' + t); renderLand(); }, 'Ship Through: ' + title(c));
   $('nt').onclick = () => { note(code(c, true) + ' (my Landside)'); closeSheet(); }; $('shX').onclick = closeSheet;
 }
 function inHandSheet(){
@@ -445,7 +453,7 @@ function theft(done){
     const w = +b.dataset.w, pile = G.land[w];
     sheet(`<div class="kick">Warehouse ${w} · take one, blind</div><p class="hint">You see only their Sources.</p><div class="cards" id="thC" style="flex-wrap:wrap;justify-content:center"></div>`);
     pile.forEach(c => { const el = cardEl(c, { up: false, w: 80 }); el.onclick = () => {
-      G.land[w] = pile.filter(x => x !== c); G.land[w].push(G.ih); G.land[G.me].push(c);
+      G.land[w] = pile.filter(x => x.id !== c.id); G.land[w].push(G.ih); G.land[G.me].push(c);
       toast('Stolen: a ' + SRC[c.s].name + ' card is now on your Landside'); done();
     }; $('thC').appendChild(el); });
   });
@@ -491,8 +499,8 @@ function whCard(c){
     ${canShip ? '<button class="btn" id="shp">Dispatch to…</button>' : ''}${canLay ? '<button class="btn" id="lay">Lay in my Production Line</button>' : ''}
     <button class="btn ghost" id="nt">Note it (${code(c, true)})</button><button class="btn ghost" id="shX">Keep it</button>`);
   $('shC').appendChild(cardEl(c, { w: 130 }));
-  if ($('shp')) $('shp').onclick = () => targets(w => { G.wh[G.me] = G.wh[G.me].filter(x => x !== c); G.land[w].push(c); toast(title(c) + ' dispatched to Warehouse ' + w); renderWh(); }, 'Dispatch: ' + title(c));
-  if ($('lay')) $('lay').onclick = () => { closeSheet(); G.wh[G.me] = G.wh[G.me].filter(x => x !== c); G.pl.push(c); toast(title(c) + ' laid, position ' + G.pl.length); renderWh(); };
+  if ($('shp')) $('shp').onclick = () => targets(w => { G.wh[G.me] = G.wh[G.me].filter(x => x.id !== c.id); G.land[w].push(c); toast(title(c) + ' dispatched to Warehouse ' + w); renderWh(); }, 'Dispatch: ' + title(c));
+  if ($('lay')) $('lay').onclick = () => { closeSheet(); G.wh[G.me] = G.wh[G.me].filter(x => x.id !== c.id); G.pl.push(c); toast(title(c) + ' laid, position ' + G.pl.length); renderWh(); };
   $('nt').onclick = () => { note(code(c, true) + ' (my Warehouse)'); closeSheet(); }; $('shX').onclick = closeSheet;
 }
 /* 15 seconds before the end: the Port locks and the In-Hand card spins in */
@@ -506,13 +514,14 @@ function lockPort(){
   f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
   $('spinBox').classList.add('on');
 }
-$('bLeave').addEventListener('click', () => {
+$('bLeave').addEventListener('click', () => leavePort(false));
+function leavePort(auto){
   clearInterval(G.timer); $('spinBox').classList.remove('on');
   G.ih = G.next; G.next = randRes(); G.ihUsed = false; G.phase = 'chamber';
   G.showP = { s: false, r: false, d: false }; document.querySelectorAll('.tg').forEach(b => b.classList.remove('on'));
-  $('callTxt').textContent = 'Your Call is over for this year.'; $('bCalled').disabled = true;
-  renderChamber(); show('sCh'); toast('Back in the Chamber');
-});
+  $('callTxt').textContent = 'Your Call is over for this year.'; $('bCalled').disabled = true; G.callDone = true;
+  renderChamber(); show('sCh'); toast(auto ? 'The changeover is over: the next Industrialist is in the Port' : 'Back in the Chamber'); save();
+}
 
 /* ---------- the Note Pad ---------- */
 const CODES = [['S', 'A', 'V', 'U', 'E'], ['Tr', 'In', 'Or', 'Go', 'Fo', 'Ci', 'Ti', 'Tx', 'Oi', 'Ex'], ['a', 'c', 'l', 'm', 'w'], ['BT', 'FI', 'TH', 'ES', 'WA', 'DE'],
@@ -545,7 +554,39 @@ $('tb').addEventListener('click', () => $('tbp').classList.toggle('on'));
 $('tClose').addEventListener('click', () => $('tbp').classList.remove('on'));
 $('tGo').addEventListener('click', () => { clearInterval(G && G.timer); $('tbp').classList.remove('on'); ['spinBox', 'showBox', 'spyBox', 'swapBox'].forEach(i => $(i).classList.remove('on')); closeSheet(); $('sNotes').classList.remove('on'); newGame(); toast('New test: Warehouse ' + G.me); });
 
-newGame();
+/* ---------- reopen where the player left off ---------- */
+const KEY = 'ie-proto-call-v1';
+function save(){
+  if (!G) return;
+  const cur = [...document.querySelectorAll('.scr.on')].map(x => x.id).find(i => i !== 'sNotes') || 'sCh';
+  try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, G, { timer: null, scr: cur, sett: { me: $('tMe').value, yr: $('tYr').value, len: $('tLen').value, ih: $('tIH').value, ind: $('tInd').value, spied: $('tSpied').value } }))); } catch (e) {}
+}
+function restore(){
+  let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!d) return false;
+  const t = d.sett || {}; [['tMe', t.me], ['tYr', t.yr], ['tLen', t.len], ['tIH', t.ih], ['tInd', t.ind], ['tSpied', t.spied]].forEach(([i, v]) => { if (v != null) $(i).value = v; });
+  G = d; uid = 1e6;
+  document.querySelectorAll('.yr').forEach(e => e.textContent = WORDS[G.yr]); document.querySelectorAll('.me-n').forEach(e => e.textContent = G.me);
+  $('bSwap').hidden = G.ind !== 'insu';
+  document.querySelectorAll('.tg').forEach(b => b.classList.toggle('on', !!G.showP[b.dataset.p]));
+  renderChamber();
+  if (G.phase === 'land' || G.phase === 'wh' || G.phase === 'locked') {   // back in the Port, on the same step, with the time that is really left
+    $('pLand').style.display = G.phase === 'land' ? 'flex' : 'none'; $('pWh').style.display = G.phase === 'wh' ? 'flex' : 'none';
+    $('phase').textContent = G.phase === 'land' ? 'Ship Through · the Landsides' : 'Dispatch · Warehouse ' + G.me;
+    if (G.phase === 'wh') renderWh(); else renderLand();
+    show('sPort');
+    if (G.phase === 'locked') { G.phase = 'wh'; lockPort(); }
+    clearInterval(G.timer); G.timer = setInterval(tick, 250); tick();
+  } else {
+    if (G.phase === 'chamber' && d.scr === 'sScan') { buildScan(); show('sScan'); } else show('sCh');
+    if (G.callDone) { $('callTxt').textContent = 'Your Call is over for this year.'; $('bCalled').disabled = true; }
+  }
+  return true;
+}
+setInterval(save, 1000);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (G && G.timer) tick(); });
+if (!restore()) newGame();
 </script>
 </body>
 </html>
