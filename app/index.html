@@ -421,6 +421,8 @@ body.dial-gauge .steam{display:block}
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
     <div class="field" style="flex-wrap:wrap"><label>Gameplay<small id="playNote">With the printed cards and Warehouses</small></label>
       <div class="seg"><button data-play="physical">Physical</button><button data-play="virtual">Virtual</button></div></div>
+    <div class="field" style="flex-wrap:wrap"><label>Confessions<small id="confNote"></small></label>
+      <div class="seg"><button data-conf="on">On</button><button data-conf="off">Off</button></div></div>
     <div class="field" style="flex-wrap:wrap"><label>Industries<small id="indNote"></small></label>
       <div class="seg"><button data-ind="basic">Basic</button><button data-ind="balanced">Balanced</button><button data-ind="advanced">Advanced</button></div>
       <div class="inddeal" id="indDeal"></div></div>
@@ -706,7 +708,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.44';
+const REV = '3.45';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -962,6 +964,7 @@ function renderInds(){
   const n = S.players, mode = S.indMode || 'advanced';
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
+  renderConf();
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; phones join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. 6 to 8 Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
@@ -975,6 +978,12 @@ function renderInds(){
   $('bRedraw').onclick = drawInds;
 }
 document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; S.callSec = presetCall(S.year); save(); renderSetup(); renderPace(); }));
+function renderConf(){
+  const on = S.confOn !== false;
+  document.querySelectorAll('[data-conf]').forEach(b => b.classList.toggle('on', (b.dataset.conf === 'on') === on));
+  $('confNote').textContent = !on ? 'No confessions this Decade' : S.play === 'virtual' ? 'From Year Two each player may send one line for the Decade in Review. Not checked: the Herald asks everyone to keep them respectful, nothing vulgar' : 'From Year Two each player may send one line; the Chairman approves each one for the Decade in Review. The Herald asks everyone to keep them respectful';
+}
+document.querySelectorAll('[data-conf]').forEach(b => b.addEventListener('click', () => { S.confOn = b.dataset.conf === 'on'; save(); renderConf(); }));
 document.querySelectorAll('[data-ind]').forEach(b => b.addEventListener('click', () => { S.indMode = b.dataset.ind; save(); renderInds(); }));
 function renderPace(){
   document.querySelectorAll('[data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === (S.pace || 'standard')));
@@ -983,7 +992,7 @@ function renderPace(){
 document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
 const physical = () => (S.play || 'physical') === 'physical';
 function renderSetup(){
-  renderInds();
+  renderInds(); renderConf();
   $('fPin').style.display = physical() ? '' : 'none';
   $('setupSub').textContent = physical() ? 'Set by the Chairman before the Welcome.' : 'Set before the Welcome. No Chairman: the app keeps the cards.';
   $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin); $('bSetPin').textContent = S.pin ? 'Change' : 'Choose';
@@ -1360,7 +1369,7 @@ $('mRestart').addEventListener('click',()=>{
 $('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); S.adjYear=S.year; save(); render(); openMenu(); });
 $('mLonger').addEventListener('click',()=>{ S.callSec=Math.min(600,S.callSec+15); S.adjYear=S.year; save(); render(); openMenu(); });
 $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!isSettle()) portOpen(S.order[S.idx], null); endYear(); });
-function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[], play:S.play, indMode:S.indMode }; startLink(); save(); }
+function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[], play:S.play, indMode:S.indMode, confOn:S.confOn }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
 /* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
@@ -1376,7 +1385,9 @@ function showGossip(text){
 function takeConfession(m){
   if (S.seen.includes(m._id)) return; S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
   const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev || !m.text) return;
+  if (S.confOn === false) return;
   const c = { id: m._id || IE.Link.newId(), seat: +m.seat, y: S.year, text: String(m.text).slice(0, 70), at: Date.now() };
+  if (S.vg) c.ok = true;   // virtual play: no Chairman to check them; the Herald has asked for respect
   S.conf = S.conf || []; S.conf.push(c); save();
   LINK.send({ t: 'confessed', dev: m.dev, nonce: m.nonce });
   if (CLINK) CLINK.send({ t: 'conf', c });
@@ -1688,7 +1699,7 @@ let lastSig = '', stateT = null, lastHello = 0, helloLate = null;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
   const left = pausedRun ? S.left : Math.max(0, (S.endAt - Date.now())/1000);
-  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
+  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), conf: S.confOn !== false, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
            joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec, aids: !!S.aids,
            hdev: heraldDev(), procLeft: S.proc ? Math.max(0, Math.round((S.proc.end - Date.now()) / 100) / 10) : 0, procKey: S.proc ? S.proc.key : null, procDone: S.procDone || {},
            inPort: ph === 'call' ? S.order[S.idx] || 0 : 0, left: (ph === 'call' || ph === 'settle') ? Math.round(left*10)/10 : 0 };

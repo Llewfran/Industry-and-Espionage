@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.62';
+const REV = '0.63';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -468,7 +468,7 @@ function onLink(m){
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another phone.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
-  if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast('Your confession is with the Chairman.'); }
+  if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast(ST && ST.play === 'virtual' ? 'Your confession is kept for the Decade in Review.' : 'Your confession is with the Chairman.'); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
     $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
@@ -498,7 +498,9 @@ function becameHerald(){
 function heraldMsg(key){
   const t = H_TEXT()[key]; if (!t) return;
   $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : 'Herald · before Year ' + WORDS[key];
-  $('hmTitle').textContent = t.title; $('hmBody').innerHTML = t.html; $('hmBody').scrollTop = 0; $('hMsg').hidden = false;
+  $('hmTitle').textContent = t.title; $('hmBody').innerHTML = t.html
+    + (key === 2 && ST && ST.conf !== false ? '<p><b>Confessions are open.</b> From this year each of you may send one line from your phone, to be told in the Decade in Review after the Great Reveal. Keep them respectful: nothing vulgar, nothing cruel.</p>' : '');
+  $('hmBody').scrollTop = 0; $('hMsg').hidden = false;
 }
 $('hmAgain').addEventListener('click', () => $('hmBody').scrollTo({ top: 0, behavior: 'smooth' }));
 $('hmDone').addEventListener('click', () => {
@@ -611,7 +613,13 @@ $('bName').addEventListener('click', askName);
 async function sendName(){ const h = held(), v = myName(); if (!h || v == null) return; await linkReady; if (LINK) LINK.send({ t: 'name', seat: h.seat, dev, name: v, nonce: IE.Link.newId() }); }
 /* a confession: one message to the Chairman, through the Port clock; told at the review only if the Chairman approves it */
 let confWait = null;
-$('bConfess').addEventListener('click', () => { $('confess').hidden = false; $('cfText').focus(); });
+$('bConfess').addEventListener('click', () => {
+  const v = ST && ST.play === 'virtual';   // virtual play: no Chairman; the line goes straight to the Decade in Review
+  $('confess').querySelector('.kick').textContent = v ? 'For the Decade in Review' : 'For the Chairman alone';
+  $('confess').querySelector('.how').textContent = v ? 'One line about your Decade: a promise broken, a bluff, a card sent where it should not have gone. It is told when the Decade is reviewed, after the Reveal. Keep it respectful: nothing vulgar.'
+    : 'One message about your Decade: a promise broken, a bluff, a card sent where it should not have gone. It goes to the Chairman only. If the Chairman approves it, it is told when the Decade is reviewed, after the Reveal.';
+  $('cfSend').textContent = v ? 'Send' : 'Send to the Chairman';
+  $('confess').hidden = false; $('cfText').focus(); });
 $('cfCancel').addEventListener('click', () => { $('confess').hidden = true; });
 $('cfText').addEventListener('input', () => { $('cfCnt').textContent = (70 - $('cfText').value.length) + ' left'; });
 $('cfSend').addEventListener('click', async () => {
@@ -804,7 +812,9 @@ function renderWatch(){
   renderAids();
   const reg = k.started >= 1 || myPages().length > 0;
   $('lgRow').hidden = !reg;
-  $('bConfess').hidden = !(reg && titled);
+  const virtC = ST && ST.play === 'virtual';
+  $('bConfess').hidden = !(reg && titled) || (ST && ST.conf === false);
+  $('bConfess').textContent = virtC ? 'Confess' : 'Confess to the Chairman';
   $('bStock').textContent = 'In Stock' + (lgList('stock').length ? ' · ' + lgList('stock').length : '');
   $('bOrder').textContent = 'On Order' + (lgList('order').length ? ' · ' + lgList('order').length : '');
   $('bName').textContent = myName() ? 'Your name: ' + myName() : 'Give your name';

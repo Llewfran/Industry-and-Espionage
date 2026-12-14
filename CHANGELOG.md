@@ -4,6 +4,12 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.45 · Phones Rev 0.63 (15 Dec 2026): Confessions on or off
+- **Confessions** is a choice on Game Setup (On / Off), for both kinds of play. Off: no Confess button on the phones.
+- **Virtual play:** confessions are not checked; each goes straight to the Decade in Review. **Physical play:** the Chairman still approves each one.
+- **The Herald's reminder:** when confessions are on, the Herald's message before Year Two ends with "Confessions are open… Keep them respectful: nothing vulgar, nothing cruel."
+- The first player of each year (unchanged, confirmed): no Warehouse goes first a second time until every Warehouse has gone first once; then the cycle starts again. The same draw runs in physical and virtual play.
+
 ## Year Clock 3.44 · Phones Rev 0.62 (15 Dec 2026): virtual play, the designer's corrections and the Great Reveal
 - **No Order Pass to join in virtual play.** The Port clock's QR code carries the virtual flag; the phone shows *Take your Warehouse*, the clock deals it a random free Warehouse and the fly-over reveals the number. The printed passes are used only at the Warehouses, to open the Port at each Call.
 - **Theft does not follow Odd ↔ Even** (it is not a shipment): any Landside but your own.
