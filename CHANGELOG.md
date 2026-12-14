@@ -4,6 +4,17 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.43 · Phones Rev 0.61 (14 Dec 2026): virtual play, first working version
+Choose **Virtual** on Game Setup and the app runs the cards. Physical play is unchanged.
+- **The Port clock keeps every card** (`shared/vgame.js`, the rules engine). When Year One opens it deals tonight's Industries in secret, builds the deck by the canon rules (2 per Source per player, 3 into each Warehouse, then 1 Boom Time and 1 Force Majeure per player: 9 draws each) and keeps every Warehouse, Landside and Production Line. Phones hold no cards; each sees only what its Warehouse may see.
+- **Each Call is 15 s longer** than its time to act (Year One 2:15 on Standard). In the last 15 s the Port locks and the In-Hand card is drawn.
+- **On the phone (`join/virtual.js`, from the test bed):** a panel on the watch with the hidden In-Hand card and the Note Pad. At your Call: *Go to the Port*, scan the pass at your Warehouse (the camera inside the game, or tap the number), the Iron Gate, then the Landsides (Ship Through, place or play the In-Hand card, Theft, Espionage), *Open my Warehouse* (red warnings), Dispatch up to two, lay from Year Five, *Leave the Warehouse*, the spinning In-Hand card. The page reopens on the same step after a reload. If time runs out, the app opens the Warehouse and lays any card the year requires.
+- **Rules the app enforces:** Odd ↔ Even, never your own Warehouse (in Year One the screens show no Odd or Even and a wrong shipment is refused with "The conveyors will not carry that."); FIRE! never moves and goes in at your next Call; Force Majeure in a Warehouse never moves; Year Five lays five (or all legal cards), Six to Nine one, Ten one or more; the Philanthropist and the Pawnbroker may skip laying from Year Six; Year Ten has no Ship Through, no Dispatch, no draw; the Clearing at the end of each year.
+- **Insurance swap, phone to phone:** Insurance offers a swap code; the other phone taps *Scan a swap code*; both see the offer and accept. Insurance may take only a Force Majeure, once a year, and can never trade it on.
+- **The Production Lines** (Sources only, with Warehouse numbers) fill the Chamber screen at the end of each year from Year Five, and on *The Production Lines* button between years. **The Silent Procession is one minute** round that screen.
+- **The Herald's Reset the last Call** puts the player back in their Warehouse (the Landside stays closed; the card drawn is kept).
+- **Still to build:** the Great Reveal and scoring for virtual play; per-phone encryption (today every phone shares the game key); the Detective's naming.
+
 ## Year Clock 3.42 · Phones Rev 0.60 (14 Dec 2026): the Chairman returns for physical play; 6 to 10 Initiates
 - **Physical play keeps the Chairman:** with Gameplay set to Physical, Game Setup asks for the Chairman's PIN again ("Set by the Chairman before the Welcome"), sealing goes on to pair the Chairman's device, and the clock's controls ask for the PIN. **Virtual** play has no Chairman: no PIN field, no pairing, the controls open freely.
 - **6 to 10 Initiates** (the game is not played with fewer than six Industries): Game Setup, the phones' demo and the test bench start at 6.

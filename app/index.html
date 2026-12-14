@@ -249,6 +249,13 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 /* pin pad */
 .overlay{position:fixed;inset:0;background:rgba(10,5,2,.82);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
 .overlay.on{display:flex}
+.vlines{display:grid;gap:8px;margin-top:2vh;text-align:left}
+.vlines .vl{display:flex;align-items:center;gap:10px}
+.vlines .vl b{font:700 clamp(18px,2.4vw,28px) Cinzel,serif;color:#f2d48a;min-width:2.2em;text-align:right}
+.vlines .vl span{display:flex;gap:4px;flex-wrap:wrap}
+.vlines .vl i{width:clamp(26px,3.2vw,42px);aspect-ratio:5/7;border-radius:4px;background:#3a2412 center/cover;box-shadow:0 1px 3px #000a;border:1px solid #d9b25f55}
+.vlines .vl em{font:italic 14px Georgia,serif;color:#cdb98f}
+.hreload.vlb{display:inline-block}
 #oPin{z-index:30}
 #oPin.private{background:#0b0603;backdrop-filter:none}
 .pinsub{color:#cfb27a;font:italic 17px/1.4 "Crimson Text",serif;margin-top:6px;min-height:1.4em}
@@ -456,6 +463,7 @@ body.dial-gauge .steam{display:block}
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
+  <button class="ghost" id="bLines" type="button" hidden style="min-height:44px;font-size:15px">The Production Lines</button>
   <button class="hreload" id="bHReload" type="button">Reload the Herald</button>
   <button class="ghost" id="bChairDev" style="min-height:44px;font-size:15px">Chairman's device</button>
 </section>
@@ -586,6 +594,16 @@ body.dial-gauge .steam{display:block}
     <div class="t" style="font-size:clamp(28px,5vw,48px)">Silence. Look, and remember.</div>
     <div id="pcTime" style="font:700 clamp(72px,16vw,180px)/1 Cinzel,serif;color:#f2d48a;margin:2vh 0">2:00</div>
     <div class="pinsub" id="pcSay">Notes allowed. Nothing touched. No photographs.</div>
+    <div class="vlines" id="pcLines"></div>
+  </div>
+</div>
+<!-- VIRTUAL PLAY: the Production Lines on the Chamber screen, from the end of Year Five (Sources only, with Warehouse numbers) -->
+<div class="overlay" id="oLines">
+  <div class="pad" style="width:min(1100px,96vw);max-height:94vh;overflow:auto">
+    <div class="kick" id="olKick">The Production Lines</div>
+    <div class="t" style="font-size:clamp(24px,4vw,40px)">Every line, as laid</div>
+    <div class="pinsub">Sources only. Tap to close.</div>
+    <div class="vlines" id="olLines"></div>
   </div>
 </div>
 
@@ -676,11 +694,12 @@ body.dial-gauge .steam{display:block}
 
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
+<script src="../shared/vgame.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.42';
+const REV = '3.43';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -904,7 +923,8 @@ checkUpdate();
    The Chairman's -15/+15 during play changes the current year only; the next year opens at its own length. ---------- */
 const YEAR_CALL = [0, 120, 105, 90, 90, 180, 90, 90, 90, 105, 75];
 function presetCall(y){ const b = YEAR_CALL[Math.min(10, Math.max(1, y))], p = S.pace || 'standard';
-  return b + (p === 'relaxed' ? 15 : p === 'brisk' && y !== 1 && y !== 5 ? -15 : 0); }
+  return b + (p === 'relaxed' ? 15 : p === 'brisk' && y !== 1 && y !== 5 ? -15 : 0) + (S.play === 'virtual' ? VREVEAL : 0); }   // virtual: the Call is 15 s longer, for the In-Hand reveal (P9)
+const VREVEAL = 15;
 const settleFor = y => S.settleSec > 0 ? S.settleSec + (y === 1 ? 60 : 0) : 0;
 /* ---------- Gameplay and Industries (Game Setup) ----------
    Physical: the printed cards. Virtual: the app deals everything (being built; placeholder for now).
@@ -935,7 +955,7 @@ function renderInds(){
   const n = S.players, mode = S.indMode || 'advanced';
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
-  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps the Warehouses. Being built: for now the clock runs the physical game' : 'With the printed cards and Warehouses';
+  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; phones play each Call. Each Call is 15 s longer for the In-Hand reveal. First version: the Great Reveal is still being built' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. 6 to 8 Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
     : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
@@ -947,7 +967,7 @@ function renderInds(){
     + '<div class="row"><button class="ghost redraw" id="bRedraw" type="button">Draw again</button></div>';
   $('bRedraw').onclick = drawInds;
 }
-document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; save(); renderSetup(); }));
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; S.callSec = presetCall(S.year); save(); renderSetup(); renderPace(); }));
 document.querySelectorAll('[data-ind]').forEach(b => b.addEventListener('click', () => { S.indMode = b.dataset.ind; save(); renderInds(); }));
 function renderPace(){
   document.querySelectorAll('[data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === (S.pace || 'standard')));
@@ -983,6 +1003,7 @@ function renderLock(){
   $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman makes the Sweep';
   $('lTitle').textContent = 'Year ' + WORDS[y] + ' awaits';
   $('lLen').innerHTML = 'Calls this year <b>' + fmt(S.adjYear === y ? S.callSec : presetCall(y)) + '</b>';
+  $('bLines').hidden = !(S.vg && y >= 6);
   $('lSub').textContent = y===1 ? 'Who is first? Who is last? Scan your Order Passes; choose your Herald.' : 'A new Order of Access will be drawn when the Herald starts the year.';
   renderSeats();
 }
@@ -992,7 +1013,7 @@ function renderHeraldCue(){
   const hd = heraldDev(), all = Object.keys(S.seats || {}).length > 0;   // the Herald's own phone must have reported; nobody else need have
   $('lCueT').textContent = hd ? 'The Herald is ready' : 'The Herald';
   $('lCueText').textContent = !hd ? (all ? 'Choose your Herald. Once the Herald’s phone has scanned its Order Pass, the Herald taps Add the Herald and gives their Warehouse number, in private.' : 'Choose your Herald. The Herald scans their Order Pass first; then Add the Herald appears here.')
-    : y === 6 && !(S.procDone || {})[6] ? (S.proc ? 'The Silent Procession is under way.' : 'The Herald reads this year’s message from their phone, then starts the Silent Procession (two minutes), then Year Six.')
+    : y === 6 && !(S.procDone || {})[6] ? (S.proc ? 'The Silent Procession is under way.' : 'The Herald reads this year’s message from their phone, then starts the Silent Procession (' + (S.play === 'virtual' ? 'one minute, round this screen' : 'two minutes') + '), then Year Six.')
     : 'The Herald reads this year’s message from their phone, then starts Year ' + WORDS[y] + '.';
   $('bAddHerald').hidden = !!hd || y !== 1 || !all;
 }
@@ -1020,8 +1041,9 @@ $('bAddHerald').addEventListener('click', heraldPad);
 $('bHReload').addEventListener('click', heraldPad); $('bHReload2').addEventListener('click', heraldPad);
 /* the Silent Procession: two minutes, started from the Herald's phone (before Year Six, and after Year Ten) */
 const PROC_SEC = 120;
+const procSec = () => S.play === 'virtual' ? 60 : PROC_SEC;   // P9: one minute round the screen
 function startProc(key){
-  S.proc = { key, end: Date.now() + PROC_SEC * 1000 }; save(); stateSoon(true);
+  S.proc = { key, end: Date.now() + procSec() * 1000 }; save(); stateSoon(true); vLinesIn('pcLines');
   audio(); gateSound(); $('pcSay').textContent = 'Notes allowed. Nothing touched. No photographs.'; $('oProcC').classList.add('on'); render();
 }
 function procTick(){
@@ -1049,7 +1071,8 @@ function showLands(on){
 }
 $('lands').addEventListener('click', () => showLands(false));
 function openYear(){
-  showLands(false);
+  showLands(false); $('oLines').classList.remove('on');
+  vStart();
   S.order = drawOrder(); S.seatLock = true; renderSeats();
   S.idx = 0; S.warned=false;
   if (S.adjYear !== S.year) S.callSec = presetCall(S.year);   // the year's own length, unless the Chairman already changed it
@@ -1133,6 +1156,7 @@ function nextBanner(on){
 function advance(silent){
   if (!silent) { if (S.idx + 1 >= S.players) yearEndTone(); else endTone(); }   // the last Call of the year ends with the toot-toot
   const out = S.order[S.idx], inn = S.order[S.idx+1];
+  vFinish(out);
   if (!silent) portOpen(out, inn);
   S.idx++; S.warned=false; nextBanner(false); $('sRun').classList.remove('warn');
   if (S.idx >= S.players) { endYear(); return; }
@@ -1140,7 +1164,9 @@ function advance(silent){
 }
 function endYear(){
   nextBanner(false); $('sRun').classList.remove('warn','paused');
+  const ended = S.year; vClearing();
   S.year++; S.idx=0; S.adjYear = 0;
+  if (S.vg && ended >= 5 && ended <= 10) setTimeout(() => vShowLines('The Production Lines after Year ' + WORDS[ended]), 2500);
   S.phase = S.year > 10 ? 'done' : 'locked';
   if (S.year <= 10) S.callSec = presetCall(S.year);
   if (S.year === 2 && !S.lieG) { S.lieG = true; setTimeout(() => showGossip(LIE_GOSSIP), 8000); }   // before Year Two: the Chairman's word on lies
@@ -1158,12 +1184,61 @@ function tick(){
     $('sRun').classList.remove('warn'); nextBanner(true); return;
   }
   $('burn').style.strokeDashoffset = C * (1 - Math.max(0,left)/S.callSec);
+  if (S.phase==='call' && left <= VREVEAL) vLock(S.order[S.idx]);
   const w = left <= 30;
   $('sRun').classList.toggle('warn', w);
   if (w && !S.warned && S.phase==='call') { S.warned=true; save(); warnTone(); nextBanner(true); if (S.idx < S.players-1) callPhone(S.order[S.idx+1]); }
   if (w) nextBanner(true);
 }
 setInterval(tick, 200);
+
+/* ---------- VIRTUAL PLAY (P9): the clock keeps every card (shared/vgame.js); phones send actions and receive what they may see ----------
+   Messages: phone -> clock {t:'vq'} (what may I see?) and {t:'va', op, a, nonce} (an action); clock -> phone {t:'vv', seat, dev, v, r, nonce}.
+   A phone's requests count only from the phone holding that Warehouse. */
+const VG = window.IEVGame;
+function vStart(){
+  if (S.play !== 'virtual' || !VG) return;
+  if (!S.vg) { if (!S.inds || S.inds.length !== S.players) drawInds(); S.vg = VG.create({ players: S.players, inds: S.inds }); save(); }
+  while (S.vg.year < S.year && S.vg.year <= 10) VG.clearing(S.vg);   // a clock reopened after a crash: catch the cards up with the years
+}
+const vPortSeat = () => S.phase === 'call' ? S.order[S.idx] : 0;
+const vLeft = () => S.phase === 'paused' ? S.left : (S.endAt - Date.now()) / 1000;
+function vCtx(seat){ const inPort = !!seat && (S.phase === 'call' || (S.phase === 'paused' && S.pausedFrom === 'call')) && S.order[S.idx] === seat;
+  return { inPort, locked: inPort && vLeft() <= VREVEAL }; }
+function vSend(seat, extra){
+  if (!S.vg || !LINK) return; const st = S.seats[seat]; if (!st) return;
+  LINK.send(Object.assign({ t: 'vv', seat, dev: st.dev, v: VG.pack(VG.view(S.vg, seat, vCtx(seat))) }, extra || {}));
+}
+function vMsg(m){
+  const seat = +m.seat, st = S.seats[seat];
+  if (!st || st.dev !== m.dev) return;
+  if (!S.vg) { LINK.send({ t: 'vv', seat, dev: m.dev, nonce: m.nonce, none: true }); return; }
+  if (m.t === 'vq') { vSend(seat, { nonce: m.nonce }); return; }
+  S.vlast = S.vlast || {};
+  const last = S.vlast[seat];
+  if (last && last.n === m.nonce) { vSend(seat, { nonce: m.nonce, r: last.r }); return; }   // the same action sent again: answer, do not repeat it
+  const before = S.vg.swap, peer = before ? (before.ins === seat ? before.other : before.ins) : 0;
+  const r = VG.act(S.vg, seat, String(m.op || ''), m.a || {}, vCtx(seat));
+  S.vlast[seat] = { n: m.nonce, r };
+  save();
+  vSend(seat, { nonce: m.nonce, r });
+  if (/^swap/.test(m.op || '')) {   // the other side of a swap sees the offer change
+    const sw = S.vg.swap, other = sw ? (sw.ins === seat ? sw.other : sw.ins) : peer;
+    if (other && other !== seat) vSend(other, r.done ? { r: { ok: true, done: true } } : {});
+  }
+}
+function vLock(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; const C = S.vg.call[seat]; if (!C || C.ph === 'locked' || C.ph === 'done') return; VG.lock(S.vg, seat); save(); vSend(seat); }
+function vFinish(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; const C = S.vg.call[seat]; if (!C || C.ph === 'done') return; VG.finish(S.vg, seat); save(); vSend(seat); }
+function vReopen(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; VG.reopen(S.vg, seat); save(); setTimeout(() => vSend(seat), 400); }
+function vClearing(){ if (!S.vg || S.vg.year !== S.year) return; if (S.swapLast) S.swapLast = null; VG.clearing(S.vg); save(); }
+function vLinesIn(id){
+  const el = $(id); if (!el) return; if (!S.vg || S.vg.year <= 5) { el.innerHTML = ''; return; }
+  const L = VG.lines(S.vg);
+  el.innerHTML = Object.keys(L).map(w => `<div class="vl"><b>${w}</b><span>${L[w].length ? L[w].map(s => `<i style="background-image:url(../join/codex/img/l_${s}.jpg)"></i>`).join('') : '<em>no line laid</em>'}</span></div>`).join('');
+}
+function vShowLines(kick){ if (!S.vg) return; vLinesIn('olLines'); $('olKick').textContent = kick || 'The Production Lines'; $('oLines').classList.add('on'); }
+$('oLines').addEventListener('click', () => $('oLines').classList.remove('on'));
+$('bLines').addEventListener('click', e => { e.stopPropagation(); vShowLines(); });
 
 /* ---------- PIN code keypad ---------- */
 let pinBuf='', pinCb=null, pinOk=[], pinNew=null;   // pinNew: choosing a new PIN code in private, {first, cb, avoid}
@@ -1243,7 +1318,7 @@ $('mRestart').addEventListener('click',()=>{
 $('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); S.adjYear=S.year; save(); render(); openMenu(); });
 $('mLonger').addEventListener('click',()=>{ S.callSec=Math.min(600,S.callSec+15); S.adjYear=S.year; save(); render(); openMenu(); });
 $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!isSettle()) portOpen(S.order[S.idx], null); endYear(); });
-function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] }; startLink(); save(); }
+function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[], play:S.play, indMode:S.indMode }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
 /* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
@@ -1279,7 +1354,7 @@ function heraldCtl(m){
   const run = S.phase === 'call' || S.phase === 'paused' || S.phase === 'settle';
   if (!run) return reply(false, 'notnow');
   if (m.op === 'pause') { const want = !!m.on; if ((S.phase === 'paused') !== want) { $('mPause').disabled = false; $('mPause').click(); } }
-  else if (m.op === 'restart') { $('mRestart').disabled = false; $('mRestart').click(); showGossip(isSettle() ? 'The Herald has restarted the settling minute.' : 'The Herald has restarted this Call.'); }
+  else if (m.op === 'restart') { if (!isSettle()) vReopen(S.order[S.idx]); $('mRestart').disabled = false; $('mRestart').click(); showGossip(isSettle() ? 'The Herald has restarted the settling minute.' : 'The Herald has restarted this Call.'); }
   else return reply(false, 'notnow');
   stateSoon(true); reply(true);
 }
@@ -1341,7 +1416,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '');
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
@@ -1531,6 +1606,7 @@ $('chClose').addEventListener('click', closeChair);
 $('chSkip').addEventListener('click', closeChair);
 $('chRelease').addEventListener('click', () => { S.cdev = ''; save(); renderChair(); });
 function onLink(m){
+  if ((m.t === 'vq' || m.t === 'va') && LINK) { vMsg(m); return; }
   if (m.t === 'hello' && LINK) { if (Date.now() - lastHello > 3000) { lastHello = Date.now(); stateSoon(true); } else if (!helloLate) helloLate = setTimeout(() => { helloLate = null; lastHello = Date.now(); stateSoon(true); }, 3000); return; }   // hellos in a burst get one more state at the end of it
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }
   if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
@@ -1564,7 +1640,7 @@ let lastSig = '', stateT = null, lastHello = 0, helloLate = null;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
   const left = pausedRun ? S.left : Math.max(0, (S.endAt - Date.now())/1000);
-  return { t: 'state', year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
+  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
            joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec, aids: !!S.aids,
            hdev: heraldDev(), procLeft: S.proc ? Math.max(0, Math.round((S.proc.end - Date.now()) / 100) / 10) : 0, procKey: S.proc ? S.proc.key : null, procDone: S.procDone || {},
            inPort: ph === 'call' ? S.order[S.idx] || 0 : 0, left: (ph === 'call' || ph === 'settle') ? Math.round(left*10)/10 : 0 };
@@ -1611,7 +1687,7 @@ function render(deal){
     show('sRun'); $('sRun').classList.toggle('paused', S.phase==='paused');
     if (S.phase==='settle' && S.endAt <= Date.now()) { S.phase='call'; S.idx=0; S.endAt += S.callSec*1000; S.warned=false; }
     // catch up silently if the Chamber Device slept through whole Calls
-    while (S.phase==='call' && S.endAt + 0 <= Date.now() - S.callSec*1000 && S.idx < S.players-1) { S.idx++; S.endAt += S.callSec*1000; S.warned=false; }
+    while (S.phase==='call' && S.endAt + 0 <= Date.now() - S.callSec*1000 && S.idx < S.players-1) { vFinish(S.order[S.idx]); S.idx++; S.endAt += S.callSec*1000; S.warned=false; }
     renderRun(deal);
     layoutRun();
   }

@@ -370,6 +370,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <script src="../shared/jsQR.js"></script>
 <script src="../shared/gate-sound.js"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
 <script src="herald-text.js?v=1"></script>
+<script src="../shared/vgame.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -413,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.60';
+const REV = '0.61';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -449,13 +450,14 @@ document.addEventListener('pointerdown', wake, { passive: true });
 $('bSound').addEventListener('click', () => { wake(); if (FLY.on && !FLY.arr) flySound(); });
 
 /* the encrypted line to the Port clock */
-let LINK = null, waiting = null;
+let LINK = null, waiting = null; const liveFns = [];
 let relayProblem = '';
 IE.Link.onProblem((k, d) => { relayProblem = k ? IE.Link.problemText(k, d) : ''; });
-const linkReady = GAME ? IE.Link.open(GAME, onLink, { since: '2m', token: TOKEN, onStatus: st => { if (st === 'live') setTimeout(() => { try { hello(); } catch(e){} }, 50); } }).then(l => LINK = l).catch(() => null) : Promise.resolve(null);
+const linkReady = GAME ? IE.Link.open(GAME, onLink, { since: '2m', token: TOKEN, onStatus: st => { if (st === 'live') setTimeout(() => { try { hello(); } catch(e){} liveFns.forEach(f => { try { f(); } catch(e){} }); }, 50); } }).then(l => LINK = l).catch(() => null) : Promise.resolve(null);
 function onLink(m){
   if (m.t === 'seat' && waiting && m.nonce === waiting.nonce) { const w = waiting; waiting = null; w.done(m); }
   if (m.t === 'warn') callMe(m);
+  if (m.t === 'vv' && window.IEV) IEV.onView(m);
   if (m.t === 'state') onState(m);
   if (m.t === 'closed') portClosed();
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
@@ -818,14 +820,16 @@ function onState(m){
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);
-    if (fresh && prevST) { alarm('title'); renderWatch(); heraldCue(); return; }
+    if (fresh && prevST) { alarm('title'); renderWatch(); heraldCue(); if (window.IEV) try { IEV.onState(m, k); } catch(e){ console.error(e); } return; }
   }
   heraldCue();
-  if (fresh && prevST) {
+  const virt = m.play === 'virtual';   // virtual play: the phone's own Call screens take over (join/virtual.js)
+  if (fresh && prevST && !virt) {
     if (k.inPort && !before.inPort) alarm('enter');
     else if (before.inPort && !k.inPort) alarm('out');
   }
   renderWatch();
+  if (window.IEV) try { IEV.onState(m, k); } catch(e){ console.error(e); }
 }
 setInterval(() => {
   if (!$('sWatch').classList.contains('on') && $('alarm').hidden) return;
@@ -1007,6 +1011,9 @@ $('bRemind').addEventListener('pointerdown', e => { e.preventDefault(); reveal(t
 $('bRemind').addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => reveal(false));
 window.__warn = seat => callMe({ seat, _at: Date.now() });   // test hook
+/* for the virtual game's screens (join/virtual.js) */
+window.IEJ = { held, state: () => ST, me, store, gkey, dev, send: m => { if (LINK) LINK.send(m); }, link: () => linkState(), ac, wake,
+  passOf: t => IE.passOf(t), qr: t => IE.QR.svg(t, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }), onLive: f => liveFns.push(f) };
 
 /* the demo: after the fly-over, the Player Aids exactly as a player sees them (no game, no clock) */
 function demoAids(){
@@ -1346,5 +1353,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
+<script src="virtual.js?v=1"></script>
 </body>
 </html>
