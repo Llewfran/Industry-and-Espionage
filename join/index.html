@@ -258,7 +258,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
   <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Sources on the Port clock</button>
   <button class="btn herald" id="bHAids" hidden>Herald · open The Code on every phone</button>
-  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">Continue reading <span class="badge" id="cBadge" hidden></span></button></div>
+  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button></div>
   <div class="aidhead">Player Aids</div><div class="aidgrid" id="aidGrid"></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
@@ -344,7 +344,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=ec81c61ae4"></script>
+<script src="codex-reader.js?v=5265a67765"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -390,7 +390,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.49';
+const REV = '0.50';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -726,10 +726,6 @@ function renderWatch(){
   $('fBefore').textContent = b == null ? '–' : k.doneThisYear ? '✓' : inPort ? '⚙' : b;
   $('fBeforeL').textContent = k.doneThisYear ? 'Done this year' : inPort ? 'In Port now' : 'Calls before yours';
   $('fLeft').textContent = k.callsLeft == null ? 10 : k.callsLeft;
-  const n = myPages().length, unseen = myPages().filter(p => !(store.get(gkey('ie-seen')) || []).includes(p)).length;
-  $('bCodex').firstChild.textContent = 'Continue reading ';
-  $('cBadge').hidden = true;   // every sheet arrives at once: no count of unread pages
-  $('bCodex').disabled = !n;
   renderAids();
   const reg = k.started >= 1 || myPages().length > 0;
   $('lgRow').hidden = !reg;
@@ -827,7 +823,6 @@ function openCodex(start, scroll){
     onSeen(p){ const seen = store.get(gkey('ie-seen')) || []; if (!seen.includes(p)) { seen.push(p); store.set(gkey('ie-seen'), seen); } },
     onClose(){ store.set(gkey('ie-lasty'), CodexReader.scrollTop); store.set(gkey('ie-view'), null); renderWatch(); } });
 }
-$('bCodex').addEventListener('click', () => openCodex());
 /* the Player Aids: a button for each sheet, in the order of the printed aids; locked ones say when they open */
 function renderAids(){
   const g = $('aidGrid'); if (!g || !window.CodexReader || !CodexReader.AIDS) return;

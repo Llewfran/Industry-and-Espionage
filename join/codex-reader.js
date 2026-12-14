@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = 'ec81c61ae4';
+const BUILD = '5265a67765';
 const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -132,12 +132,19 @@ const CSS = `
 .cxseal .wax{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0473a,#7a1f16 60%,#3e0d08);
   display:flex;align-items:center;justify-content:center;color:#f2d48a;font:900 30px "Cinzel Decorative",serif;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 .cxseal b{display:block;font:700 22px "Cinzel",serif;color:#f2d48a;margin-bottom:6px}
+#cxTabs[hidden]{display:none!important}
 .cxnext{display:flex;gap:10px;justify-content:space-between;margin:6px 0 0}
 .cxnext .cxb{flex:1}
 .cxload{color:#cfb27a;text-align:center;padding:30px;font:italic 18px "Crimson Text",serif}
 .cxpage .dv{white-space:nowrap}
 .cxpage .dv img{height:1.25em;width:auto;vertical-align:-.28em;margin-right:.18em}
 .cxpage td.title{display:flex!important;align-items:center;gap:.6em}
+.cxpage .ent{display:grid;grid-template-columns:5.2em 1fr;gap:.75em;align-items:start;margin:0 0 1em;padding:.6em;border:1px solid #c9a86a;border-radius:10px;background:rgba(255,247,225,.5)}
+.cxpage .ent > img{width:100%;border-radius:6px;box-shadow:0 3px 8px rgba(40,20,5,.55)}
+.cxpage .ent .nm{font:700 calc(var(--cxf)*1.05) "Cinzel",serif;font-variant:small-caps;color:#3a1d0a;margin-bottom:.15em}
+.cxpage .ent .es{line-height:1.45}
+.cxpage .ent .br{font:700 calc(var(--cxf)*.68) "Cinzel",serif;letter-spacing:.12em;text-transform:uppercase;color:#7a1a12;margin:.45em 0 .1em}
+.cxpage .ent ul{margin:.1em 0 0;padding-left:1.1em}
 .cxpage .indimg{width:3.2em;border-radius:5px;box-shadow:0 2px 6px rgba(40,20,5,.5);flex:none}
 .cxpage .land{border:2px solid rgba(110,70,25,.5);border-radius:10px;background:rgba(255,248,228,.7);padding:.7em;margin:0 0 .9em}
 .cxpage .lhead{display:flex;gap:.8em;align-items:flex-start}
@@ -173,8 +180,8 @@ function build() {
   W = $e('div', 'cxw'); W.hidden = true;
   W.innerHTML = `<div class="cxtop"><div class="cxh"><div class="cxk">Player Aids</div><div class="cxt" id="cxTitle"></div></div>
     <button class="cxb" id="cxSmall" aria-label="Smaller text">A−</button><button class="cxb" id="cxBig" aria-label="Larger text">A+</button>
-    <button class="cxb" id="cxClose">Close</button></div>
-    <div class="cxtabs" id="cxTabs" role="tablist"></div><div class="cxbody" id="cxBody"></div>`;
+    <button class="cxb" id="cxClose">Return</button></div>
+    <div class="cxtabs" id="cxTabs" role="tablist" hidden></div><div class="cxbody" id="cxBody"></div>`;
   document.body.appendChild(W);
   W.querySelector('#cxClose').onclick = () => R.close();
   W.querySelector('#cxSmall').onclick = () => setSize(size - 2);
@@ -214,11 +221,11 @@ async function show(id) {
     body.querySelectorAll('[data-from]').forEach(e => { if (!G(e.dataset.from).some(p => opts.pages.includes(p))) e.remove(); });   // not yet proclaimed
     body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : 'the number the Chairman gives you'; });
   } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Player Aids could not be opened. Check your connection and try again.</div>'; return; }
-  const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length);
+  const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length && !c.aid);
   const k = open.indexOf(ch), prev = open[k - 1], nx = ch.next && CHAPTERS.find(c => c.id === ch.next), next = nx && held(nx).length ? nx : open[k + 1];
   const nav = $e('div', 'cxnext', (prev ? `<button class="cxb" data-go="${prev.id}">‹ ${prev.tab}</button>` : '') + (next ? `<button class="cxb" data-go="${next.id}">${next.tab} ›</button>` : ''));
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.go); });
-  body.appendChild(nav);
+  if (!ch.aid) body.appendChild(nav);   // a Player Aid sheet stands alone: Return goes home
   pages.forEach(p => { if (!opts.seen.includes(p)) { opts.seen.push(p); opts.onSeen && opts.onSeen(p); } });
   tabs();
 }
