@@ -238,7 +238,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:15 · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:20 · made-up cards · nothing is sent anywhere</div>
 
 <script>
 'use strict';
@@ -353,13 +353,32 @@ const hold = on => { wn.classList.toggle('hid', !on); wn.textContent = on ? G.me
 wn.addEventListener('contextmenu', e => e.preventDefault());
 $('bCalled').addEventListener('click', () => { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); buildScan(); show('sScan'); });
 
+/* a stand-in scan code: three finder squares and a scatter of modules (the real game would encode the swap) */
+function fakeQR(px){
+  const n = 25, on = (x, y) => {
+    const f = (fx, fy) => { const dx = x - fx, dy = y - fy; if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null; const m = Math.max(Math.abs(dx - 3), Math.abs(dy - 3)); return m !== 2; };
+    for (const [fx, fy] of [[0, 0], [n - 7, 0], [0, n - 7]]) { const r = f(fx, fy); if (r !== null) return r; }
+    if ((x === 7 || y === 7) && (x < 8 && y < 8)) return false;
+    return ((x * 73 + y * 151 + x * y * 7) % 13) < 6;
+  };
+  let r = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (on(x, y)) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  return `<svg width="${px}" height="${px}" viewBox="-2 -2 ${n + 4} ${n + 4}" style="background:#f3e6c8;border-radius:8px;border:2px solid #d9b25f" shape-rendering="crispEdges" fill="#2a1606">${r}</svg>`;
+}
 /* ---------- the Insurance swap, phone to phone ---------- */
 $('bSwap').addEventListener('click', () => {
   const b = $('swapBox');
+  const fm = ['theft', 'war', 'depression', 'fire', 'espionage'];
   b.innerHTML = `<div class="kick">Insurance · once a year</div><div class="t" style="text-align:center">Swap In-Hand cards</div>
-    <p class="sub" style="text-align:center;max-width:340px">The other Industrialist opens <b>Swap</b> on their phone and scans this code. Each of you then sees the other's offer and accepts. Only a Force Majeure can come to you.</p>
-    <svg width="190" height="190" viewBox="0 0 21 21" style="background:#f3e6c8;border-radius:10px;padding:8px" shape-rendering="crispEdges">${Array.from({ length: 21 * 21 }, (_, i) => (i * 7919 % 11 < 5 || (i % 21 < 7 && i / 21 < 7) || (i % 21 > 13 && i / 21 < 7) || (i % 21 < 7 && i / 21 > 14)) ? `<rect x="${i % 21}" y="${Math.floor(i / 21)}" width="1" height="1" fill="#2a1606"/>` : '').join('')}</svg>
+    <p class="sub" style="text-align:center;max-width:340px;margin:0">You may take only a <b>Force Majeure</b>:</p>
+    <div style="display:flex;justify-content:center;margin:2px 0 4px">${fm.map((t, i) => `<div class="card" style="--w:62px;margin-left:${i ? -18 : 0}px;transform:rotate(${(i - 2) * 6}deg)"><div class="sface" style="background-image:url(${IMG}f_${t}.jpg)"></div></div>`).join('')}</div>
+    <div style="display:flex;gap:14px;align-items:center;justify-content:center">
+      <div style="text-align:center"><div class="kick">You give</div><div id="swGive"></div></div>
+      <div style="text-align:center"><div class="kick">Their phone scans</div>
+        ${fakeQR(96)}
+        <div class="hint" style="font-size:12px;margin:2px 0 0">swap code<br>(a stand-in here)</div></div></div>
+    <p class="sub" style="text-align:center;max-width:340px;margin:4px 0">The other Industrialist taps <b>Swap</b> on their phone and scans the code. Each of you then sees the offer and accepts.</p>
     <button class="btn" id="swSim" style="max-width:340px">Simulate: they scan and offer Theft</button><button class="btn ghost" id="swX" style="max-width:340px">Cancel</button>`;
+  $('swGive').appendChild(cardEl(G.ih, { w: 72 }));
   b.classList.add('on');
   $('swX').onclick = () => b.classList.remove('on');
   $('swSim').onclick = () => {
