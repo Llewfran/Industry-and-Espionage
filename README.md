@@ -21,7 +21,7 @@ Set up and seal the Year Clock before the game begins. Then, **before the Welcom
 4. The Chamber Device shows only how many Initiates have reported, never who holds which number. Year One's order is drawn at random when the Chairman opens it.
 5. A Pass can be scanned again until the Chairman opens the year; then the Passes are sealed (the Chairman can unseal them in Chairman's controls → *Join screen*).
 
-Pass codes: `join/passes.html` (print, cut out, stick on each Pass, trim off the matching number). The codes carry a hidden token, not the number. `join/#demo` runs the demo: the invitation, the Order Pass picker, the fly-over to your Warehouse, then every Player Aid (Player Aids button).
+Pass codes: `join/passes.html` (print, cut out, stick on each Pass, trim off the matching number). The codes carry a hidden token, not the number. Phones: **Scan your Order Pass** reads the pass (and the Port clock's code) inside the game on every phone, iPhones included (jsQR, `shared/jsQR.js`, Apache 2.0). At the start of each Call the player's phone plays **the Iron Gate** (`shared/iron-gate.js`, sound `shared/gate-sound.js`). `join/#demo` runs the demo: the invitation, the Order Pass picker, the fly-over to your Warehouse, then every Player Aid (Player Aids button).
 
 Messages travel through the public relay ntfy.sh (as in Prosperitas Arcana), sealed with AES-GCM using a key that exists only in tonight's QR code. Add `?relay=local` to test the clock and the phone pages in two tabs of one browser with no network.
 

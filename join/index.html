@@ -367,7 +367,8 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <script src="codex-reader.js?v=bb169ab77d"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
-<script src="../shared/jsQR.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
+<script src="../shared/jsQR.js"></script>
+<script src="../shared/gate-sound.js"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
 <script src="herald-text.js?v=1"></script>
 <script>
 {
@@ -412,7 +413,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.58';
+const REV = '0.59';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -844,13 +845,23 @@ const ALARMS = {
   out:    { kick: 'The Port is open', title: 'Leave<br>Ironreach', text: 'Your time is up. The next to be called enters.', btn: 'Leaving', auto: 10 },
   title:  { kick: 'The Port is open · Year One is behind you', title: 'Industrialist<br>of Brasshaven', text: 'You entered as an Initiate. You leave with the title earned.', btn: 'Very good', auto: 0, cls: 'title' }
 };
+/* the start of your Call: the Iron Gate opens on the phone (key, bolt, the door dragging on stone), then the Enter Ironreach card */
+let gating = false;
 function alarm(kind){
+  if (kind === 'enter' && window.IronGate && !gating) {
+    gating = true;
+    IronGate.play({ ctx: ac(), sub: 'Your Call', onDone(){ gating = false; showAlarm('enter', true); } });
+    return;
+  }
+  showAlarm(kind, false);
+}
+function showAlarm(kind, quiet){
   const a = ALARMS[kind]; if (!a) return;
   $('alarm').dataset.kind = kind; $('alarm').className = 'alarm' + (a.cls ? ' ' + a.cls : '');
   $('aKick').textContent = a.kick; $('aTitle').innerHTML = a.title; $('aText').textContent = a.text; $('bAlarm').textContent = a.btn;
   $('aTimer').hidden = !a.timer; $('alarm').hidden = false;
-  if (kind === 'title') fanfare(); else { softChime(false); setTimeout(() => softChime(false), 2600); }
-  try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
+  if (kind === 'title') fanfare(); else if (!quiet) { softChime(false); setTimeout(() => softChime(false), 2600); }
+  if (!quiet) try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
   clearTimeout(alarmTimer); if (a.auto) alarmTimer = setTimeout(() => $('alarm').hidden = true, a.auto*1000);
 }
 $('bAlarm').addEventListener('click', () => { const kind = $('alarm').dataset.kind; $('alarm').hidden = true; clearTimeout(alarmTimer); if (kind === 'title') openCodex(); setTimeout(heraldCue, 400); });
