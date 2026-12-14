@@ -74,6 +74,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .foot{padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:#1d1007;border-top:1px solid #4a2c10}
 .pline{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}
 .hint{font-style:italic;color:#b89a6a;font-size:15px;margin:4px 0}
+.warn{border:2px solid #e0533f;background:#5a120b;color:#ffd9cf;border-radius:12px;padding:10px 12px;margin:8px 0;font:600 16px/1.35 'Crimson Text',serif}
+.warn b{color:#fff;font-family:'Cinzel',serif;font-size:15px;letter-spacing:.02em}
 .ihrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .note{display:flex;align-items:flex-start;gap:8px}
 .note .tx{flex:1;word-break:break-word}
@@ -195,6 +197,8 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="wh me"><h3>Inside Warehouse <span class="me-n"></span></h3><div class="cards" id="whCards" style="flex-wrap:wrap"></div></div>
       <div class="wh" id="plBox"><h3>Production Line</h3><div class="pline" id="plCards"></div><p class="hint" id="plHint"></p></div>
       <p class="hint">Tap a card to dispatch it, lay it or note it. Anything you keep stays in your Warehouse.</p>
+      <button class="btn red" id="bLeaveWh" style="margin-top:8px">Leave the Warehouse</button>
+      <p class="hint" style="text-align:center">Finished early? Draw your In-Hand card now. The next Industrialist still waits for the clock.</p>
     </div>
   </div>
 </section>
@@ -234,7 +238,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag" id="bedtag">Test bed · build 14 Dec 21:58 · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:05 · made-up cards · nothing is sent anywhere</div>
 
 <script>
 'use strict';
@@ -388,7 +392,7 @@ const total = () => G.len + REVEAL;
 function tick(){
   const left = Math.max(0, total() - (Date.now() - G.t0) / 1000); G.left = left;
   if (G.phase === 'locked') {
-    $('spinT').textContent = 'Your Call ends in ' + Math.ceil(left) + ' s. Close your card and leave the Port.';
+    $('spinT').textContent = (G.early ? 'You left early. The clock still runs: ' : 'Your Call ends in ') + (G.early ? Math.ceil(left) + ' s left in your Call.' : Math.ceil(left) + ' s. Close your card and leave the Port.');
     if (left <= 0) { leavePort(true); return; }
   }
   const s = Math.ceil(left); $('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -487,9 +491,14 @@ function spy(done){
   });
 }
 $('bOpenWh').addEventListener('click', () => {
-  sheet(`<div class="kick">Open your Warehouse</div><p>Your Landside closes for this Call. ${G.ihUsed ? '' : 'Your In-Hand card will go into your Warehouse.'}</p><button class="btn" id="ok">Open my Warehouse</button><button class="btn ghost" id="shX">Not yet</button>`);
+  sheet(`<div class="kick">Open your Warehouse</div><p>Your Landside closes for this Call.</p>${G.ihUsed ? '' : `<div class="warn"><b>⚠ Your In-Hand card has not been placed.</b><br>${title(G.ih)} will go into your Warehouse. You cannot ship it through once the Landside closes.</div>`}<button class="btn" id="ok">Open my Warehouse</button><button class="btn ghost" id="shX">Not yet</button>`);
   $('shX').onclick = closeSheet;
   $('ok').onclick = () => { closeSheet(); if (!G.ihUsed) { G.wh[G.me].push(G.ih); G.ihUsed = true; } G.phase = 'wh'; $('pLand').style.display = 'none'; $('pWh').style.display = 'flex'; $('phase').textContent = 'Dispatch · Warehouse ' + G.me; renderWh(); };
+});
+$('bLeaveWh').addEventListener('click', () => {
+  sheet(`<div class="kick">Leave the Warehouse</div><p>Your Call ends for you now: you cannot come back to the Warehouse. Your In-Hand card is drawn at once.</p><p class="hint">The next Industrialist still waits for the clock.</p><button class="btn red" id="ok">Leave the Warehouse</button><button class="btn ghost" id="shX">Stay</button>`);
+  $('shX').onclick = closeSheet;
+  $('ok').onclick = () => { closeSheet(); G.early = true; lockPort(); };
 });
 function renderWh(){
   const box = $('whCards'); box.innerHTML = '';
@@ -497,9 +506,10 @@ function renderWh(){
   G.wh[G.me].forEach(c => { const el = cardEl(c, { w: 92, tag: c.spy ? 'left by a spy' : '' }); el.onclick = () => whCard(c); box.appendChild(el); });
   if (spied) box.insertAdjacentHTML('beforebegin', '');
   const pl = $('plCards'); pl.innerHTML = '';
-  G.pl.forEach((c, i) => pl.appendChild(cardEl(c, { up: false, w: 58, tag: String(i + 1) })));
+  G.pl.forEach((c, i) => pl.appendChild(cardEl(c, { up: !!G.plUp, w: 58, tag: String(i + 1) })));
+  pl.onclick = () => { G.plUp = !G.plUp; renderWh(); };
   $('plBox').style.display = G.yr >= 5 ? '' : 'none';
-  $('plHint').textContent = G.yr >= 5 ? (G.pl.length ? 'Face down, in the order laid. ' : '') + 'Tap a card above to lay it at the end of the line.' : '';
+  $('plHint').textContent = G.yr >= 5 ? (G.pl.length ? (G.plUp ? 'Face up, for your eyes only. Tap the line to turn it face down. ' : 'Face down, in the order laid. Tap the line to see its faces. ') : '') + 'Tap a card in your Warehouse to lay it at the end of the line.' : '';
   if (spied && !G.spiedSaid) { G.spiedSaid = true; toast('Your Warehouse is compromised: someone spied on it'); }
 }
 $('bNoteAll').addEventListener('click', () => { const cs = G.wh[G.me]; if (!cs.length) { toast('Your Warehouse is empty'); return; } note('W' + G.me + ': ' + cs.map(c => code(c, true)).join(', ')); });
@@ -531,7 +541,7 @@ function lockPort(){
 $('bLeave').addEventListener('click', () => leavePort(false));
 function leavePort(auto){
   clearInterval(G.timer); $('spinBox').classList.remove('on');
-  G.ih = G.next; G.next = randRes(); G.ihUsed = false; G.phase = 'chamber';
+  G.ih = G.next; G.next = randRes(); G.ihUsed = false; G.phase = 'chamber'; G.early = false; G.plUp = false;
   G.showP = { s: false, r: false, d: false }; document.querySelectorAll('.tg').forEach(b => b.classList.remove('on'));
   $('callTxt').textContent = 'Your Call is over for this year.'; $('bCalled').disabled = true; G.callDone = true;
   renderChamber(); show('sCh'); toast(auto ? 'Your Call is over: the next Industrialist may enter' : 'Back in the Chamber'); save();
