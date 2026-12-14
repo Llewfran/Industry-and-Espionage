@@ -240,9 +240,10 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
     <div class="passart" id="passart"><div class="pc"><i></i><i></i><i></i><b></b></div><span>Order Pass</span></div>
     <div class="line"></div>
   </div>
-  <p class="how live-only">Open your phone’s <b>camera</b> and point it at the QR code on your Order Pass. Your Pass will carry you straight to your Warehouse.</p>
+  <p class="how live-only" id="scanHow">Tap <b>Scan your Order Pass</b> and hold the QR code on your Order Pass in the window. The game stays open; your Pass carries you straight to your Warehouse.</p>
   <p class="how demo-only">Demo: no clock is listening. Choose the number on your Pass to see the fly-over.</p>
-  <div class="row live-only"><button class="btn ghost" id="bCam" hidden>Scan it here</button></div>
+  <div class="row live-only"><button class="btn" id="bCam" hidden>Scan your Order Pass</button></div>
+  <p class="how live-only" id="camErr" hidden style="color:#e8a080"></p>
   <button class="btn live-only" id="bHeld" hidden></button>
   <div class="picker" id="picker"></div>
   <div class="stepper demo-only"><button id="pm" aria-label="Fewer">−</button><span id="pn">Industrialists tonight: 6</span><button id="pp" aria-label="More">+</button></div>
@@ -366,6 +367,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <script src="codex-reader.js?v=bb169ab77d"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
+<script src="../shared/jsQR.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
 <script src="herald-text.js?v=1"></script>
 <script>
 {
@@ -410,7 +412,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.57';
+const REV = '0.58';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -649,23 +651,43 @@ $('pp').addEventListener('click', () => { players = Math.min(10, players+1); ren
 $('bHeld').addEventListener('click', () => { const h = held(); players = h.players; mine = h.seat; ac(); clunk(); startFly(); });
 $('picker').addEventListener('click', e => { const n = +e.target.dataset.n; if (!n) return; mine = n; ac(); clunk(); startFly(); });
 
-/* scanning inside the page, where the browser can (Chrome on Android); iPhones use the camera app */
-let stream = null;
-if ('BarcodeDetector' in window && navigator.mediaDevices) $('bCam').hidden = false;
-$('bCam').addEventListener('click', async () => {
-  if (stream) { stopCam(); return; }
+/* scanning inside the page, on every phone: the browser's own reader where it has one (Chrome on Android),
+   otherwise jsQR (iPhones: Safari, Chrome and Firefox on iOS all use Safari's engine). The game never leaves this tab.
+   It reads an Order Pass (#t=…) or the Port clock's code (#g=…). */
+let stream = null, camTick = 0;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('bCam').hidden = false;
+function scannedText(text){
+  const m = /[#&]t=([A-Za-z0-9]+)/.exec(text), n = m ? IE.passOf(m[1]) : 0;
+  if (n) { stopCam(); ac(); clunk(); present(n); return true; }
+  const g = /[#&]g=([^&\s]+)/.exec(text);
+  if (g) { stopCam(); const i = text.indexOf('#'); location.hash = text.slice(i + 1); return true; }   // the Port clock: the page reloads on its new code
+  return false;
+}
+async function startCam(){
+  $('camErr').hidden = true;
   try {
-    const det = new BarcodeDetector({ formats: ['qr_code'] });
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    const v = $('cam'); v.srcObject = stream; await v.play(); $('glass').classList.add('cam'); $('bCam').textContent = 'Stop the camera';
+    const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const v = $('cam'); v.setAttribute('playsinline', ''); v.muted = true; v.srcObject = stream; await v.play();
+    $('glass').classList.add('cam'); $('bCam').textContent = 'Stop the camera';
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
     const look = async () => { if (!stream) return;
-      try { for (const c of await det.detect(v)) { const m = /[#&]t=([A-Za-z0-9]+)/.exec(c.rawValue), n = m ? IE.passOf(m[1]) : 0;
-        if (n) { stopCam(); ac(); clunk(); present(n); return; } } } catch(e){}
-      setTimeout(look, 250); };
+      let text = null;
+      try {
+        if (det) { const r = await det.detect(v); if (r.length) text = r[0].rawValue; }
+        else if (window.jsQR && v.videoWidth) { const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+          const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }); if (r) text = r.data; }
+      } catch (e) {}
+      if (text && scannedText(text)) return;
+      camTick = setTimeout(look, 200); };
     look();
-  } catch (e) { stopCam(); $('bCam').hidden = true; }
-});
-function stopCam(){ if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('glass').classList.remove('cam'); $('bCam').textContent = 'Scan it here'; }
+  } catch (e) {
+    stopCam(); $('camErr').hidden = false;
+    $('camErr').innerHTML = 'The camera was not allowed. On an iPhone: <b>Settings › Safari › Camera › Allow</b>, then try again. Or scan with your camera app.';
+  }
+}
+$('bCam').addEventListener('click', () => { if (stream) stopCam(); else startCam(); });
+function stopCam(){ clearTimeout(camTick); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('glass').classList.remove('cam'); $('bCam').textContent = 'Scan your Order Pass'; }
 
 /* at the Iron Gate: the Pass goes straight to the clock, then straight into the fly-over.
    Nothing on this screen shows the number: the roof reveals it. */
@@ -683,8 +705,9 @@ async function present(n){
   gateN = n; show('sGate'); $('gKick').textContent = 'The Iron Gate'; $('gTitle').textContent = 'Your Order Pass';
   if (!GAME) {
     $('gKick').textContent = 'First, the Port clock';
-    gateView('need', 'Scan the QR code on the <b>Port clock</b> (the Chamber Device) with your camera first. Then scan your Order Pass again.'
-      + '<br><br><a href="../chair/#pass=' + encodeURIComponent(PASSTOKEN) + '" style="color:#d8b97a;font-size:15px">Chairman checking this Pass? Open it on the Chairman\'s page.</a>');
+    gateView('need', 'Scan the QR code on the <b>Port clock</b> (the Chamber Device) first: tap <b>Scan here</b> and point at it. Then scan your Order Pass.'
+      + '<br><br><a href="../chair/#pass=' + encodeURIComponent(PASSTOKEN) + '" style="color:#d8b97a;font-size:15px">Chairman checking this Pass? Open it on the Chairman\'s page.</a>',
+      { label: 'Scan here', go(){ show('sScan'); renderPicker(); $('scanHow').innerHTML = 'Point at the QR code on the <b>Port clock</b>, then at your Order Pass.'; startCam(); } });
     return;
   }
   gateView('checking', '<i>The Iron Gate checks your Pass…</i>');
