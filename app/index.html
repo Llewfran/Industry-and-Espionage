@@ -409,8 +409,8 @@ body.dial-gauge .steam{display:block}
   <div class="kick">Industry &amp; Espionage</div>
   <div class="card">
     <h1>Game Setup</h1>
-    <p class="sub" style="color:#5a3a1a;margin:6px auto 8px">Set before the Welcome.</p>
-    <div class="field"><label>Initiates<small>Warehouses in play, 4 to 10</small></label>
+    <p class="sub" id="setupSub" style="color:#5a3a1a;margin:6px auto 8px">Set before the Welcome.</p>
+    <div class="field"><label>Initiates<small>Warehouses in play, 6 to 10</small></label>
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
     <div class="field" style="flex-wrap:wrap"><label>Gameplay<small id="playNote">With the printed cards and Warehouses</small></label>
       <div class="seg"><button data-play="physical">Physical</button><button data-play="virtual">Virtual</button></div></div>
@@ -427,6 +427,8 @@ body.dial-gauge .steam{display:block}
     <div class="field"><label>Dial<small>Steam gauge, or the original brass ring</small></label>
       <div class="seg"><button data-dial="gauge">Steam gauge</button><button data-dial="ring">Brass ring</button></div></div>
 
+    <div class="field" id="fPin"><label>Chairman's PIN code<small>Chosen in private by the Chairman before setup; it guards the Chairman's controls</small></label>
+      <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
     <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
       <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
@@ -678,7 +680,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.41';
+const REV = '3.42';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -689,7 +691,7 @@ if (S.settleSec===undefined) S.settleSec = 60;
 if (!S.pace) { S.pace = 'standard'; }
 if (!S.dial) S.dial = 'gauge';
 if (!S.hpin) S.hpin = S.pin;
-S.pin = ''; S.hpin = '';   // no Chairman's PIN (Year Clock 3.40): the controls open freely
+if (S.players < 6) S.players = 6;   // 6 to 10 Initiates (designer, 14 Dec)
 if (S.cdev === undefined) S.cdev = '';
 if (S.phase !== 'setup' && S.game && !S.ckey && window.IE) S.ckey = IE.Link.newKey();
 if (!S.seats) S.seats = {}; if (!S.seen) S.seen = [];
@@ -916,7 +918,7 @@ const IND = {
   phil: ['Philanthropist', 'phil'], insurance: ['Insurance', 'insurance'], pawn: ['Pawnbroker', 'pawn'], det: ['Detective Agency', 'det'] };
 const BASIC = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics', 'oil', 'property'];
 const STANDARD = BASIC.concat(['news', 'weapons']), SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
-const advCount = n => n >= 9 ? 3 : n >= 7 ? 2 : 1;
+const advCount = n => n >= 9 ? 3 : n >= 7 ? 2 : 1;   // 1 at 6, 2 at 7–8, 3 at 9–10
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function drawInds(){
   const n = S.players, mode = S.indMode || 'advanced';
@@ -934,9 +936,9 @@ function renderInds(){
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps the Warehouses. Being built: for now the clock runs the physical game' : 'With the printed cards and Warehouses';
-  $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. Up to 8 Initiates'
+  $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. 6 to 8 Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
-    : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 4–6, 2 at 7–8, 3 at 9–10)';
+    : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
   if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC.length) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
   const d = $('indDeal');
   if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
@@ -945,28 +947,34 @@ function renderInds(){
     + '<div class="row"><button class="ghost redraw" id="bRedraw" type="button">Draw again</button></div>';
   $('bRedraw').onclick = drawInds;
 }
-document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; save(); renderInds(); }));
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; save(); renderSetup(); }));
 document.querySelectorAll('[data-ind]').forEach(b => b.addEventListener('click', () => { S.indMode = b.dataset.ind; save(); renderInds(); }));
 function renderPace(){
   document.querySelectorAll('[data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === (S.pace || 'standard')));
   $('paceTbl').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(y => `<span><i>${WORDS[y]}</i><b>${fmt(presetCall(y))}</b></span>`).join('');
 }
 document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
+const physical = () => (S.play || 'physical') === 'physical';
 function renderSetup(){
   renderInds();
+  $('fPin').style.display = physical() ? '' : 'none';
+  $('setupSub').textContent = physical() ? 'Set by the Chairman before the Welcome.' : 'Set before the Welcome. No Chairman: the app keeps the cards.';
+  $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin); $('bSetPin').textContent = S.pin ? 'Change' : 'Choose';
+  if (physical() && !S.pin && !$('oPin').classList.contains('on')) setTimeout(chairFirst, 200);
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;
-  if (k==='players') S.players = Math.min(10, Math.max(4, S.players+n));
+  if (k==='players') S.players = Math.min(10, Math.max(6, S.players+n));
   if (k==='settle') S.settleSec = Math.min(180, Math.max(0, S.settleSec+n));
   if (k==='year') S.year = Math.min(10, Math.max(1, S.year+n));
   renderSetup();
 }));
 $('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(gateSound, 3000); });
 $('bOpen').addEventListener('click',()=>{
+  if (physical() && !S.pin) { chairFirst(); return; }
   const tk = $('iTok').value.trim(); try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
   audio(); S.phase='locked'; S.order=[]; S.idx=0; newGame(); save(); render(); keepAwake();
-  if (S.pin) setTimeout(() => showChair(true), 300);   // with a Chairman: step 2, pair the Chairman's device straight away
+  if (physical()) setTimeout(() => showChair(true), 300);   // physical play: step 2, pair the Chairman's device straight away
 });
 
 /* ---------- locked ---------- */
@@ -1169,9 +1177,13 @@ function choosePin(title, sub, cb, avoid, must){
   $('pinTitle').textContent = title; $('pinSub').textContent = sub; $('oPin').classList.add('private'); $('pinCancel').hidden = !!must; dots(); $('oPin').classList.add('on');
 }
 function chairFirst(){
-  if (S.phase !== 'setup' || S.pin || $('oPin').classList.contains('on')) return;
+  if (S.phase !== 'setup' || !physical() || S.pin || $('oPin').classList.contains('on')) return;
   choosePin("Chairman: choose your PIN code", 'In private, before the Year Clock is set up. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, [], true);
 }
+$('bSetPin').addEventListener('click', () => {
+  if (!S.pin) { chairFirst(); return; }
+  askPin("Chairman: your current PIN code", () => choosePin("Chairman: choose a new PIN code", 'In private. Four digits.', p => { S.pin = p; save(); renderSetup(); }, []));
+});
 
 $('keys').addEventListener('click',e=>{
   const k = e.target.dataset && e.target.dataset.k; if (k===undefined) return;

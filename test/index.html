@@ -144,8 +144,8 @@ $('bReset').addEventListener('click', () => {
   say('Everything reset.');
 });
 $('zoom').addEventListener('change', () => { zoom = +$('zoom').value; document.querySelectorAll('#phones .dev').forEach(d => { fit(d.querySelector('.screen'), d.querySelector('iframe'), PHONE, zoom); d.style.width = Math.round(PHONE.w * zoom) + 18 + 'px'; }); });
-$('nPhones').innerHTML = Array.from({ length: 7 }, (_, i) => `<option>${i + 4}</option>`).join('');
-$('nPhones').value = Math.min(10, Math.max(4, decade().players || 4));
+$('nPhones').innerHTML = Array.from({ length: 5 }, (_, i) => `<option>${i + 6}</option>`).join('');
+$('nPhones').value = Math.min(10, Math.max(6, decade().players || 6));
 $('nPhones').addEventListener('change', drawPhones);
 drawPhones();
 
@@ -153,7 +153,7 @@ let sayT = 0;
 function say(t){ $('st').innerHTML = t; clearTimeout(sayT); sayT = setTimeout(status, 6000); }
 function status(){ const S = decade();
   $('st').innerHTML = S.game ? `Decade <b>${S.game.slice(0, 6)}…</b> · <b>${S.players || '?'}</b> Industrialists · phase <b>${S.phase || '—'}</b>${S.year ? ' · Year <b>' + S.year + '</b>' : ''}` : 'No Decade yet: set one up on the Port clock.';
-  if (S.players && +$('nPhones').value !== S.players && !document.activeElement.matches('select')) { $('nPhones').value = Math.min(10, Math.max(4, S.players)); drawPhones(); } }
+  if (S.players && +$('nPhones').value !== S.players && !document.activeElement.matches('select')) { $('nPhones').value = Math.min(10, Math.max(6, S.players)); drawPhones(); } }
 setInterval(status, 1500); status();
 </script>
 </body>

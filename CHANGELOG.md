@@ -4,6 +4,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.42 · Phones Rev 0.60 (14 Dec 2026): the Chairman returns for physical play; 6 to 10 Initiates
+- **Physical play keeps the Chairman:** with Gameplay set to Physical, Game Setup asks for the Chairman's PIN again ("Set by the Chairman before the Welcome"), sealing goes on to pair the Chairman's device, and the clock's controls ask for the PIN. **Virtual** play has no Chairman: no PIN field, no pairing, the controls open freely.
+- **6 to 10 Initiates** (the game is not played with fewer than six Industries): Game Setup, the phones' demo and the test bench start at 6.
+- **Advanced:** 1 Advanced Industry at 6 Initiates, 2 at 7–8, **3 at 9–10**. **Basic:** 6 to 8 Initiates (Property Development stays in).
+
 ## Year Clock 3.41 (14 Dec 2026): Gameplay and Industries on Game Setup
 - **Gameplay: Physical or Virtual.** Physical is the game as played, with the printed cards and Warehouses. Virtual (the app deals the cards and keeps the Warehouses) is a placeholder while it is built; for now the clock runs the physical game either way.
 - **Industries: Basic, Balanced or Advanced** (Advanced replaces "Competitive").
