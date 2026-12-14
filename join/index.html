@@ -168,6 +168,13 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .picker2 .pg button.flash::after{content:"+1";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(242,212,138,.55);color:#2a1606;font:900 30px "Cinzel Decorative",serif;animation:fl .7s forwards}
 @keyframes fl{to{opacity:0}}
 .lgrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+/* the Player Aids: one button for each sheet (13 Dec 2026) */
+.aidhead{font:600 12px/1 var(--sc,serif);letter-spacing:.22em;text-transform:uppercase;color:var(--brass-l);opacity:.8;text-align:center;margin:14px 0 8px}
+.aidgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;max-width:440px;margin:0 auto 26px}
+.aidgrid .btn{min-height:46px;padding:6px 10px;font-size:14px;line-height:1.2;text-align:left;justify-content:flex-start;white-space:normal}
+.aidgrid .btn.wide{grid-column:1/-1;text-align:center;justify-content:center;font-size:15px}
+.aidgrid .btn small{display:block;font-size:11px;opacity:.75;font-style:italic;margin-top:2px}
+.aidgrid .btn:disabled{opacity:.45}
 .lgrow .btn{min-height:50px;padding:0 14px;font-size:15px}
 .lnk{font:600 12px "Cinzel",serif;letter-spacing:.14em;color:#8d6a35;text-transform:uppercase}
 .lnk.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7fc27a;margin-right:8px;box-shadow:0 0 8px #7fc27a}
@@ -250,7 +257,8 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn herald" id="bHOpen" hidden>Open the year</button>
   <button class="btn herald ghost" id="bHLands" hidden>Herald · show the Sources on the Port clock</button>
   <button class="btn herald" id="bHAids" hidden>Herald · open The Code on every phone</button>
-  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Code <span class="badge" id="cBadge" hidden></span></button><button class="btn ghost" id="bScoring" hidden>Scoring</button></div>
+  <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button><button class="btn ghost" id="bCodex">The Code <span class="badge" id="cBadge" hidden></span></button></div>
+  <div class="aidhead">Player Aids</div><div class="aidgrid" id="aidGrid"></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
   <button class="textbtn" id="bConfess" hidden>Confess to the Chairman</button>
   <button class="textbtn" id="bName">Your name</button>
@@ -335,7 +343,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=8e36dfde2a"></script>
+<script src="codex-reader.js?v=7822845e70"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script>
@@ -381,7 +389,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.47';
+const REV = '0.48';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -721,7 +729,7 @@ function renderWatch(){
   $('bCodex').firstChild.textContent = n ? 'The Code · ' + n + ' pages ' : 'The Code ';
   $('cBadge').hidden = !unseen; $('cBadge').textContent = unseen;
   $('bCodex').disabled = !n;
-  $('bScoring').hidden = !(window.CodexReader && (CodexReader.GROUP.score || []).some(p => myPages().includes(p)));
+  renderAids();
   const reg = k.started >= 1 || myPages().length > 0;
   $('lgRow').hidden = !reg;
   $('bConfess').hidden = !(reg && titled);
@@ -819,7 +827,21 @@ function openCodex(start, scroll){
     onClose(){ store.set(gkey('ie-lasty'), CodexReader.scrollTop); store.set(gkey('ie-view'), null); renderWatch(); } });
 }
 $('bCodex').addEventListener('click', () => openCodex());
-$('bScoring').addEventListener('click', () => openCodex('score', 0));   // one tap to the Scoring Reference
+/* the Player Aids: a button for each sheet, in the order of the printed aids; locked ones say when they open */
+function renderAids(){
+  const g = $('aidGrid'); if (!g || !window.CodexReader || !CodexReader.AIDS) return;
+  if (!g.children.length) CodexReader.AIDS.forEach((a, i) => {
+    const b = document.createElement('button'); b.className = 'btn ghost' + (i === 0 ? ' wide' : ''); b.dataset.id = a.id;
+    b.addEventListener('click', () => openCodex(a.id, 0)); g.appendChild(b);
+  });
+  const have = myPages();
+  CodexReader.AIDS.forEach(a => {
+    const b = g.querySelector('[data-id="' + a.id + '"]'); if (!b) return;
+    const open = a.pages.some(p => have.includes(p));
+    b.disabled = !open;
+    b.innerHTML = a.label + (open ? '' : '<small>Opens at ' + a.until + '</small>');
+  });
+}
 
 /* ---------- the player's private register: In Stock, On Order, and the Trade Register ----------
    Kept only on this phone, cleared with a new Decade. Nothing is checked or worked out: it holds what the player puts in. */

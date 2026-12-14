@@ -5,21 +5,24 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '8e36dfde2a';
-const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186"};
+const BUILD = '7822845e70';
+const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
-const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23], "pl": [24], "inds": [25]};
+const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23], "pl": [24], "inds": [25], "start": [26], "gazette": [27], "tb": [28]};
 const G = k => GROUP[k] || [];
 const CHAPTERS = [
   { id: 'pre',    tab: 'Before the Welcome', title: 'Before the Welcome',           pages: G('pre'), until: 'the Herald\u2019s card is scanned', next: 'p1', herald: true },
-  { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port',   pages: G('port'), until: 'the end of the Welcome' },
-  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',              pages: G('score'), until: 'the end of the Welcome' },
-  { id: 'lands',  tab: 'Sources',          title: 'What Each Source May Provide',   pages: G('lands'), until: 'the end of the Welcome' },
-  { id: 'inds',   tab: 'Industries',       title: 'The Industries',                 pages: G('inds'), until: 'the end of the Welcome' },
-  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',             pages: G('fm'), until: 'the end of the Welcome' },
-  { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',        pages: G('decade'), until: 'the end of the Welcome' },
-  { id: 'pl',     tab: 'Production Line',  title: 'The Production Line',            pages: G('pl'), until: 'the end of the Welcome' },
+  { id: 'start',  tab: 'Start Here',       title: 'Start Here · How to Play',            pages: G('start'), until: 'you join the game', aid: 'Start Here · How to Play' },
+  { id: 'port',   tab: 'Chamber & Port',   title: 'Aid 1 · In the Chamber · In the Port', pages: G('port'), until: 'you join the game', aid: '1 · In the Chamber · In the Port' },
+  { id: 'decade', tab: 'The Decade',       title: 'Aid 2 · The Shape of the Decade',      pages: G('decade'), until: 'the end of the Welcome', aid: '2 · The Shape of the Decade' },
+  { id: 'gazette',tab: 'Five Sources',     title: 'Aid 3 · The Five Sources',             pages: G('gazette'), until: 'the end of the Welcome', aid: '3 · The Five Sources' },
+  { id: 'lands',  tab: 'What Each Source', title: 'Aid 4 · What Each Source May Provide', pages: G('lands'), until: 'the end of the Welcome', aid: '4 · What Each Source May Provide' },
+  { id: 'fm',     tab: 'Stranger Cards',   title: 'Aids 5–6 · The Stranger Cards',        pages: G('fm'), until: 'the end of the Welcome', aid: '5–6 · The Stranger Cards' },
+  { id: 'score',  tab: 'Scoring',          title: 'Aid 7 · Scoring Reference',            pages: G('score'), until: 'the end of the Welcome', aid: '7 · Scoring Reference' },
+  { id: 'inds',   tab: 'Industries',       title: 'Aid 8 · The Industries',               pages: G('inds'), until: 'the end of the Welcome', aid: '8 · The Industries' },
+  { id: 'tb',     tab: 'Trade Blocks',     title: 'Aid 9 · The Trade Blocks',             pages: G('tb'), until: 'the end of the Welcome', aid: '9 · The Trade Blocks' },
+  { id: 'pl',     tab: 'Production Line',  title: 'Aid 10 · The Production Line',         pages: G('pl'), until: 'the end of the Welcome', aid: '10 · The Production Line' },
   { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'the end of the Welcome' },
   { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: G('p2'), until: 'the end of the Welcome' },
   { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: G('p3'), until: 'the end of the Welcome' },
@@ -32,7 +35,7 @@ const CHAPTERS = [
    Chamber & Port, Scoring and Lands when the Herald sends them at the end of the Welcome (or when Year One opens, if not sent); the Welcome itself once Year One opens;
    the Honour of the Pin and the Stranger Cards from Year Two; the Warning and the Decade from Year Three; and so on */
 function pagesAt(k) {          // P7 (13 Dec 2026): no partial reveals; the whole Code at the end of the Welcome
-  const p = [];
+  const p = [...G('start'), ...G('port')];      // on the table from the start, like the printed sheets
   if (k.aids || k.started >= 1) Object.keys(GROUP).filter(g => g !== 'pre').forEach(g => p.push(...G(g)));
   return Array.from(new Set(p)).sort((a, b) => a - b);
 }
@@ -78,6 +81,17 @@ const CSS = `
 .cxpage .anatomy{display:flex;flex-direction:column;align-items:center;gap:10px;margin:.8em 0}
 .cxpage .anatomy .card{width:55%}
 .cxpage .anatomy .note{text-align:center!important}
+.cxpage .htp{display:grid;grid-template-columns:1fr;gap:10px;margin:.4em 0 10px}
+.cxpage .hs{border:1px solid #b39568;border-radius:8px;background:rgba(255,247,225,.45);padding:.5em .8em .3em}
+.cxpage .hs .ht{font:700 calc(var(--cxf)*.95) "Cinzel",serif;font-variant:small-caps;color:#7a1a12;border-bottom:1px solid #b39568;margin-bottom:.35em;padding-bottom:.15em}
+.cxpage .hs ul{margin:.2em 0 .4em;padding-left:1.2em}
+.cxpage .intro{text-align:center}
+.cxpage .gaz{text-align:center;font-style:italic;border-top:1px solid #8d6a36;border-bottom:1px solid #8d6a36;padding:.25em 0;margin:.3em 0 .8em}
+.cxpage .cols5{display:grid;grid-template-columns:1fr;gap:14px}
+.cxpage .cols5 .col{display:grid;grid-template-columns:30% 1fr;gap:10px;align-items:start}
+.cxpage .cols5 .cn{grid-column:1/-1;font:700 calc(var(--cxf)*.85) "Cinzel",serif;text-transform:uppercase;letter-spacing:.08em;color:#7a1a12}
+.cxpage .cols5 img{width:100%;border-radius:6px;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.cxpage .cols5 p{margin:0}
 .cxpage .plaque{border:3px double #8a5a1c;border-radius:10px;background:linear-gradient(#f9eccd,#ead3a0);text-align:center;padding:.8em;margin:1em 0}
 .cxpage .plaque .t{font:700 calc(var(--cxf)*.7) "Cinzel",serif;letter-spacing:.2em;text-transform:uppercase;color:#8a5a1c}
 .cxpage .plaque .big{font:900 calc(var(--cxf)*1.4)/1.2 "Cinzel Decorative","Cinzel",serif;color:#3b1c08;margin:.2em 0}
@@ -221,6 +235,7 @@ const R = {
   },
   close() { if (!W || W.hidden) return; lastY = W.querySelector('#cxBody').scrollTop; W.hidden = true; opts && opts.onClose && opts.onClose(); },
   get isOpen() { return !!W && !W.hidden; },
+  AIDS: CHAPTERS.filter(c => c.aid).map(c => ({ id: c.id, label: c.aid, pages: c.pages, until: c.until })),
   /* where the reader is, so the phone can reopen it there after the screen has been off */
   get chapter() { return cur; },
   get scrollTop() { return !W ? 0 : W.hidden ? lastY : W.querySelector('#cxBody').scrollTop; },
