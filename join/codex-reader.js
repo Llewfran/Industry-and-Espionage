@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '5265a67765';
+const BUILD = '0265337014';
 const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -160,7 +160,56 @@ const CSS = `
 .cxpage .muted{color:#5a3a1a;font-size:.92em}
 .cxpage .devs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:.3em 0 1em;text-align:center}
 .cxpage .devs img{width:100%;height:3em;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(40,20,5,.45))}
-.cxpage .devs span{display:block;font:700 calc(var(--cxf)*.5) "Cinzel",serif;letter-spacing:.04em;color:#5a3410;margin-top:3px}`;
+.cxpage .devs span{display:block;font:700 calc(var(--cxf)*.5) "Cinzel",serif;letter-spacing:.04em;color:#5a3410;margin-top:3px}
+.cxpage:has(> .ix){padding:10px 0 14px;overflow:hidden}
+.ix{position:relative}
+.ixnav{display:flex;align-items:center;gap:6px;padding:0 8px 8px}
+.ixgo{flex:0 0 auto;width:2.1em;height:2.1em;border-radius:50%;border:2px solid #6b4517;background:#4a2a0c;color:#f2d48a;font:700 20px/1 "Cinzel",serif;padding:0}
+.ixgo:disabled{opacity:.3}
+.ixdots{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.ixdots i{width:9px;height:9px;border-radius:50%;background:rgba(110,70,25,.3)}
+.ixdots i.on{background:#7a1a12;transform:scale(1.3)}
+.ixtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ixtrack::-webkit-scrollbar{display:none}
+.ixs{flex:0 0 100%;min-width:0;max-width:100%;scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;padding:0 14px}
+.ixcard{position:relative;width:min(70%,42vh);margin:0 auto 12px}
+.ixcard img{width:100%;display:block;border-radius:10px;box-shadow:0 6px 16px rgba(40,20,5,.6)}
+.ixbadge{position:absolute;top:-8px;right:-14px;min-width:2.2em;height:2.2em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0473a,#7a1f16 60%,#3e0d08);color:#f2d48a;
+  display:flex;align-items:center;justify-content:center;font:900 calc(var(--cxf)*.85) "Cinzel",serif;font-style:normal;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.ixbox{position:relative;display:flex;align-items:center;gap:8px;border:2px solid #c9a86a;border-radius:12px;background:rgba(255,247,225,.65);padding:8px 10px;margin:0 0 10px}
+.ixk{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;width:1.5em;border-right:1px solid rgba(110,70,25,.35);padding-right:6px;font:700 calc(var(--cxf)*1.1) serif;font-style:normal;color:#8a5a1c}
+.ixbox.sc .ixk{color:#7a1a12}
+.ixi{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.ixr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.srow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.sv{font:700 calc(var(--cxf)*1.25) "Cinzel",serif;color:#3b1c08;white-space:nowrap}
+.ic{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:calc(var(--cxf)*2.45);height:calc(var(--cxf)*2.45);flex:0 0 auto;cursor:pointer}
+.ic img{max-width:100%;max-height:100%;display:block}
+.ic.dv{border-radius:50%;background:radial-gradient(circle,#fff8e6 30%,#e7cf98);box-shadow:inset 0 0 0 2px #b08a45}
+.ic.dv img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(40,20,5,.5))}
+.ic.rs img{filter:drop-shadow(0 2px 3px rgba(40,20,5,.45))}
+.ic.cd{width:calc(var(--cxf)*2.2)}
+.ic.cd img{border-radius:4px;box-shadow:0 2px 5px rgba(40,20,5,.55)}
+.ic.fan{width:calc(var(--cxf)*4.2);position:relative}
+.ic.fan img{position:absolute;width:42%;border-radius:3px;box-shadow:0 2px 4px rgba(40,20,5,.55)}
+.ic.fan img:nth-child(1){left:0;transform:rotate(-14deg)}.ic.fan img:nth-child(2){left:19%;transform:rotate(-5deg)}
+.ic.fan img:nth-child(3){left:38%;transform:rotate(5deg)}.ic.fan img:nth-child(4){left:57%;transform:rotate(14deg)}
+.ic.cg{width:calc(var(--cxf)*1.9);height:calc(var(--cxf)*2.55);border-radius:5px;border:2px solid #b08a45;background:linear-gradient(160deg,#5a3510,#2a1606);color:#f2d48a;font:700 calc(var(--cxf)*1.1) serif}
+.ic.cg b{color:#f2d48a;font-weight:700}
+.ic.cg.off{opacity:.35}
+.ic.cg.ind{background:linear-gradient(160deg,#6e1f16,#2a0a06)}
+.ic.none{font:700 calc(var(--cxf)*1.8) serif;color:#8a5a1c}
+.tgt{display:inline-flex;align-items:center;justify-content:center;min-width:2em;height:2em;padding:0 .3em;border-radius:50%;border:3px double #7a1a12;color:#7a1a12}
+.ixprize{flex:0 0 auto;font:900 calc(var(--cxf)*1.2) "Cinzel",serif;font-style:normal;color:#f2d48a;background:#4a2a0c;border-radius:10px;padding:.25em .4em;cursor:pointer}
+.ixrules{margin:4px 0 0;text-align:center}
+.ixrules summary{list-style:none;display:inline-block;cursor:pointer}
+.ixrules summary::-webkit-details-marker{display:none}
+.ixrules .wax{display:inline-flex;width:2.4em;height:2.4em;border-radius:50%;align-items:center;justify-content:center;font:900 calc(var(--cxf)*1.1) "Cinzel",serif;font-style:normal;color:#f2d48a;
+  background:radial-gradient(circle at 35% 30%,#c0473a,#7a1f16 60%,#3e0d08);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.ixrules[open] .wax{transform:scale(.85)}
+.ixrules ul{text-align:left;margin:.6em 0 0;padding:.6em .8em .6em 1.8em;border:1px solid #c9a86a;border-radius:10px;background:rgba(255,247,225,.7)}
+.ixtip{position:absolute;z-index:3;max-width:78%;transform:translate(-50%,-100%);background:#2a1606;color:#f2d48a;font:600 calc(var(--cxf)*.8)/1.3 "Crimson Text",serif;padding:.35em .7em;border-radius:8px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);pointer-events:none;text-align:center}`;
 
 const $e = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const cache = {};
@@ -171,6 +220,33 @@ async function fragment(p) {
   const html = (await r.text()).replace(/src="(codex\/img\/[^"]+)"/g, (m, u) => 'src="' + (R.base || '') + u + '?v=' + BUILD + '"');
   return (cache[p] = html);
 }
+
+
+/* The Industries: one Industry per screen; swipe or tap ‹ ›; tap any picture for its name */
+function wireIx(body) {
+  const ix = body.querySelector('.ix'); if (!ix) return;
+  const tr = ix.querySelector('.ixtrack'), dots = [...ix.querySelectorAll('.ixdots i')], tip = ix.querySelector('.ixtip'), n = dots.length;
+  const go = ix.querySelectorAll('.ixgo');
+  let at = 0;
+  try { at = Math.min(n - 1, Math.max(0, +localStorage.getItem('ie-ind') || 0)); } catch (e) {}
+  const mark = i => { at = i; dots.forEach((d, k) => d.classList.toggle('on', k === i)); go[0].disabled = i === 0; go[1].disabled = i === n - 1;
+    try { localStorage.setItem('ie-ind', i); } catch (e) {} };
+  const to = (i, smooth) => { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * tr.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); mark(i); };
+  requestAnimationFrame(() => to(at, false));
+  let t; tr.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== at) mark(i); tip.hidden = true; }, 80); }, { passive: true });
+  go.forEach(b => b.onclick = () => to(at + +b.dataset.d, true));
+  ix.querySelector('.ixdots').onclick = e => { const d = e.target.closest('i'); if (d) to(+d.dataset.i, true); };
+  let ht;
+  ix.addEventListener('click', e => {
+    const el = e.target.closest('[data-n]'); if (!el || !ix.contains(el)) return;
+    const a = el.getBoundingClientRect(), b = ix.getBoundingClientRect();
+    tip.textContent = el.dataset.n; tip.hidden = false;
+    tip.style.left = Math.max(80, Math.min(b.width - 80, a.left - b.left + a.width / 2)) + 'px'; tip.style.top = (a.top - b.top - 6) + 'px';
+    clearTimeout(ht); ht = setTimeout(() => { tip.hidden = true; }, 1800);
+  });
+  ixFit = () => to(at, false);
+}
+let ixFit = null; addEventListener('resize', () => ixFit && ixFit());
 
 let W = null, opts = null, cur = null, size = 19, lastY = 0;
 function build() {
@@ -219,7 +295,8 @@ async function show(id) {
     body.innerHTML = parts.map(h => `<article class="cxpage">${h}</article>`).join('');
     const PT = {4:19,5:21,6:24,7:24,8:25,9:26,10:28}[opts.players];   // the Philanthropist's starting score for this game
     body.querySelectorAll('[data-from]').forEach(e => { if (!G(e.dataset.from).some(p => opts.pages.includes(p))) e.remove(); });   // not yet proclaimed
-    body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : 'the number the Chairman gives you'; });
+    body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : b.classList.contains('tgt') ? '?' : 'the number the Chairman gives you'; });
+    wireIx(body);
   } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Player Aids could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length && !c.aid);
   const k = open.indexOf(ch), prev = open[k - 1], nx = ch.next && CHAPTERS.find(c => c.id === ch.next), next = nx && held(nx).length ? nx : open[k + 1];

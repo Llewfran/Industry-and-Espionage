@@ -4,6 +4,14 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Phones Rev 0.51 (14 Dec 2026)
+- The Industries: one Industry per screen. Swipe, or tap ‹ ›, or tap a dot. The phone reopens on the last Industry read.
+- Pictures only: the Industry card, its Essentials as icons (a double is shown twice), and what it scores as icons and numbers.
+- New Resource icons cut from the clean Resource art (Trade, Influence, Ore, Gold, Food, Citizens, Timber, Textile, Oil, Exotics); Developments use their emblems; the Industrial Wonder's Sources use the Source card backs.
+- Tap any picture to see its name for a moment. The red seal opens the "Breaks the rules" text, for the Industries that have any.
+- 7+ and ♛ (Advanced) marks on the cards. The Philanthropist shows this table's starting score.
+- The printed Industries sheet is unchanged.
+
 ## Year Clock (Chamber Device)
 
 | Rev | Date | Changes |
