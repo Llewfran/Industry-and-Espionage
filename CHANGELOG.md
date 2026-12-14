@@ -4,6 +4,12 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Test bed: a Call (14 Dec 2026, evening)
+- The In-Hand card shows as a card at the foot of the Landsides (tap it to place it), not just its name.
+- Card codes are SOURCE-RESOURCE-DEVELOPMENT (A-Go-c, S-Tr-m); Stranger Cards SOURCE-XX (U-FI, V-BT); face down, the Source alone (W6 A). The code keyboard joins them with hyphens as you tap.
+- **Note my whole Warehouse**: one push notes every card in it on one line, with the year.
+- The Note Pad: × deletes a line; **Clear the whole page** (tap twice). Codes never break across lines.
+
 ## Test bed: a Call in the fully app-based game (14 Dec 2026)
 - `proto/call/`: a clickable mock-up of one Call for the P9 design, on one phone, with made-up cards and nothing sent anywhere. The Chamber (the number shown only while held; the In-Hand card hidden, showing only the Source, Resource and/or Development chosen), the call to the Port, scanning your own Warehouse (any other stays shut), Ship Through across every Warehouse's Landside (Sources only, yours face up), Open my Warehouse (the Landside closes), Dispatch and the Production Line, the Note Pad with tap-to-note codes and a code keyboard, and the Port locking 15 s before the end as the new In-Hand card spins in.
 - Stranger Cards: Theft (a blind steal from a rival Landside, by Source), Espionage (one Warehouse, 10 s, the card left there; the spied-on Warehouse shows it), War (placed like a card), FIRE! never moves, Insurance may lay Force Majeure, and the Insurance swap phone to phone (scan, both accept).
