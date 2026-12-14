@@ -83,7 +83,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cam .btn{position:absolute;left:12px;right:12px;bottom:8px;width:auto;min-height:40px;background:rgba(18,10,5,.75)}
 #gate{position:fixed;inset:0;z-index:85;background:#050302;display:none;overflow:hidden;perspective:1600px}
 #gate.on{display:block}
-#gate .door{position:absolute;top:0;bottom:0;width:50%;transition:transform 2.5s cubic-bezier(.5,.02,.35,1);transform-style:preserve-3d;
+#gate .door{position:absolute;top:0;bottom:0;width:50%;transition:transform 2.3s cubic-bezier(.45,.05,.55,.95);transform-style:preserve-3d;
   background:
     linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,220,160,.05) 40%,rgba(0,0,0,.45)),
     repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 2px,transparent 2px 9px,rgba(255,230,190,.04) 9px 10px,transparent 10px 17px),
@@ -101,7 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gate .staple{position:absolute;top:50%;width:46px;height:64px;margin-top:-32px;border-radius:6px;background:linear-gradient(90deg,#2a2a2e,#6d6d74 50%,#2a2a2e);box-shadow:0 5px 12px rgba(0,0,0,.8),inset 0 0 0 3px #19191c;z-index:2;transition:opacity .4s}
 #gate .s1{left:14%}#gate .s2{left:36%}#gate .s3{right:14%}
 #gate .bolt{position:absolute;top:50%;left:10%;width:62%;height:30px;margin-top:-15px;border-radius:6px;background:linear-gradient(#c9c9d0,#6e6e76 40%,#3a3a40 70%,#222226);box-shadow:0 6px 14px rgba(0,0,0,.8),inset 0 2px 0 rgba(255,255,255,.5);
-  transition:transform .7s cubic-bezier(.55,0,.25,1),opacity .4s;z-index:3}
+  transition:transform .62s cubic-bezier(.4,0,.6,1),opacity .4s;z-index:3}
 #gate .bolt::after{content:"";position:absolute;left:58%;top:-26px;width:22px;height:40px;border-radius:11px 11px 4px 4px;background:linear-gradient(90deg,#3a3a40,#a0a0a8,#3a3a40);box-shadow:0 3px 6px rgba(0,0,0,.7)}
 #gate.unbolt .bolt{transform:translateX(-58%)}
 #gate.open .bolt,#gate.open .staple,#gate.open .plate{opacity:0}
@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gate .key b{position:absolute;left:-23px;top:-112px;width:46px;height:46px;border-radius:50%;border:9px solid #c8a04a;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 0 0 2px #7a5414,0 0 0 2px #7a5414;background:transparent}
 #gate .key{opacity:0;transform:translateY(-40px) scale(1.15);transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .2s}
 #gate.keyin .key{opacity:1;transform:translateY(0) scale(1)}
-#gate.turn .key{transform:rotate(90deg);transition:transform .48s cubic-bezier(.6,0,.4,1)}
+#gate.turn .key{transform:rotate(90deg);transition:transform .42s cubic-bezier(.6,0,.4,1)}
 #gate .gt{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 6vh);text-align:center;z-index:6;font:900 clamp(26px,7vw,40px) "Cinzel",serif;color:#f2d48a;text-shadow:0 2px 12px #000,0 0 2px #000;letter-spacing:.06em;transition:opacity .6s}
 #gate .gs{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8vh);text-align:center;z-index:6;font:italic 600 20px "Crimson Text",serif;color:#efe0bd;text-shadow:0 2px 8px #000}
 #gate .light{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,214,140,.6),rgba(255,180,90,.18) 45%,transparent 70%);opacity:0;transition:opacity 2s .6s}
@@ -289,7 +289,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag" id="bedtag">Test bed · build 14 Dec 23:00 · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 23:15 · made-up cards · nothing is sent anywhere</div>
 
 <script src="jsQR.js"></script><script src="gate-sound.js"></script><!-- jsQR 1.4.0, Apache 2.0, github.com/cozmo/jsQR (licence: jsQR-LICENSE.txt) -->
 <script>
@@ -485,14 +485,14 @@ function ironGate(){
   const g = $('gate'); g.className = 'on'; $('gateT').style.opacity = 1; $('gateS').textContent = 'Warehouse ' + G.me + ' · your Call';
   soundUnlock();
   const at = (ms, f) => setTimeout(f, ms), buzz = p => { if (navigator.vibrate) navigator.vibrate(p); };
-  at(60, () => g.classList.add('keyin'));                                   // the key slides in
-  at(520, () => g.classList.add('turn'));                                   // and turns
-  at(1000, () => buzz(30));                                                 // the tumbler throws
-  at(1220, () => g.classList.add('unbolt'));                                // the bolt is drawn
-  at(1950, () => { g.classList.add('shake'); buzz([90]); });                // and slams home
-  at(2300, () => { g.classList.add('open'); $('gateS').textContent = 'The Port is open.'; buzz([20, 60, 20, 60, 20]); });   // the door swings
-  at(4800, () => { buzz(140); $('gateT').style.opacity = 0; });            // and comes to rest
-  at(5600, () => { g.className = ''; openPort(); });
+  at(0, () => g.classList.add('keyin'));                                    // the key is in the lock
+  at(90, () => g.classList.add('turn'));                                    // it turns: two clicks and the clack
+  at(510, () => buzz(30));
+  at(750, () => g.classList.add('unbolt'));                                 // the bolt is pulled
+  at(1370, () => { g.classList.add('shake'); buzz([70]); });                // and stops
+  at(1650, () => { g.classList.add('open'); $('gateS').textContent = 'The Port is open.'; buzz([15, 50, 15, 50, 15, 50, 15]); });   // the door drags open
+  at(3900, () => { $('gateT').style.opacity = 0; });
+  at(4300, () => { g.className = ''; openPort(); });
 }
 function refuse(msg){ soundRefuse(); if (navigator.vibrate) navigator.vibrate([200, 80, 200]); $('scanBad').textContent = msg; $('scanBad').hidden = false; }
 
