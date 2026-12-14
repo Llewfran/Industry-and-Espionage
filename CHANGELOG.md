@@ -13,7 +13,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 - From your Warehouse, the action is **Dispatch** (the button reads *Dispatch to…*), not ship; Ship Through stays for the Landside.
 - **Leave the Warehouse** (red, in the Warehouse): finish early and draw the In-Hand card at once; you cannot go back in. The clock still runs for the whole Call, so the next Industrialist waits as usual.
 - **The Production Line, face up for its owner:** a tap anywhere on the line turns every card face up, another turns them all face down.
-- **Red warning** before opening the Warehouse when the In-Hand card has not been placed: it will go into the Warehouse and cannot be shipped through once the Landside closes.
+- **Red warnings** before opening the Warehouse: always, that there is no going back to the Landside (every Landside closes for the Call); and, when the In-Hand card has not been placed, it will go into the Warehouse and cannot be shipped through once the Landside closes.
 - The Note Pad's code keyboard opens with **SHIP TO-** and **DISPATCH TO-**: tap a card's code, then one of them, then a Warehouse, for "A-Go-c DISPATCH TO-W4".
 - The Note Pad: every Source letter shows in its Source's colour, in the notes and on the code keyboard (S blue, A red, V orange, U green, E gold). Turned sideways, the notes sit on the left and the keyboard on the right, each scrolling on its own; upright, the keyboard scrolls in a smaller box so more notes show.
 - The Note Pad: × deletes a line; **Clear the whole page** (tap twice). Codes never break across lines.

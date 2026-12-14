@@ -238,7 +238,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:05 · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:08 · made-up cards · nothing is sent anywhere</div>
 
 <script>
 'use strict';
@@ -491,7 +491,7 @@ function spy(done){
   });
 }
 $('bOpenWh').addEventListener('click', () => {
-  sheet(`<div class="kick">Open your Warehouse</div><p>Your Landside closes for this Call.</p>${G.ihUsed ? '' : `<div class="warn"><b>⚠ Your In-Hand card has not been placed.</b><br>${title(G.ih)} will go into your Warehouse. You cannot ship it through once the Landside closes.</div>`}<button class="btn" id="ok">Open my Warehouse</button><button class="btn ghost" id="shX">Not yet</button>`);
+  sheet(`<div class="kick">Open your Warehouse</div><div class="warn"><b>⚠ You cannot go back to the Landside.</b><br>Once your Warehouse opens, every Landside closes for this Call: no more Ship Through.</div>${G.ihUsed ? '' : `<div class="warn"><b>⚠ Your In-Hand card has not been placed.</b><br>${title(G.ih)} will go into your Warehouse. You cannot ship it through once the Landside closes.</div>`}<button class="btn" id="ok">Open my Warehouse</button><button class="btn ghost" id="shX">Not yet</button>`);
   $('shX').onclick = closeSheet;
   $('ok').onclick = () => { closeSheet(); if (!G.ihUsed) { G.wh[G.me].push(G.ih); G.ihUsed = true; } G.phase = 'wh'; $('pLand').style.display = 'none'; $('pWh').style.display = 'flex'; $('phase').textContent = 'Dispatch · Warehouse ' + G.me; renderWh(); };
 });
