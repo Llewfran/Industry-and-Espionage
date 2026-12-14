@@ -8,6 +8,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 - The In-Hand card shows as a card at the foot of the Landsides (tap it to place it), not just its name.
 - Card codes are SOURCE-RESOURCE-DEVELOPMENT (A-Go-c, S-Tr-m); Stranger Cards SOURCE-XX (U-FI, V-BT); face down, the Source alone (W6 A). The code keyboard joins them with hyphens as you tap.
 - **Note my whole Warehouse**: one push notes every card in it on one line, with the year.
+- From your Warehouse, the action is **Dispatch** (the button reads *Dispatch to…*), not ship; Ship Through stays for the Landside.
 - The Note Pad: × deletes a line; **Clear the whole page** (tap twice). Codes never break across lines.
 
 ## Test bed: a Call in the fully app-based game (14 Dec 2026)

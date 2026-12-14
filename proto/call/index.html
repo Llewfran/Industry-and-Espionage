@@ -179,7 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button class="btn ghost" id="bNoteAll" style="margin:10px 0 0">Note my whole Warehouse</button>
       <div class="wh me"><h3>Inside Warehouse <span class="me-n"></span></h3><div class="cards" id="whCards" style="flex-wrap:wrap"></div></div>
       <div class="wh" id="plBox"><h3>Production Line</h3><div class="pline" id="plCards"></div><p class="hint" id="plHint"></p></div>
-      <p class="hint">Tap a card to ship it, lay it or note it. Anything you keep stays in your Warehouse.</p>
+      <p class="hint">Tap a card to dispatch it, lay it or note it. Anything you keep stays in your Warehouse.</p>
     </div>
   </div>
 </section>
@@ -488,7 +488,7 @@ function whCard(c){
   const canShip = !fire && !c.locked && !(c.k === 'str' && c.t === 'theft');
   sheet(`<div class="kick">In your Warehouse</div><div style="display:flex;justify-content:center" id="shC"></div>
     <p class="hint" style="text-align:center">${fire ? 'FIRE! never moves.' : c.spy ? 'Left here by a spy. Your Warehouse is compromised.' : ''}</p>
-    ${canShip ? '<button class="btn" id="shp">Ship to…</button>' : ''}${canLay ? '<button class="btn" id="lay">Lay in my Production Line</button>' : ''}
+    ${canShip ? '<button class="btn" id="shp">Dispatch to…</button>' : ''}${canLay ? '<button class="btn" id="lay">Lay in my Production Line</button>' : ''}
     <button class="btn ghost" id="nt">Note it (${code(c, true)})</button><button class="btn ghost" id="shX">Keep it</button>`);
   $('shC').appendChild(cardEl(c, { w: 130 }));
   if ($('shp')) $('shp').onclick = () => targets(w => { G.wh[G.me] = G.wh[G.me].filter(x => x !== c); G.land[w].push(c); toast(title(c) + ' dispatched to Warehouse ' + w); renderWh(); }, 'Dispatch: ' + title(c));
