@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../shared/bench.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -642,7 +643,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.33';
+const REV = '3.34';
 const REV_DATE = '13 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const CUES = {
@@ -1192,6 +1193,7 @@ const relayToken = () => { try { return localStorage.getItem(TOKK) || ''; } catc
 function fmtReset(ms){ if (!ms) return ''; const d = new Date(ms); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (d.toDateString() !== new Date().toDateString() ? ' tomorrow' : ''); }
 async function checkRelay(){
   const tk = $('iTok').value.trim(), st = $('tokSt');
+  if (IE.Link.local()) { st.textContent = 'Test bench: the clock and the phones talk inside this browser; no relay is used.'; st.className = 'tokst'; return; }
   if (tk && !/^tk_[A-Za-z0-9]{10,}$/.test(tk)) { st.textContent = 'That does not look like an ntfy token: it starts with tk_ and has no spaces.'; st.className = 'tokst bad'; return; }
   st.textContent = 'Asking the relay…'; st.className = 'tokst';
   const a = await IE.Link.account(tk);

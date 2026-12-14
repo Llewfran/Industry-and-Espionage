@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industry &amp; Espionage · Test Bench</title>
+<script src="../shared/link.js"></script>
+<style>
+:root { --bg:#140b05; --panel:#24150a; --line:#6b4517; --brass:#d9a54a; --brass-l:#f0cd7c; --ink:#f3e3bd; --mute:#b8a07a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at top, #2a170a, var(--bg) 70%) fixed; color: var(--ink); font: 14px/1.4 Georgia, "Times New Roman", serif; }
+header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px;
+  background: rgba(20,11,5,.96); border-bottom: 1px solid var(--line); }
+h1 { font: 700 17px/1 Georgia, serif; letter-spacing: .08em; color: var(--brass-l); margin: 0 8px 0 0; text-transform: uppercase; }
+button, select { font: 13px Georgia, serif; color: var(--ink); background: rgba(201,151,63,.14); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+button:hover { background: rgba(201,151,63,.28); } button.main { background: linear-gradient(#e2b45c,#b0802f); color: #2a1606; border-color: #f0cd7c; font-weight: bold; }
+button.on { background: #7a1a12; border-color: #c0392b; }
+label { color: var(--mute); }
+.status { color: var(--mute); font-style: italic; }
+.status b { color: var(--brass-l); font-style: normal; }
+main { padding: 14px 16px 40px; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.dev { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.dev .hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
+.dev .ttl { font: 700 13px Georgia, serif; color: var(--brass-l); letter-spacing: .06em; text-transform: uppercase; margin-right: auto; }
+#phones .dev .ttl { width: 100%; }
+.dev .hd button { padding: 3px 7px; font-size: 12px; }
+.screen { position: relative; overflow: hidden; border-radius: 8px; background: #000; }
+.screen iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; }
+.screen .off { position: absolute; inset: 0; background: #000; display: none; align-items: center; justify-content: center; color: #555; font-style: italic; }
+.screen.dark .off { display: flex; }
+.note { color: var(--mute); max-width: 1100px; margin: 0 0 12px; }
+.note b { color: var(--ink); }
+h2 { font: 700 13px Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: var(--brass); margin: 18px 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Test Bench</h1>
+  <button class="main" id="bJoinAll" title="Every test phone opens the Port clock's join link and its own Order Pass">Join all phones</button>
+  <label>Phones <select id="nPhones"></select></label>
+  <label>Phone size <select id="zoom"><option value=".42">small</option><option value=".55" selected>medium</option><option value=".7">large</option></select></label>
+  <button id="bHerald" title="The Herald scans the Herald's card on their phone">Herald's card →</button><select id="hSeat"></select>
+  <button id="bReset" title="Forget every test game, phone and Chairman's device in this browser">Reset everything</button>
+  <span class="status" id="st"></span>
+</header>
+<main>
+  <p class="note">Everything here runs inside this browser: the Port clock, the Chairman's device and the phones talk to each other directly, with no internet relay, and keep their own test data apart from any real game on this computer. <b>Start:</b> set up a Decade on the Port clock (choose the number of Industrialists), then press <b>Join all phones</b> and <b>Pair</b> on the Chairman's device. Each phone's buttons let you reload it, close and reopen it, switch its screen off, or show its Order Pass at the Iron Gate.</p>
+  <div class="row">
+    <div class="dev"><div class="hd"><span class="ttl">Port clock · Chamber Device</span><button data-a="reload" data-f="clock">Reload</button></div>
+      <div class="screen" id="sClock"><iframe id="fClock" title="Port clock"></iframe></div></div>
+    <div class="dev"><div class="hd"><span class="ttl">Chairman's device</span><button data-a="pair">Pair</button><button data-a="reload" data-f="chair">Reload</button></div>
+      <div class="screen" id="sChair"><iframe id="fChair" title="Chairman's device"></iframe></div></div>
+  </div>
+  <h2>Industrialists' phones</h2>
+  <div class="row" id="phones"></div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const PASSES = IE.PASSES, HERALD = IE.HERALD;
+const CLOCK = { w: 1280, h: 800 }, CHAIR = { w: 430, h: 900 }, PHONE = { w: 390, h: 844 };
+const url = (path, bench, hash) => new URL(path, location.href).href.split('#')[0] + '?bench=' + bench + (hash ? '#' + hash : '');
+let zoom = +$('zoom').value;
+
+function fit(screen, frame, size, z){
+  screen.style.width = Math.round(size.w * z) + 'px'; screen.style.height = Math.round(size.h * z) + 'px';
+  frame.style.width = size.w + 'px'; frame.style.height = size.h + 'px'; frame.style.transform = 'scale(' + z + ')';
+}
+// the Port clock's saved Decade (read from its own test storage)
+function decade(){ try { return JSON.parse(localStorage.getItem('bench-port:ie-yearclock-v1')) || {}; } catch (e) { return {}; } }
+
+/* ---------- the Port clock and the Chairman's device ---------- */
+fit($('sClock'), $('fClock'), CLOCK, .5); $('fClock').src = url('../app/', 'port');
+fit($('sChair'), $('fChair'), CHAIR, .5); $('fChair').src = url('../chair/', 'chair');
+function pair(){ const S = decade(); if (!S.ckey) return say('Set up a Decade on the Port clock first, then pair.'); $('fChair').src = url('../chair/', 'chair', 'c=' + S.ckey); }
+
+/* ---------- the phones ---------- */
+function phoneCard(n){
+  const d = document.createElement('div'); d.className = 'dev'; d.dataset.n = n;
+  d.innerHTML = `<div class="hd"><span class="ttl">Phone ${n}</span>
+      <button data-a="join" title="Open the Port clock's join link with Order Pass ${n}">Join</button>
+      <button data-a="reload" title="The page reloads, as when the phone drops it while asleep">Reload</button>
+      <button data-a="screen" title="Switch the screen off or on">Screen off</button>
+      <button data-a="close" title="Close the app, then reopen it">Close app</button>
+      <button data-a="pass" title="Show Order Pass ${n} at the Iron Gate (on the Chairman's device)">Show Pass</button>
+      <button data-a="clear" title="Forget this phone: as if it had never joined">Clear</button></div>
+    <div class="screen"><iframe title="Phone ${n}"></iframe><div class="off">screen off</div></div>`;
+  const f = d.querySelector('iframe'); fit(d.querySelector('.screen'), f, PHONE, zoom); d.style.width = Math.round(PHONE.w * zoom) + 18 + 'px';
+  f.src = url('../join/', 'p' + n);
+  return d;
+}
+function drawPhones(){
+  const want = +$('nPhones').value, box = $('phones');
+  while (box.children.length > want) box.lastElementChild.remove();
+  for (let n = box.children.length + 1; n <= want; n++) box.appendChild(phoneCard(n));
+  $('hSeat').innerHTML = Array.from({ length: want }, (_, i) => `<option value="${i + 1}">on phone ${i + 1}</option>`).join('');
+}
+function frameOf(n){ return document.querySelector(`.dev[data-n="${n}"] iframe`); }
+function join(n){
+  const S = decade(); if (!S.game) return say('Set up a Decade on the Port clock first: the phones need its join link.');
+  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + '&t=' + PASSES[n - 1]);
+}
+function screen(n, btn){
+  const f = frameOf(n), sc = f.parentElement, off = !sc.classList.contains('dark');
+  try {
+    const doc = f.contentDocument;
+    Object.defineProperty(doc, 'visibilityState', { configurable: true, get: () => off ? 'hidden' : 'visible' });
+    Object.defineProperty(doc, 'hidden', { configurable: true, get: () => off });
+    doc.dispatchEvent(new Event('visibilitychange'));
+  } catch (e) {}
+  sc.classList.toggle('dark', off); btn.textContent = off ? 'Screen on' : 'Screen off'; btn.classList.toggle('on', off);
+}
+function closeApp(n, btn){
+  const f = frameOf(n);
+  if (btn.dataset.closed) { f.src = url('../join/', 'p' + n); delete btn.dataset.closed; btn.textContent = 'Close app'; btn.classList.remove('on'); return; }
+  try { f.contentWindow.dispatchEvent(new Event('pagehide')); } catch (e) {}
+  f.src = 'about:blank'; btn.dataset.closed = 1; btn.textContent = 'Reopen app'; btn.classList.add('on');
+}
+function clearPhone(n){
+  Object.keys(localStorage).filter(k => k.startsWith('bench-p' + n + ':')).forEach(k => localStorage.removeItem(k));
+  frameOf(n).src = url('../join/', 'p' + n);
+}
+function showPass(n){ $('fChair').contentWindow.location.hash = 'pass=' + PASSES[n - 1]; say('Order Pass ' + n + ' shown at the Iron Gate (see the Chairman\'s device).'); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a, card = b.closest('.dev[data-n]'), n = card ? +card.dataset.n : 0;
+  if (a === 'pair') pair();
+  else if (a === 'reload' && b.dataset.f === 'clock') $('fClock').contentWindow.location.reload();
+  else if (a === 'reload' && b.dataset.f === 'chair') $('fChair').contentWindow.location.reload();
+  else if (a === 'reload') frameOf(n).contentWindow.location.reload();
+  else if (a === 'join') join(n);
+  else if (a === 'screen') screen(n, b);
+  else if (a === 'close') closeApp(n, b);
+  else if (a === 'clear') clearPhone(n);
+  else if (a === 'pass') showPass(n);
+});
+$('bJoinAll').addEventListener('click', () => { const S = decade(); if (!S.game) return say('Set up a Decade on the Port clock first: the phones need its join link.');
+  Array.from($('phones').children).forEach((c, i) => setTimeout(() => join(+c.dataset.n), i * 350)); say('Joining every phone…'); });
+$('bHerald').addEventListener('click', () => { const n = +$('hSeat').value; frameOf(n).src = url('../join/', 'p' + n, 'h=' + HERALD); say('Phone ' + n + ' scanned the Herald\'s card.'); });
+$('bReset').addEventListener('click', () => {
+  if (!confirm('Forget every test game, test phone and test Chairman\'s device in this browser? A real game on this computer is not touched.')) return;
+  Object.keys(localStorage).filter(k => k.startsWith('bench-')).forEach(k => localStorage.removeItem(k));
+  $('fClock').src = url('../app/', 'port'); $('fChair').src = url('../chair/', 'chair');
+  Array.from($('phones').children).forEach(c => { const f = c.querySelector('iframe'); f.src = url('../join/', 'p' + c.dataset.n); });
+  say('Everything reset.');
+});
+$('zoom').addEventListener('change', () => { zoom = +$('zoom').value; document.querySelectorAll('#phones .dev').forEach(d => { fit(d.querySelector('.screen'), d.querySelector('iframe'), PHONE, zoom); d.style.width = Math.round(PHONE.w * zoom) + 18 + 'px'; }); });
+$('nPhones').innerHTML = Array.from({ length: 7 }, (_, i) => `<option>${i + 4}</option>`).join('');
+$('nPhones').value = Math.min(10, Math.max(4, decade().players || 4));
+$('nPhones').addEventListener('change', drawPhones);
+drawPhones();
+
+let sayT = 0;
+function say(t){ $('st').innerHTML = t; clearTimeout(sayT); sayT = setTimeout(status, 6000); }
+function status(){ const S = decade();
+  $('st').innerHTML = S.game ? `Decade <b>${S.game.slice(0, 6)}…</b> · <b>${S.players || '?'}</b> Industrialists · phase <b>${S.phase || '—'}</b>${S.year ? ' · Year <b>' + S.year + '</b>' : ''}` : 'No Decade yet: set one up on the Port clock.';
+  if (S.players && +$('nPhones').value !== S.players && !document.activeElement.matches('select')) { $('nPhones').value = Math.min(10, Math.max(4, S.players)); drawPhones(); } }
+setInterval(status, 1500); status();
+</script>
+</body>
+</html>
