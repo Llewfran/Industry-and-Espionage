@@ -402,11 +402,11 @@ body.dial-gauge .steam{display:block}
 <section class="screen on" id="sSetup">
   <div class="kick">Industry &amp; Espionage</div>
   <div class="card">
-    <h1>The Year Clock</h1>
-    <p class="sub" style="color:#5a3a1a;margin:6px auto 8px">Set by the Chairman before the Welcome.</p>
+    <h1>Game Setup</h1>
+    <p class="sub" style="color:#5a3a1a;margin:6px auto 8px">Set before the Welcome.</p>
     <div class="field"><label>Initiates<small>Warehouses in play, 4 to 10</small></label>
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
-    <div class="field" style="flex-wrap:wrap"><label>Pace of the Calls<small>Set for each year (warning tone 30 seconds before the end). The Chairman may change a year's Calls during play</small></label>
+    <div class="field" style="flex-wrap:wrap"><label>Pace of the Calls<small>Set for each year (warning tone 30 seconds before the end). A year's Calls can be changed during play from the clock's controls</small></label>
       <div class="seg" id="paceSeg"><button data-pace="relaxed">Relaxed</button><button data-pace="standard">Standard</button><button data-pace="brisk">Brisk</button></div>
       <div id="paceTbl" class="pacetbl"></div></div>
     <div class="field"><label>Settling time<small>Before the first Call of each year; Year One gets a minute more</small></label>
@@ -415,8 +415,7 @@ body.dial-gauge .steam{display:block}
       <div class="step"><button class="brass" data-adj="year:-1" aria-label="Earlier">−</button><output id="oYear">1</output><button class="brass" data-adj="year:1" aria-label="Later">+</button></div></div>
     <div class="field"><label>Dial<small>Steam gauge, or the original brass ring</small></label>
       <div class="seg"><button data-dial="gauge">Steam gauge</button><button data-dial="ring">Brass ring</button></div></div>
-    <div class="field"><label>Chairman's PIN code<small>Optional. Only if a Chairman runs tonight's game; it guards the clock's controls. With no PIN, the controls open freely</small></label>
-      <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button><button class="ghost" id="bNoPin" type="button" hidden>Remove</button></div></div>
+
     <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
       <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
@@ -668,7 +667,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.39';
+const REV = '3.40';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -679,6 +678,7 @@ if (S.settleSec===undefined) S.settleSec = 60;
 if (!S.pace) { S.pace = 'standard'; }
 if (!S.dial) S.dial = 'gauge';
 if (!S.hpin) S.hpin = S.pin;
+S.pin = ''; S.hpin = '';   // no Chairman's PIN (Year Clock 3.40): the controls open freely
 if (S.cdev === undefined) S.cdev = '';
 if (S.phase !== 'setup' && S.game && !S.ckey && window.IE) S.ckey = IE.Link.newKey();
 if (!S.seats) S.seats = {}; if (!S.seen) S.seen = [];
@@ -899,8 +899,6 @@ function renderPace(){
 }
 document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
 function renderSetup(){
-  $('sPin').textContent = S.pin ? 'Set ✓' : 'None · no Chairman'; $('sPin').classList.toggle('set', !!S.pin);
-  $('bSetPin').textContent = S.pin ? 'Change' : 'Set one'; $('bNoPin').hidden = !S.pin;
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;
@@ -1119,11 +1117,7 @@ function chairFirst(){
   if (S.phase !== 'setup' || S.pin || $('oPin').classList.contains('on')) return;
   choosePin("Chairman: choose your PIN code", 'In private, before the Year Clock is set up. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, [], true);
 }
-$('bNoPin').addEventListener('click', () => askPin("Chairman: your current PIN code", () => { S.pin = ''; S.hpin = ''; save(); renderSetup(); }));
-$('bSetPin').addEventListener('click', () => {
-  const pick = () => choosePin(S.pin ? "Chairman: choose a new PIN code" : "Chairman: choose your PIN code", 'In private. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, []);
-  if (S.pin) askPin("Chairman: your current PIN code", pick); else pick();
-});
+
 $('keys').addEventListener('click',e=>{
   const k = e.target.dataset && e.target.dataset.k; if (k===undefined) return;
   if (k==='⌫') pinBuf = pinBuf.slice(0,-1); else if (pinBuf.length<4) pinBuf += k;
