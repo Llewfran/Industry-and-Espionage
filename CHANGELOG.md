@@ -11,6 +11,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 - **The Call is 15 s longer than its time to act:** a 2-minute Call runs 2:15. The last 15 s are the In-Hand reveal with the Port locked, so the player keeps their full time to act; then the phone returns to the Chamber by itself. No gap between Calls (an earlier 15 s changeover was dropped the same evening).
 - **Reopens where it was:** closing the phone or reloading brings back the same screen and step, the Port included, with the time that is really left (the timer runs on the clock's time, not the phone's).
 - From your Warehouse, the action is **Dispatch** (the button reads *Dispatch to…*), not ship; Ship Through stays for the Landside.
+- The Note Pad's code keyboard opens with **SHIP TO-** and **DISPATCH TO-**: tap a card's code, then one of them, then a Warehouse, for "A-Go-c DISPATCH TO-W4".
 - The Note Pad: every Source letter shows in its Source's colour, in the notes and on the code keyboard (S blue, A red, V orange, U green, E gold). Turned sideways, the notes sit on the left and the keyboard on the right, each scrolling on its own; upright, the keyboard scrolls in a smaller box so more notes show.
 - The Note Pad: × deletes a line; **Clear the whole page** (tap twice). Codes never break across lines.
 
