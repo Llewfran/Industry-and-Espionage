@@ -224,10 +224,10 @@ const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
 /* ---------- the cards ---------- */
 const SRC = {
   ocean:    { name: 'Sapphire Coast',  code: 'S', col: '#2b5f9e', res: ['trade', 'influence'], dev: ['medicine', 'agriculture'] },
-  mountain: { name: 'Argent Peaks',    code: 'A', col: '#6f7681', res: ['ore', 'gold'],         dev: ['weaponry', 'currency'] },
-  fields:   { name: 'Verdant Expanse', code: 'V', col: '#7d8f2e', res: ['food', 'citizens'],    dev: ['agriculture', 'literacy'] },
+  mountain: { name: 'Argent Peaks',    code: 'A', col: '#9a3324', res: ['ore', 'gold'],         dev: ['weaponry', 'currency'] },
+  fields:   { name: 'Verdant Expanse', code: 'V', col: '#c0631c', res: ['food', 'citizens'],    dev: ['agriculture', 'literacy'] },
   forest:   { name: 'Umberwild',       code: 'U', col: '#3d6a38', res: ['timber', 'textile'],   dev: ['literacy', 'weaponry'] },
-  desert:   { name: 'Ember Wastes',    code: 'E', col: '#b8602a', res: ['oil', 'exotics'],      dev: ['currency', 'medicine'] },
+  desert:   { name: 'Ember Wastes',    code: 'E', col: '#a87708', res: ['oil', 'exotics'],      dev: ['currency', 'medicine'] },
 };
 const RCODE = { trade: 'Tr', influence: 'In', ore: 'Or', gold: 'Go', food: 'Fo', citizens: 'Ci', timber: 'Ti', textile: 'Tx', oil: 'Oi', exotics: 'Ex' };
 const DCODE = { agriculture: 'a', currency: 'c', literacy: 'l', medicine: 'm', weaponry: 'w' };
@@ -249,7 +249,7 @@ const title = c => c.k === 'str' ? STR[c.t][0] : cap(c.r) + ' · ' + cap(c.d);
 function cardEl(c, { up = true, w = 96, show = null, tag = '', off = false } = {}){
   const el = document.createElement('div'); el.className = 'card' + (off ? ' off' : ''); el.style.setProperty('--w', w + 'px'); el.dataset.id = c.id;
   const S = SRC[c.s];
-  const srcBox = `<div class="src" style="background:${S.col}"><i style="background-image:url(${IMG}l_${c.s}.jpg)"></i>${S.name}</div>`;
+  const srcBox = `<div class="src" style="background:${S.col}"><i style="background-image:url(${IMG}src_${c.s}.webp)"></i>${S.name}</div>`;
   if (show) {   // the Chamber: only the chosen parts
     const parts = [];
     if (show.r || show.d) {

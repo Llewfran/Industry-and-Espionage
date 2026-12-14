@@ -7,6 +7,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 ## Test bed: a Call in the fully app-based game (14 Dec 2026)
 - `proto/call/`: a clickable mock-up of one Call for the P9 design, on one phone, with made-up cards and nothing sent anywhere. The Chamber (the number shown only while held; the In-Hand card hidden, showing only the Source, Resource and/or Development chosen), the call to the Port, scanning your own Warehouse (any other stays shut), Ship Through across every Warehouse's Landside (Sources only, yours face up), Open my Warehouse (the Landside closes), Dispatch and the Production Line, the Note Pad with tap-to-note codes and a code keyboard, and the Port locking 15 s before the end as the new In-Hand card spins in.
 - Stranger Cards: Theft (a blind steal from a rival Landside, by Source), Espionage (one Warehouse, 10 s, the card left there; the spied-on Warehouse shows it), War (placed like a card), FIRE! never moves, Insurance may lay Force Majeure, and the Insurance swap phone to phone (scan, both accept).
+- The Source box on every card uses round icons cut from the designer's five Source pictures (`join/codex/img/src_*.webp`), in colours matched to them: Sapphire Coast blue, Argent Peaks red, Verdant Expanse orange, Umberwild green, Ember Wastes gold.
 - The ⚙ drawer sets the test: your Warehouse, the year, the Call length, your In-Hand card, Banking or Insurance, and whether a spy has been in.
 
 ## Year Clock 3.38 · Phones Rev 0.57 (14 Dec 2026)
