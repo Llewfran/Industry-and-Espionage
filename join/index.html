@@ -295,6 +295,13 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 </div>
 
 <!-- 3. THE FLY-OVER -->
+<section class="stage" id="sDemoAids" style="overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 28px)">
+  <div class="kick">Demo · on every phone from the start</div>
+  <div class="t" style="font-size:24px">Player Aids</div>
+  <p class="how">Every sheet of the printed Player Aids, on the phone. Try The Industries: swipe from one to the next, and tap any picture for its name.</p>
+  <div class="aidgrid" id="demoGrid"></div>
+  <div class="row"><button class="btn ghost" id="bDemoBack">Back to your Warehouse</button><button class="btn ghost" id="bDemoRestart">Start over</button></div>
+</section>
 <section class="stage" id="sFly">
   <div class="caption kick">The Port of Ironreach · dusk</div>
   <div class="card">
@@ -303,7 +310,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
     <div class="line1">is yours, Initiate.</div>
     <div class="line2 demo-only" id="fLine2">Guard your Order Pass. When your number is first called, surrender it at the Iron Gate.</div>
     <div class="secret live-only" id="fSecret"></div>
-    <div class="row"><button class="btn live-only" id="bWatch">Keep watch</button><button class="btn ghost" id="bReplay">Fly again</button><button class="btn demo-only" id="bRestart">Start over</button></div>
+    <div class="row"><button class="btn live-only" id="bWatch">Keep watch</button><button class="btn ghost" id="bReplay">Fly again</button><button class="btn demo-only" id="bDemoAids">Player Aids</button><button class="btn demo-only" id="bRestart">Start over</button></div>
     <div class="fallback small" id="fallback">This phone can’t show the 3D Port, but your Warehouse is ready.</div>
   </div>
 </section>
@@ -390,7 +397,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.52';
+const REV = '0.53';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -929,6 +936,20 @@ $('bRemind').addEventListener('pointerdown', e => { e.preventDefault(); reveal(t
 $('bRemind').addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => reveal(false));
 window.__warn = seat => callMe({ seat, _at: Date.now() });   // test hook
+
+/* the demo: after the fly-over, the Player Aids exactly as a player sees them (no game, no clock) */
+function demoAids(){
+  const g = $('demoGrid');
+  if (!g.children.length && window.CodexReader) CodexReader.AIDS.forEach((a, i) => {
+    const b = document.createElement('button'); b.className = 'btn ghost' + (i === 0 ? ' wide' : ''); b.textContent = a.label;
+    b.addEventListener('click', () => CodexReader.open({ pages: CodexReader.AIDS.flatMap(x => x.pages), seen: CodexReader.AIDS.flatMap(x => x.pages), players, start: a.id }));
+    g.appendChild(b);
+  });
+  $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sDemoAids');
+}
+$('bDemoAids').addEventListener('click', demoAids);
+$('bDemoBack').addEventListener('click', () => { flyTo(mine || 1, players); });
+$('bDemoRestart').addEventListener('click', () => $('bRestart').click());
 $('bRestart').addEventListener('click', () => { $('sFly').classList.remove('arrived','flying'); $('sIntro').classList.remove('opened'); show('sIntro'); FLY.on = false; });
 
 /* where to begin */

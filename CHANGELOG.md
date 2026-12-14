@@ -4,6 +4,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Phones Rev 0.53 (14 Dec 2026)
+- The demo (`join/#demo`) goes on past the fly-over: a **Player Aids** button opens every Player Aid as a player sees it, The Industries included, scored for the number of Initiates chosen in the demo. Back to your Warehouse flies again; Start over returns to the invitation.
+
 ## Phones Rev 0.52 (14 Dec 2026)
 - The Scoring Reference is retired. Its Industry table repeated The Industries; the rest now opens The Industries as "How the Industries Score": the Essentials rules, the Philanthropist's starting score and the Detective's points per right name by table size (this table's column lit up), and which Industries are in play.
 - The Philanthropist and Detective Agency screens show this table's numbers. A phone last left on the Scoring Reference reopens on How the Industries Score.
