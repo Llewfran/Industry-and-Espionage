@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card .sface{position:absolute;inset:0;background-size:cover;background-position:center}
 .card.sel{outline:3px solid #f2d48a;outline-offset:2px}
 .card .tag{position:absolute;top:4px;left:4px;background:rgba(18,10,5,.82);color:var(--brass2);font:700 10px "Cinzel",serif;padding:2px 5px;border-radius:5px}
-.card .mask{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#3b2410 0 10px,#2a1808 10px 20px);color:#b8925a;font:900 calc(var(--w,96px)*.4) "Cinzel",serif}
+.card .mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#3b2410 0 10px,#2a1808 10px 20px);color:#b8925a;font:900 calc(var(--w,96px)*.4) "Cinzel",serif}
 .card.off{filter:grayscale(.85) brightness(.6)}
 
 /* ---- the Chamber ---- */
@@ -238,7 +238,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:08 · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 22:15 · made-up cards · nothing is sent anywhere</div>
 
 <script>
 'use strict';
@@ -281,7 +281,7 @@ function cardEl(c, { up = true, w = 96, show = null, tag = '', off = false } = {
       if (c.k === 'str') parts.push(show.r ? `<div class="sface" style="background-image:url(${IMG}f_${c.t}.jpg)"></div>` : `<div class="mask">?</div>`);
       else parts.push(`<div class="face"><div class="nm">${show.r ? cap(c.r) : '?'}</div>${show.r ? `<div class="art" style="background-image:url(${IMG}res_${c.r}.webp)"></div>` : `<div class="art" style="display:flex;align-items:center;justify-content:center;font:900 ${w*.35}px Cinzel,serif;color:#b8925a">?</div>`}${show.d ? `<div class="dv"><img alt="" src="${IMG}dev_${c.d}.png"></div>` : ''}${show.s ? srcBox : ''}</div>`);
     } else if (show.s) parts.push(`<div class="back" style="background-image:url(${IMG}l_${c.s}.jpg)"></div>`);
-    else parts.push(`<div class="mask">?</div>`);
+    else parts.push(`<div class="mask">?<small style="font:700 ${Math.max(9, w * .09)}px Cinzel,serif;letter-spacing:.12em">HIDDEN</small></div>`);
     el.innerHTML = parts.join('');
   } else if (!up) el.innerHTML = `<div class="back" style="background-image:url(${IMG}l_${c.s}.jpg)"></div>`;
   else if (c.k === 'str') el.innerHTML = `<div class="sface" style="background-image:url(${IMG}f_${c.t}.jpg)"></div>${srcBox}`;
@@ -330,6 +330,10 @@ function note(t){ G.notes.push({ y: G.yr, t }); toast('Noted: ' + t); renderNote
 
 /* ---------- the Chamber ---------- */
 function renderChamber(){
+  const st = G.ih.k === 'str';
+  document.querySelector('.tg[data-p="r"]').textContent = st ? 'Show the card' : 'Show its Resource';
+  document.querySelector('.tg[data-p="d"]').hidden = st;
+  if (st) G.showP.d = false;
   const box = $('ihCard'); box.innerHTML = '';
   box.appendChild(cardEl(G.ih, { w: 120, show: G.showP }));
 }

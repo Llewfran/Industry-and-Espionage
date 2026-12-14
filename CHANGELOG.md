@@ -11,6 +11,7 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 - **The Call is 15 s longer than its time to act:** a 2-minute Call runs 2:15. The last 15 s are the In-Hand reveal with the Port locked, so the player keeps their full time to act; then the phone returns to the Chamber by itself. No gap between Calls (an earlier 15 s changeover was dropped the same evening).
 - **Reopens where it was:** closing the phone or reloading brings back the same screen and step, the Port included, with the time that is really left (the timer runs on the clock's time, not the phone's).
 - From your Warehouse, the action is **Dispatch** (the button reads *Dispatch to…*), not ship; Ship Through stays for the Landside.
+- A hidden In-Hand card now says HIDDEN. When it is a Stranger Card (no Resource or Development), its buttons read **Show its Source** and **Show the card**.
 - **Leave the Warehouse** (red, in the Warehouse): finish early and draw the In-Hand card at once; you cannot go back in. The clock still runs for the whole Call, so the next Industrialist waits as usual.
 - **The Production Line, face up for its owner:** a tap anywhere on the line turns every card face up, another turns them all face down.
 - **Red warnings** before opening the Warehouse: always, that there is no going back to the Landside (every Landside closes for the Call); and, when the In-Hand card has not been placed, it will go into the Warehouse and cannot be shipped through once the Landside closes.
