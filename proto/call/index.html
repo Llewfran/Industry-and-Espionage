@@ -232,7 +232,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="btn" id="tGo">Start again with these</button>
   <button class="btn ghost" id="tClose">Close</button>
 </div>
-<div class="bedtag">Test bed · made-up cards · nothing is sent anywhere</div>
+<div class="bedtag" id="bedtag">Test bed · build 14 Dec 21:55 · made-up cards · nothing is sent anywhere</div>
 
 <script>
 'use strict';
@@ -599,7 +599,11 @@ function restore(){
 setInterval(save, 1000);
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (G && G.timer) tick(); });
-if (!restore()) newGame();
+const restored = restore(); if (!restored) newGame();
+// say plainly whether this browser keeps the test bed between visits
+(() => { let ok = false; try { localStorage.setItem('ie-proto-probe', '1'); ok = localStorage.getItem('ie-proto-probe') === '1'; localStorage.removeItem('ie-proto-probe'); } catch (e) {}
+  $('bedtag').textContent += ok ? (restored ? ' · reopened where you were' : ' · saving') : ' · THIS BROWSER IS NOT SAVING: it will start again each time';
+  if (!ok) $('bedtag').style.color = '#e88a6a'; })();
 </script>
 </body>
 </html>
