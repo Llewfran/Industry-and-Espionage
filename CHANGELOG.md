@@ -4,6 +4,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.37 · Phones Rev 0.55 (14 Dec 2026): the Herald's controls
+- While a year runs, the Herald's phone (and no other) shows **Pause the clock** (it becomes **Resume the clock**, in red, while paused) and **Reset the last Call**.
+- Reset restarts the Call now in the Port from its full time (or the settling minute, if the year has just opened). A second tap within 5 s confirms; the first names whose Call it is. The Port clock posts "The Herald has restarted this Call".
+- Both use the Port clock's own Pause and Restart this Call, so the Chairman's controls work as before.
+
 ## Year Clock 3.36 · Phones Rev 0.54 (14 Dec 2026): the new Herald
 - **The players choose their Herald.** No Herald's card, no QR code, no PIN code. While the Port clock shows *Year One awaits*, once every Initiate has reported, **Add the Herald**: the Herald gives their Warehouse number in private (everyone else looks away) and the phone holding that Warehouse becomes the Herald's for the Decade. The clock shows only *The Herald is ready*.
 - **A message before every year, and after Year Ten**, on the Herald's phone alone (`join/herald-text.js`, drafts to be written with the designer): a scrolling parchment page to read aloud at the Herald's own pace, **Start again** or **Finish**. Then one button: **Start Year One** (Two, Three…). The year starts at once; the button goes, and the Herald's phone is like every other until the next year. *Read the message again* stays beside the button until then.

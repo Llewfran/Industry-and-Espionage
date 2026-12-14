@@ -131,6 +131,8 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   background:#4a2a0c;color:#f2d48a;font:700 15px "Cinzel",serif;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .procbar[hidden]{display:none}
 .procbar b{font-size:22px}
+.hctl .btn{flex:1;min-height:48px;font-size:15px}
+.hctl .btn.on{background:#7a1a12;color:#f2d48a;border-color:#c0473a}
 .confess>div{width:100%;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .confess textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:18px/1.4 "Crimson Text",serif;padding:12px;resize:vertical}
 .confess input{width:100%;min-height:52px;border-radius:12px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:20px "Crimson Text",serif;padding:0 12px}
@@ -269,6 +271,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <button class="btn" id="bArm">Begin the watch</button>
   <button class="btn herald" id="bHStart" hidden>Start Year One</button>
   <button class="textbtn" id="bHAgain" hidden>Herald · read the message again</button>
+  <div class="row hctl" id="hCtl" hidden><button class="btn ghost" id="bHPause">Pause the clock</button><button class="btn ghost" id="bHReset">Reset the last Call</button></div>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button></div>
   <div class="aidhead">Player Aids</div><div class="aidgrid" id="aidGrid"></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
@@ -407,7 +410,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.54';
+const REV = '0.55';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -455,6 +458,7 @@ function onLink(m){
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
   if (m.t === 'heraldok' && m.dev === dev) becameHerald();
   if (m.t === 'hproc-r' && m.dev === dev) heraldReply(m);
+  if (m.t === 'hctl-r' && m.dev === dev) hCtlReply(m);
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another phone.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
@@ -504,6 +508,10 @@ function heraldCue(){
   procBar();
   const k = hKey(), mine = isHerald();
   if (mine) becameHerald();
+  // the Herald's controls while a year runs: Pause (or Resume) and Reset the last Call
+  const run = mine && ST && (ST.phase === 'call' || ST.phase === 'settle');
+  $('hCtl').hidden = !run;
+  if (run) { $('bHPause').textContent = ST.paused ? 'Resume the clock' : 'Pause the clock'; $('bHPause').classList.toggle('on', !!ST.paused); }
   if (!mine || k == null) { $('bHStart').hidden = true; $('bHAgain').hidden = true; if (!mine) $('hMsg').hidden = true; return; }
   const ks = String(k), t = H_TEXT()[k] || {}, read = hRead().includes(ks);
   if (!read) {
@@ -530,6 +538,28 @@ function heraldReply(m){
   if (m.nonce !== hWait) return; $('bHStart').disabled = false;
   if (m.ok) { toast(m.t === 'hproc-r' ? 'The Silent Procession has begun' : 'The year has begun'); return; }
   toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: 'Not now: the Port clock is not waiting for that.', proc: 'First the Silent Procession.', done: 'The Procession has already been walked.' }[m.why] || 'The Port clock refused.');
+}
+/* the Herald pauses the Port clock, or restarts the Call now in the Port (a second tap within 5 s confirms) */
+let hCtlWait = null, resetArm = 0;
+async function hCtl(op, extra){
+  await linkReady; if (!LINK) { toast('Not linked to the Port'); return; }
+  hCtlWait = IE.Link.newId(); LINK.send(Object.assign({ t: 'hctl', dev, op, nonce: hCtlWait }, extra || {}));
+}
+$('bHPause').addEventListener('click', () => hCtl('pause', { on: !(ST && ST.paused) }));
+$('bHReset').addEventListener('click', () => {
+  if (Date.now() - resetArm > 5000) {
+    resetArm = Date.now();
+    const who = ST && ST.phase === 'call' && ST.inPort ? 'Warehouse ' + ST.inPort + '’s Call' : 'the settling minute';
+    $('bHReset').textContent = 'Tap again: restart ' + who;
+    setTimeout(() => { if (Date.now() - resetArm >= 5000) $('bHReset').textContent = 'Reset the last Call'; }, 5100);
+    return;
+  }
+  resetArm = 0; $('bHReset').textContent = 'Reset the last Call'; hCtl('restart');
+});
+function hCtlReply(m){
+  if (m.nonce !== hCtlWait) return;
+  if (!m.ok) { toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: 'No Call is running.' }[m.why] || 'The Port clock refused.'); return; }
+  toast(m.op === 'restart' ? 'The Call starts again from its full time' : m.paused ? 'The Port clock is paused' : 'The Port clock runs again');
 }
 function procBar(){
   const left = procEnd ? (procEnd - Date.now()) / 1000 : 0;

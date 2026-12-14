@@ -668,7 +668,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.36';
+const REV = '3.37';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1208,6 +1208,18 @@ function heraldOpens(m){
   if (S.proc || (S.year === 6 && !(S.procDone || {})[6])) return reply(false, 'proc');
   reply(true); openYear();
 }
+/* the Herald's two controls, from their phone, at any time in a running year: pause (or resume) the clock, and restart the
+   Call now in the Port (or the settling minute) from its full time, when a player is confused or a mistake was made */
+function heraldCtl(m){
+  const reply = (ok, why) => LINK.send({ t: 'hctl-r', dev: m.dev, nonce: m.nonce, op: m.op, ok, why, paused: S.phase === 'paused' });
+  if (!heraldDev() || heraldDev() !== m.dev) return reply(false, 'notherald');
+  const run = S.phase === 'call' || S.phase === 'paused' || S.phase === 'settle';
+  if (!run) return reply(false, 'notnow');
+  if (m.op === 'pause') { const want = !!m.on; if ((S.phase === 'paused') !== want) { $('mPause').disabled = false; $('mPause').click(); } }
+  else if (m.op === 'restart') { $('mRestart').disabled = false; $('mRestart').click(); showGossip(isSettle() ? 'The Herald has restarted the settling minute.' : 'The Herald has restarted this Call.'); }
+  else return reply(false, 'notnow');
+  stateSoon(true); reply(true);
+}
 function heraldProc(m){
   const reply = (ok, why) => LINK.send({ t: 'hproc-r', dev: m.dev, nonce: m.nonce, ok, why });
   if (!heraldDev() || heraldDev() !== m.dev) return reply(false, 'notherald');
@@ -1460,6 +1472,7 @@ function onLink(m){
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }
   if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
   if (m.t === 'hproc' && LINK) { heraldProc(m); return; }
+  if (m.t === 'hctl' && LINK) { heraldCtl(m); return; }
   if (m.t === 'name' && LINK) { takeName(m); return; }
   if (m.t !== 'claim' || !LINK) return;
   if (S.seen.includes(m._id)) return;           // replayed from the relay after a reload: already answered
