@@ -5,7 +5,7 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '7822845e70';
+const BUILD = 'ec81c61ae4';
 const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
@@ -13,30 +13,30 @@ const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13]
 const G = k => GROUP[k] || [];
 const CHAPTERS = [
   { id: 'pre',    tab: 'Before the Welcome', title: 'Before the Welcome',           pages: G('pre'), until: 'the Herald\u2019s card is scanned', next: 'p1', herald: true },
-  { id: 'start',  tab: 'Start Here',       title: 'Start Here · How to Play',            pages: G('start'), until: 'you join the game', aid: 'Start Here · How to Play' },
-  { id: 'port',   tab: 'Chamber & Port',   title: 'Aid 1 · In the Chamber · In the Port', pages: G('port'), until: 'you join the game', aid: '1 · In the Chamber · In the Port' },
-  { id: 'decade', tab: 'The Decade',       title: 'Aid 2 · The Shape of the Decade',      pages: G('decade'), until: 'the end of the Welcome', aid: '2 · The Shape of the Decade' },
-  { id: 'gazette',tab: 'Five Sources',     title: 'Aid 3 · The Five Sources',             pages: G('gazette'), until: 'the end of the Welcome', aid: '3 · The Five Sources' },
-  { id: 'lands',  tab: 'What Each Source', title: 'Aid 4 · What Each Source May Provide', pages: G('lands'), until: 'the end of the Welcome', aid: '4 · What Each Source May Provide' },
-  { id: 'fm',     tab: 'Stranger Cards',   title: 'Aids 5–6 · The Stranger Cards',        pages: G('fm'), until: 'the end of the Welcome', aid: '5–6 · The Stranger Cards' },
-  { id: 'score',  tab: 'Scoring',          title: 'Aid 7 · Scoring Reference',            pages: G('score'), until: 'the end of the Welcome', aid: '7 · Scoring Reference' },
-  { id: 'inds',   tab: 'Industries',       title: 'Aid 8 · The Industries',               pages: G('inds'), until: 'the end of the Welcome', aid: '8 · The Industries' },
-  { id: 'tb',     tab: 'Trade Blocks',     title: 'Aid 9 · The Trade Blocks',             pages: G('tb'), until: 'the end of the Welcome', aid: '9 · The Trade Blocks' },
-  { id: 'pl',     tab: 'Production Line',  title: 'Aid 10 · The Production Line',         pages: G('pl'), until: 'the end of the Welcome', aid: '10 · The Production Line' },
-  { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'the end of the Welcome' },
-  { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: G('p2'), until: 'the end of the Welcome' },
-  { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: G('p3'), until: 'the end of the Welcome' },
-  { id: 'p4',     tab: 'IV · Year Five',   title: 'Proclamation IV · Year Five',    pages: G('p4'), until: 'the end of the Welcome' },
-  { id: 'p5',     tab: 'V · Procession',   title: 'Proclamation V · The Silent Procession', pages: G('p5'), until: 'the end of the Welcome' },
-  { id: 'p6',     tab: 'VI · Year Ten',    title: 'Proclamation VI · Year Ten',     pages: G('p6'), until: 'the end of the Welcome' },
-  { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: G('p7'), until: 'the end of the Welcome' }];
+  { id: 'start',  tab: 'Start Here',       title: 'Start Here · How to Play',            pages: G('start'), until: 'the start', aid: 'Start Here · How to Play' },
+  { id: 'port',   tab: 'Chamber & Port',   title: 'In the Chamber · In the Port', pages: G('port'), until: 'the start', aid: 'In the Chamber · In the Port' },
+  { id: 'decade', tab: 'The Decade',       title: 'The Shape of the Decade',      pages: G('decade'), until: 'the start', aid: 'The Shape of the Decade' },
+  { id: 'gazette',tab: 'Five Sources',     title: 'The Five Sources',             pages: G('gazette'), until: 'the start', aid: 'The Five Sources' },
+  { id: 'lands',  tab: 'What Each Source', title: 'What Each Source May Provide', pages: G('lands'), until: 'the start', aid: 'What Each Source May Provide' },
+  { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',        pages: G('fm'), until: 'the start', aid: 'The Stranger Cards' },
+  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',            pages: G('score'), until: 'the start', aid: 'Scoring Reference' },
+  { id: 'inds',   tab: 'Industries',       title: 'The Industries',               pages: G('inds'), until: 'the start', aid: 'The Industries' },
+  { id: 'tb',     tab: 'Trade Blocks',     title: 'The Trade Blocks',             pages: G('tb'), until: 'the start', aid: 'The Trade Blocks' },
+  { id: 'pl',     tab: 'Production Line',  title: 'The Production Line',         pages: G('pl'), until: 'the start', aid: 'The Production Line' },
+  { id: 'p1',     tab: 'I · Welcome',      title: 'Proclamation I · The Welcome',   pages: G('p1'), until: 'the end of the Welcome', herald: true },
+  { id: 'p2',     tab: 'II · The Pin',     title: 'Proclamation II · The Honour of the Pin', pages: G('p2'), until: 'the end of the Welcome', herald: true },
+  { id: 'p3',     tab: 'III · Warning',    title: 'Proclamation III · The Warning', pages: G('p3'), until: 'the end of the Welcome', herald: true },
+  { id: 'p4',     tab: 'IV · Year Five',   title: 'Proclamation IV · Year Five',    pages: G('p4'), until: 'the end of the Welcome', herald: true },
+  { id: 'p5',     tab: 'V · Procession',   title: 'Proclamation V · The Silent Procession', pages: G('p5'), until: 'the end of the Welcome', herald: true },
+  { id: 'p6',     tab: 'VI · Year Ten',    title: 'Proclamation VI · Year Ten',     pages: G('p6'), until: 'the end of the Welcome', herald: true },
+  { id: 'p7',     tab: 'VII · Reveal',     title: 'Proclamation VII · The Great Reveal', pages: G('p7'), until: 'the end of the Welcome', herald: true }];
 
 /* which pages a player holds (P7: everything from the end of the Welcome, as the Player Aids are uncovered then):
    Chamber & Port, Scoring and Lands when the Herald sends them at the end of the Welcome (or when Year One opens, if not sent); the Welcome itself once Year One opens;
    the Honour of the Pin and the Stranger Cards from Year Two; the Warning and the Decade from Year Three; and so on */
 function pagesAt(k) {          // P7 (13 Dec 2026): no partial reveals; the whole Code at the end of the Welcome
-  const p = [...G('start'), ...G('port')];      // on the table from the start, like the printed sheets
-  if (k.aids || k.started >= 1) Object.keys(GROUP).filter(g => g !== 'pre').forEach(g => p.push(...G(g)));
+  // 14 Dec 2026: every Player Aid from the start of the game. The Code is retired: its proclamations reach the Herald's phone only, at their cue
+  const p = []; CHAPTERS.filter(c => c.aid).forEach(c => p.push(...c.pages));
   return Array.from(new Set(p)).sort((a, b) => a - b);
 }
 
@@ -171,7 +171,7 @@ function build() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   try { size = +localStorage.getItem('ie-codex-size') || 19; } catch (e) {}
   W = $e('div', 'cxw'); W.hidden = true;
-  W.innerHTML = `<div class="cxtop"><div class="cxh"><div class="cxk">The Code</div><div class="cxt" id="cxTitle"></div></div>
+  W.innerHTML = `<div class="cxtop"><div class="cxh"><div class="cxk">Player Aids</div><div class="cxt" id="cxTitle"></div></div>
     <button class="cxb" id="cxSmall" aria-label="Smaller text">A−</button><button class="cxb" id="cxBig" aria-label="Larger text">A+</button>
     <button class="cxb" id="cxClose">Close</button></div>
     <div class="cxtabs" id="cxTabs" role="tablist"></div><div class="cxbody" id="cxBody"></div>`;
@@ -213,7 +213,7 @@ async function show(id) {
     const PT = {4:19,5:21,6:24,7:24,8:25,9:26,10:28}[opts.players];   // the Philanthropist's starting score for this game
     body.querySelectorAll('[data-from]').forEach(e => { if (!G(e.dataset.from).some(p => opts.pages.includes(p))) e.remove(); });   // not yet proclaimed
     body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : 'the number the Chairman gives you'; });
-  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Code could not be opened. Check your connection and try again.</div>'; return; }
+  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Player Aids could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length);
   const k = open.indexOf(ch), prev = open[k - 1], nx = ch.next && CHAPTERS.find(c => c.id === ch.next), next = nx && held(nx).length ? nx : open[k + 1];
   const nav = $e('div', 'cxnext', (prev ? `<button class="cxb" data-go="${prev.id}">‹ ${prev.tab}</button>` : '') + (next ? `<button class="cxb" data-go="${next.id}">${next.tab} ›</button>` : ''));

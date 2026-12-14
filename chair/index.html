@@ -714,8 +714,8 @@ const SETUP = p => [
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
     ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their phone shows each proclamation, privately, when its cue comes.'],
-    ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately. Put out Player Aid 1 (In the Chamber · In the Port). Not even you know which is which (unless you kept one aside for a skilled player).`],
-    ['fmsheet', 'Keep <b>Player Aids 2–10 covered</b> until the Herald finishes the Welcome; then uncover them all at once. Each sheet says so at its top.'],
+    ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately. Put out every Player Aid, Start Here · How to Play on top. Not even you know which is which (unless you kept one aside for a skilled player).`],
+    ['fmsheet', 'Every Player Aid is on the table from the start; nothing is covered.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
     ['welcome', 'The Herald reads the Welcome. Nothing is said about which Industries are in play: the players work it out for themselves.']]]];
 const setupDone = () => (D().setup || {});
@@ -1016,9 +1016,9 @@ $('cfList').addEventListener('click', e => { const b = e.target.closest('[data-c
 /* ---------- quick rulings ---------- */
 const RULES = [
   ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no Dispatch; production only; no new In-Hand card.'],
-  ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Taught in the Welcome and printed on Player Aid 1; public law from the first shipment. Refuse an illegal shipment with only, “The conveyors will not carry that.”'],
+  ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Taught in the Welcome and printed on In the Chamber · In the Port; public law from the first shipment. Refuse an illegal shipment with only, “The conveyors will not carry that.”'],
   ['Ship Through and Dispatch', 'Ship Through (Landside and the In-Hand card) comes first, with no limit, and is finished before the Warehouse opens. Dispatch (from the Warehouse): up to 2 cards in a Call; a third is refused. A shipment is final: a card placed on a Landside is never taken back. A Landside card never goes into its own Warehouse or Production Line: you move it at the Sweep. Year Nine is the last year of shipping.'],
-  ['The Player Aids', 'Aid 1 (In the Chamber · In the Port) from the start. Every other Aid (2 to 10) is uncovered at once when the Herald finishes the Welcome, and on the phones The Code opens in full at the same moment. No partial reveals: every rule is public from then on.'],
+  ['The Player Aids', 'Every Player Aid is on the table from the start, printed and on every phone, beginning with Start Here · How to Play. No partial reveals: every rule is public from the first moment.'],
   ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (Boom Time, Force Majeure cards and a played Espionage all count as cards), minus the Force Majeure penalties as well (P6: Theft −1, War −2, Depression −3). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The Production Line is no safety net.'],
   ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
   ['Essentials', 'An Industry\'s Essentials are Resources and Developments, not cards: one card can fill two, and a card can fill an Essential and score. They may lie anywhere in its Production Line, in any order. All present: +1. Any missing: the Industry scores 0 and its Iron Pact fails.'],
