@@ -105,6 +105,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .codes{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;background:#170c05;border-top:1px solid #3a2410}
 .codes button{border:1px solid #6b4517;background:#2a1808;color:var(--brass2);border-radius:7px;padding:5px 8px;font:700 13px ui-monospace,Menlo,monospace}
 .codes .sep{flex-basis:100%;height:0}
+.sc{display:inline-block;min-width:1.25em;padding:0 .28em;border-radius:5px;color:#fff;font-weight:700;text-align:center;line-height:1.35}
+.codes{max-height:32vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sNotes .notes{min-height:0}
+@media (orientation:landscape) and (max-height:600px){
+  #sNotes.on{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:8px}
+  #sNotes .top{grid-column:1/3;padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:2px;display:flex;justify-content:center;align-items:baseline;gap:12px}
+  #sNotes .notes{grid-column:1;grid-row:2/5;padding-left:calc(env(safe-area-inset-left) + 14px)}
+  #sNotes .codes{grid-column:2;grid-row:2;max-height:none;border-top:0;border-left:1px solid #3a2410}
+  #sNotes .row.pad{grid-column:2;grid-row:3;padding:6px 14px 4px 8px}
+  #sNotes > .pad:last-child{grid-column:2;grid-row:4;padding:0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 8px) 8px}
+  #sNotes > .pad:last-child .btn{min-height:40px}
+  #sNotes .t{font-size:20px}
+}
 #noteIn{flex:1;min-height:44px;border-radius:10px;border:1px solid #6b4517;background:#f3e6c8;color:#2a1606;padding:8px 10px;font:600 17px ui-monospace,Menlo,monospace}
 
 /* ---- test-bed drawer ---- */
@@ -525,14 +538,15 @@ function leavePort(auto){
 /* ---------- the Note Pad ---------- */
 const CODES = [['S', 'A', 'V', 'U', 'E'], ['Tr', 'In', 'Or', 'Go', 'Fo', 'Ci', 'Ti', 'Tx', 'Oi', 'Ex'], ['a', 'c', 'l', 'm', 'w'], ['BT', 'FI', 'TH', 'ES', 'WA', 'DE'],
   ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'], ['=Bank?', '=Crui?', '=Food?', '=Hotl?', '=Fash?', '=Polt?', '=Oil?', '=Prop?', '=News?', '=Weap?', '=Phil?', '=Insu?', '=Pawn?', '=Det?']];
-$('codes').innerHTML = CODES.map(g => g.map(c => `<button data-c="${c}">${c}</button>`).join('') + '<span class="sep"></span>').join('');
+const SCOL = {}; Object.values(SRC).forEach(x => SCOL[x.code] = x.col);
+$('codes').innerHTML = CODES.map(g => g.map(c => `<button data-c="${c}"${SCOL[c] ? ` style="background:${SCOL[c]};border-color:${SCOL[c]};color:#fff"` : ''}>${c}</button>`).join('') + '<span class="sep"></span>').join('');
 $('codes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = $('noteIn'); const c = b.dataset.c;
   const v = i.value, src = /(^|[\s,(:])[SAVUE]$/.test(v), resEnd = /(^|-)(Tr|In|Or|Go|Fo|Ci|Ti|Tx|Oi|Ex)$/.test(v);
   const isRes = /^(Tr|In|Or|Go|Fo|Ci|Ti|Tx|Oi|Ex|BT|FI|TH|ES|WA|DE)$/.test(c), isDev = /^[aclmw]$/.test(c);
   const join = (src && isRes) || (resEnd && isDev) ? '-' : (v && !/[\s=]$/.test(v) && !/^=/.test(c) ? ' ' : '');
   i.value = v + join + c; i.focus(); });
 function renderNotes(){
-  $('notes').innerHTML = G.notes.length ? G.notes.map((n, i) => `<div class="note"><div class="tx"><small>Year ${WORDS[n.y]}</small>${n.t.replace(/</g, '&lt;').replace(/[^\s,]+/g, w => '<span style="white-space:nowrap">' + w + '</span>')}</div><button class="del" data-i="${i}" aria-label="Delete this line">×</button></div>`).join('')
+  $('notes').innerHTML = G.notes.length ? G.notes.map((n, i) => `<div class="note"><div class="tx"><small>Year ${WORDS[n.y]}</small>${n.t.replace(/</g, '&lt;').replace(/[^\s,]+/g, w => '<span style="white-space:nowrap">' + w.replace(/^(\(?)(\d*)([SAVUE])(?=-|$|[),:])/, (m, p, n, l) => p + n + `<b class="sc" style="background:${SCOL[l]}">${l}</b>`) + '</span>')}</div><button class="del" data-i="${i}" aria-label="Delete this line">×</button></div>`).join('')
     + '<button class="btn ghost" id="bClear" style="margin:12px 0 4px">Clear the whole page</button>' : '<p class="hint">Nothing yet. Tap any card to note it, or write your own below.</p>';
   $('notes').scrollTop = 1e6;
 }
