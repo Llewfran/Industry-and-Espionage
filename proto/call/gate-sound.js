@@ -50,7 +50,7 @@
   function gateSound(a, t0) {
     const t = t0 == null ? a.currentTime + 0.05 : t0;
     const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.2;
-    const master = a.createGain(); master.gain.value = 1.35; comp.connect(master); master.connect(a.destination);
+    const master = a.createGain(); master.gain.value = 1.1; comp.connect(master); master.connect(a.destination);
     const out = a.createGain(), dry = a.createGain(), wet = a.createGain(), rv = room(a);
     dry.gain.value = 1; wet.gain.value = 0.22; out.connect(dry); dry.connect(comp); out.connect(rv); rv.connect(wet); wet.connect(comp);
 
