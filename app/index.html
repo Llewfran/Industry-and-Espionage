@@ -415,8 +415,8 @@ body.dial-gauge .steam{display:block}
       <div class="step"><button class="brass" data-adj="year:-1" aria-label="Earlier">−</button><output id="oYear">1</output><button class="brass" data-adj="year:1" aria-label="Later">+</button></div></div>
     <div class="field"><label>Dial<small>Steam gauge, or the original brass ring</small></label>
       <div class="seg"><button data-dial="gauge">Steam gauge</button><button data-dial="ring">Brass ring</button></div></div>
-    <div class="field"><label>Chairman's PIN code<small>Chosen in private before setup; the Chairman's controls (pause and more)</small></label>
-      <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
+    <div class="field"><label>Chairman's PIN code<small>Optional. Only if a Chairman runs tonight's game; it guards the clock's controls. With no PIN, the controls open freely</small></label>
+      <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button><button class="ghost" id="bNoPin" type="button" hidden>Remove</button></div></div>
     <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
       <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
@@ -668,7 +668,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.38';
+const REV = '3.39';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -899,8 +899,8 @@ function renderPace(){
 }
 document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
 function renderSetup(){
-  $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin);
-  if (!S.pin && !$('oPin').classList.contains('on')) setTimeout(chairFirst, 200);
+  $('sPin').textContent = S.pin ? 'Set ✓' : 'None · no Chairman'; $('sPin').classList.toggle('set', !!S.pin);
+  $('bSetPin').textContent = S.pin ? 'Change' : 'Set one'; $('bNoPin').hidden = !S.pin;
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;
@@ -911,11 +911,9 @@ document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()
 }));
 $('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(gateSound, 3000); });
 $('bOpen').addEventListener('click',()=>{
-  const p = S.pin;
-  if (!p) { chairFirst(); return; }
   const tk = $('iTok').value.trim(); try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
   audio(); S.phase='locked'; S.order=[]; S.idx=0; newGame(); save(); render(); keepAwake();
-  setTimeout(() => showChair(true), 300);   // setup, step 2: pair the Chairman's device straight away
+  if (S.pin) setTimeout(() => showChair(true), 300);   // with a Chairman: step 2, pair the Chairman's device straight away
 });
 
 /* ---------- locked ---------- */
@@ -924,15 +922,15 @@ function renderLock(){
   $('lKick').textContent = y===1 ? 'The Decade is ready' : 'Year ' + WORDS[y-1] + ' is complete · the Chairman makes the Sweep';
   $('lTitle').textContent = 'Year ' + WORDS[y] + ' awaits';
   $('lLen').innerHTML = 'Calls this year <b>' + fmt(S.adjYear === y ? S.callSec : presetCall(y)) + '</b>';
-  $('lSub').textContent = y===1 ? 'Who is first? Who is last? When every Initiate has reported, choose your Herald.' : 'A new Order of Access will be drawn when the Herald starts the year.';
+  $('lSub').textContent = y===1 ? 'Who is first? Who is last? Scan your Order Passes; choose your Herald.' : 'A new Order of Access will be drawn when the Herald starts the year.';
   renderSeats();
 }
 /* the Herald's plaque on the locked screen, and the Add the Herald button once every Initiate has reported */
 function renderHeraldCue(){
   if (S.phase !== 'locked' || !$('lCue')) return; const y = S.year;
-  const hd = heraldDev(), all = Object.keys(S.seats || {}).length >= S.players;
+  const hd = heraldDev(), all = Object.keys(S.seats || {}).length > 0;   // the Herald's own phone must have reported; nobody else need have
   $('lCueT').textContent = hd ? 'The Herald is ready' : 'The Herald';
-  $('lCueText').textContent = !hd ? (all ? 'Choose your Herald. The Herald taps Add the Herald and gives their Warehouse number, in private.' : 'When every Initiate has reported, choose your Herald.')
+  $('lCueText').textContent = !hd ? (all ? 'Choose your Herald. Once the Herald’s phone has scanned its Order Pass, the Herald taps Add the Herald and gives their Warehouse number, in private.' : 'Choose your Herald. The Herald scans their Order Pass first; then Add the Herald appears here.')
     : y === 6 && !(S.procDone || {})[6] ? (S.proc ? 'The Silent Procession is under way.' : 'The Herald reads this year’s message from their phone, then starts the Silent Procession (two minutes), then Year Six.')
     : 'The Herald reads this year’s message from their phone, then starts Year ' + WORDS[y] + '.';
   $('bAddHerald').hidden = !!hd || y !== 1 || !all;
@@ -1110,7 +1108,8 @@ setInterval(tick, 200);
 let pinBuf='', pinCb=null, pinOk=[], pinNew=null;   // pinNew: choosing a new PIN code in private, {first, cb, avoid}
 $('keys').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=> k==='' ? '<span></span>' : `<button class="${k==='⌫'?'ghost':'brass'}" data-k="${k}">${k}</button>`).join('');
 function dots(){ [...$('dots').children].forEach((d,i)=>d.classList.toggle('f', i<pinBuf.length)); }
-function askPin(title, cb, ok){ audio(); pinNew=null; pinBuf=''; pinCb=cb; pinOk = (ok || [S.pin]).filter(Boolean); $('pinTitle').textContent=title; $('pinSub').textContent=''; $('oPin').classList.remove('private'); $('pinCancel').hidden=false; dots(); $('oPin').classList.add('on'); }
+function askPin(title, cb, ok){ if (!(ok || [S.pin]).filter(Boolean).length) { audio(); cb(); return; }   // no Chairman tonight: no PIN to ask
+  audio(); pinNew=null; pinBuf=''; pinCb=cb; pinOk = (ok || [S.pin]).filter(Boolean); $('pinTitle').textContent=title; $('pinSub').textContent=''; $('oPin').classList.remove('private'); $('pinCancel').hidden=false; dots(); $('oPin').classList.add('on'); }
 /* choose a new PIN code in private: a dark screen, dots only, entered twice */
 function choosePin(title, sub, cb, avoid, must){
   audio(); pinBuf=''; pinCb=null; pinNew = { first: null, cb, avoid: (avoid || []).filter(Boolean), title, sub };
@@ -1120,8 +1119,11 @@ function chairFirst(){
   if (S.phase !== 'setup' || S.pin || $('oPin').classList.contains('on')) return;
   choosePin("Chairman: choose your PIN code", 'In private, before the Year Clock is set up. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, [], true);
 }
-$('bSetPin').addEventListener('click', () => askPin("Chairman: your current PIN code", () =>
-  choosePin("Chairman: choose a new PIN code", 'In private. Four digits.', p => { S.pin = p; save(); renderSetup(); }, [])));
+$('bNoPin').addEventListener('click', () => askPin("Chairman: your current PIN code", () => { S.pin = ''; S.hpin = ''; save(); renderSetup(); }));
+$('bSetPin').addEventListener('click', () => {
+  const pick = () => choosePin(S.pin ? "Chairman: choose a new PIN code" : "Chairman: choose your PIN code", 'In private. Four digits; only dots are shown.', p => { S.pin = p; save(); renderSetup(); }, []);
+  if (S.pin) askPin("Chairman: your current PIN code", pick); else pick();
+});
 $('keys').addEventListener('click',e=>{
   const k = e.target.dataset && e.target.dataset.k; if (k===undefined) return;
   if (k==='⌫') pinBuf = pinBuf.slice(0,-1); else if (pinBuf.length<4) pinBuf += k;

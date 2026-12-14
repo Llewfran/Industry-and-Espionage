@@ -4,6 +4,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.39 (14 Dec 2026): no Chairman needed; the Herald can be added first
+- **The Chairman's PIN is optional and off by default.** Setup no longer asks for it, sealing goes straight to *Year One awaits* (no Chairman's device pairing step), and the clock's controls open without a PIN. A Chairman who wants one taps **Set one** on the setup screen (then pairing works as before); **Remove** clears a PIN kept from an earlier game.
+- **Add the Herald appears as soon as one phone has reported**, not only when every phone has. The Herald's own phone must have scanned its Order Pass first (the clock knows the Herald by that phone's Warehouse); nobody else need have.
+
 ## Phones Rev 0.59 (14 Dec 2026): the Iron Gate in the game
 - **At the start of each Call**, the phone of the player called plays **the Iron Gate**: a key turns in the brass lock, the steel bolt is pulled, the heavy wooden doors drag open on stone onto the light of the Port (about 4 seconds, with sound and buzzes), then the **Enter Ironreach** card as before (without its chime, since the gate has sounded). No other phone shows it.
 - The gate is one shared piece, `shared/iron-gate.js`, with its sound in `shared/gate-sound.js`; the phones and the test bed both use it. Both are kept for offline use by the phones' service worker.
