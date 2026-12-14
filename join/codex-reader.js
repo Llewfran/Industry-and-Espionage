@@ -5,11 +5,11 @@
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '0265337014';
-const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "18": "2748cb3eb1e8d405", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
+const BUILD = 'bb169ab77d';
+const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
-const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "score": [18], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23], "pl": [24], "inds": [25], "start": [26], "gazette": [27], "tb": [28]};
+const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23], "pl": [24], "inds": [25], "start": [26], "gazette": [27], "tb": [28]};
 const G = k => GROUP[k] || [];
 const CHAPTERS = [
   { id: 'pre',    tab: 'Before the Welcome', title: 'Before the Welcome',           pages: G('pre'), until: 'the Herald\u2019s card is scanned', next: 'p1', herald: true },
@@ -19,7 +19,6 @@ const CHAPTERS = [
   { id: 'gazette',tab: 'Five Sources',     title: 'The Five Sources',             pages: G('gazette'), until: 'the start', aid: 'The Five Sources' },
   { id: 'lands',  tab: 'What Each Source', title: 'What Each Source May Provide', pages: G('lands'), until: 'the start', aid: 'What Each Source May Provide' },
   { id: 'fm',     tab: 'Stranger Cards',   title: 'The Stranger Cards',        pages: G('fm'), until: 'the start', aid: 'The Stranger Cards' },
-  { id: 'score',  tab: 'Scoring',          title: 'Scoring Reference',            pages: G('score'), until: 'the start', aid: 'Scoring Reference' },
   { id: 'inds',   tab: 'Industries',       title: 'The Industries',               pages: G('inds'), until: 'the start', aid: 'The Industries' },
   { id: 'tb',     tab: 'Trade Blocks',     title: 'The Trade Blocks',             pages: G('tb'), until: 'the start', aid: 'The Trade Blocks' },
   { id: 'pl',     tab: 'Production Line',  title: 'The Production Line',         pages: G('pl'), until: 'the start', aid: 'The Production Line' },
@@ -208,6 +207,19 @@ const CSS = `
   background:radial-gradient(circle at 35% 30%,#c0473a,#7a1f16 60%,#3e0d08);box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .ixrules[open] .wax{transform:scale(.85)}
 .ixrules ul{text-align:left;margin:.6em 0 0;padding:.6em .8em .6em 1.8em;border:1px solid #c9a86a;border-radius:10px;background:rgba(255,247,225,.7)}
+.ix0{padding:0 16px}
+.ix0 h2.ph{font:700 calc(var(--cxf)*1.25)/1.2 "Cinzel",serif;color:#3b1c08;margin:.1em 0 .5em;text-align:center}
+.ix0 .note-box{margin:0 0 10px}
+.ixeg{display:flex;gap:10px;justify-content:center;margin-top:.5em}
+.ixeg img{width:34%;border-radius:6px;box-shadow:0 3px 8px rgba(40,20,5,.5)}
+.ixsub{font-style:italic;color:#5a3a1a;margin:.4em 0 .2em;text-align:center}
+.ixtab{width:100%;border-collapse:collapse;margin:.3em 0 .8em;table-layout:fixed}
+.ixtab th,.ixtab td{border:1px solid rgba(110,70,25,.45);text-align:center;padding:.2em 0;font:700 calc(var(--cxf)*.9) "Cinzel",serif}
+.ixtab th{background:#4a2a0c;color:#f2d48a}
+.ixtab tr>*:first-child{width:3.2em}
+.ixtab td img{width:2.4em;display:block;margin:0 auto;border-radius:3px}
+.ixtab .on{background:#7a1a12;color:#f2d48a}
+.ixswipe{text-align:center;font:700 calc(var(--cxf)*.8) "Cinzel",serif;color:#8a5a1c;letter-spacing:.06em}
 .ixtip{position:absolute;z-index:3;max-width:78%;transform:translate(-50%,-100%);background:#2a1606;color:#f2d48a;font:600 calc(var(--cxf)*.8)/1.3 "Crimson Text",serif;padding:.35em .7em;border-radius:8px;
   box-shadow:0 4px 12px rgba(0,0,0,.5);pointer-events:none;text-align:center}`;
 
@@ -279,6 +291,7 @@ function tabs() {
   const on = W.querySelector('.cxtab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 async function show(id) {
+  if (id === 'score') { id = 'inds'; try { localStorage.setItem('ie-ind', 0); } catch (e) {} }   // the Scoring Reference now opens The Industries
   const ch = CHAPTERS.find(c => c.id === id) || CHAPTERS[0]; cur = ch.id;
   if (held(ch).length && opts.onShow) opts.onShow(ch.id);   // the phone remembers the last chapter read
   W.querySelector('#cxTitle').textContent = ch.title; tabs();
@@ -296,6 +309,9 @@ async function show(id) {
     const PT = {4:19,5:21,6:24,7:24,8:25,9:26,10:28}[opts.players];   // the Philanthropist's starting score for this game
     body.querySelectorAll('[data-from]').forEach(e => { if (!G(e.dataset.from).some(p => opts.pages.includes(p))) e.remove(); });   // not yet proclaimed
     body.querySelectorAll('.philT').forEach(b => { b.textContent = PT ? PT : b.classList.contains('tgt') ? '?' : 'the number the Chairman gives you'; });
+    const DT = {4:6,5:5,6:5,7:4,8:4,9:3,10:3}[opts.players];   // the Detective's points per right name
+    body.querySelectorAll('.detT').forEach(b => { if (DT) b.textContent = DT; });
+    if (opts.players) body.querySelectorAll('.ixtab [data-p="' + opts.players + '"]').forEach(c => c.classList.add('on'));
     wireIx(body);
   } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Player Aids could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length && !c.aid);
