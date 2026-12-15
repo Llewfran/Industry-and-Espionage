@@ -4,6 +4,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.53 · Phones Rev 0.74 (15 Dec 2026): the end of a virtual Decade, checked
+- Tested end to end: *Close the Pacts · begin the Great Reveal* → the Decade in Review (about 2 minutes, Iron Pacts chained, failed Essentials stamped, the Detective's names, Force Majeure left in the Warehouses, confessions in the Port Gazette) → it holds → *Begin the Register* (no PIN in virtual play) → the Formal Register and the Brass Torch → the farewell → *Close the Port* (no PIN) → every phone is told and lets go of its Warehouse. The same screens and music as physical play.
+- Virtual wording: the hold says "Tap Begin the Register when the Chamber is ready"; the farewell and the phones no longer mention taking back an Order Pass; the closed screen says every phone has been told (no Chairman's device).
+
 ## Year Clock 3.52 · Phones Rev 0.73 · Chairman's device (15 Dec 2026): green leather
 - The backgrounds of the Port clock, the phones (virtual screens included) and the Chairman's device are now **dark green leather, like an Edwardian writing desk**, in place of dark brown: a seamless pebbled-leather texture (`shared/leather.jpg`, made in code, 23 KB, kept offline on the phones) under a soft vignette. Panels and bars that were brown are now deep green; the brass buttons, lettering and parchment cards are unchanged.
 

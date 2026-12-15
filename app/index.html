@@ -665,7 +665,7 @@ body.dial-gauge .steam{display:block}
   <div class="hdr"><span>The Decade in Review</span><small id="rvLbl"></small></div>
   <div id="rvBoard"></div><svg id="rvChains" viewBox="0 0 1280 720"></svg>
   <div id="rvTick"><div class="lb">The Port Gazette</div><div class="tr"><div id="rvStrip"></div></div></div>
-  <div id="rvHold" hidden><div class="lb">The Port Gazette</div><div class="ht">The Port holds its breath<small>The Chairman will begin the Register</small></div><button class="brass" id="bRgHere" style="margin-right:12px;padding:8px 18px;font-size:16px">Begin the Register</button></div>
+  <div id="rvHold" hidden><div class="lb">The Port Gazette</div><div class="ht">The Port holds its breath<small id="rvHoldWho">The Chairman will begin the Register</small></div><button class="brass" id="bRgHere" style="margin-right:12px;padding:8px 18px;font-size:16px">Begin the Register</button></div>
   <div id="rvTitle"><h2>The Decade in Review</h2><div>Ten years in the Port of Ironreach</div></div>
   <div id="rgBox"><h3>The Formal Register</h3><div id="rgEnts"></div>
     <svg id="rgTorch" viewBox="0 0 120 160" aria-label="The Brass Torch"><defs><linearGradient id="rgbr" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".45" stop-color="#f6dc95"/><stop offset="1" stop-color="#7a4a14"/></linearGradient>
@@ -726,7 +726,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.52';
+const REV = '3.53';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1375,6 +1375,7 @@ function vReveal(pick){
   startReview();
 }
 $('bVReveal').addEventListener('click', () => { audio(); vReveal(); });
+new MutationObserver(() => { const w = $('rvHoldWho'); if (w) w.textContent = S.vg ? 'Tap Begin the Register when the Chamber is ready' : 'The Chairman will begin the Register'; }).observe($('rvHold'), { attributes: true });
 function vLinesIn(id){
   const el = $(id); if (!el) return; if (!S.vg || S.vg.year <= 5) { el.innerHTML = ''; return; }
   const L = VG.lines(S.vg);
@@ -1661,7 +1662,7 @@ function regShow(i, st){
   if (i === -3) { o.hidden = false; o.classList.remove('torch'); keepAwake();
     box.innerHTML = `<div class="rk">The Port of Ironreach falls silent</div><div class="rt">Thank you,<br>Industrialists</div>
       <div class="rs">The Decade is ended, and the Brass Torch has found its keeper.</div>
-      <div class="rs2">Take back your Order Pass as a keepsake. Whatever was promised in the Chamber, and whatever was shipped in the Port, the ledgers are closed. Safe passage home, until the next Decade.</div>
+      <div class="rs2">${S.play === 'virtual' ? '' : 'Take back your Order Pass as a keepsake. '}Whatever was promised in the Chamber, and whatever was shipped in the Port, the ledgers are closed. Safe passage home, until the next Decade.</div>
       <button class="brass bye" id="bClosePort">Close the Port</button>`;
     box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     bell(110, 0, 3.5, .4);
@@ -1669,7 +1670,7 @@ function regShow(i, st){
     return; }
   if (i === -4) { o.hidden = false; o.classList.remove('torch');
     box.innerHTML = `<div class="rk">The Decade is closed</div><div class="rt" style="font-size:clamp(34px,4.6vw,64px)">The Port is closed</div>
-      <div class="rs2">This Chamber Device has let go of the Decade: the players' phones and the Chairman's device have been told, and nothing of this game is kept here. You may close this page now.</div>
+      <div class="rs2">This Chamber Device has let go of the Decade: ${S.play === 'virtual' ? 'every phone has been told' : 'the players’ phones and the Chairman’s device have been told'}, and nothing of this game is kept here. You may close this page now.</div>
       <button class="ghost bye" id="bNewDecade">Set up a new Decade</button>`;
     $('bNewDecade').onclick = () => { o.hidden = true; render(); };
     return; }
