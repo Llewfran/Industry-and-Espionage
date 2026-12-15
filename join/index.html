@@ -429,7 +429,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.77';
+const REV = '0.78';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -543,7 +543,9 @@ function heraldCue(){
   const run = mine && ST && (ST.phase === 'call' || ST.phase === 'settle'), redo = mine && ST && !run && ST.redo > 0;
   $('hCtl').hidden = !run && !redo; $('bHPause').hidden = !run;
   if (run) { $('bHPause').textContent = ST.paused ? 'Resume the clock' : 'Pause the clock'; $('bHPause').classList.toggle('on', !!ST.paused); }
-  if (!resetArm) $('bHReset').textContent = redo ? 'Restart the last Call of Year ' + WORDS[ST.year - 1] : 'Restart this Call';
+  const mySeat = (held() || {}).seat, own = !!mySeat && (redo ? ST.redo === mySeat : ST.phase === 'call' && ST.inPort === mySeat);   // never the Herald's own Call
+  $('bHReset').disabled = own; if (own) resetArm = 0;
+  if (!resetArm) $('bHReset').textContent = own ? 'Your own Call: no restart' : redo ? 'Restart the last Call of Year ' + WORDS[ST.year - 1] : 'Restart this Call';
   renderTimes(mine);
   if (!mine || k == null) { $('bHStart').hidden = true; $('bHAgain').hidden = true; if (!mine) $('hMsg').hidden = true; return; }
   if (VJOIN && k === 1 && !store.get(gkey('ie-vassist'))) { $('bHStart').hidden = true; $('bHAgain').hidden = true; return; }   // virtual: after the fly-over and the Assistant choice
@@ -610,7 +612,7 @@ document.querySelectorAll('[data-ht]').forEach(b => b.addEventListener('click', 
 $('bHTimes').addEventListener('click', () => { if (!hT || !ST) return; hCtl('times', { year: ST.year, callSec: hT.c, settleSec: hT.s }); hT.sent = true; $('bHTimes').disabled = true; });
 function hCtlReply(m){
   if (m.nonce !== hCtlWait) return;
-  if (!m.ok) { if (m.op === 'times' && hT) hT.sent = false; toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: m.op === 'times' ? 'Too late: the year has started.' : 'No Call is running.' }[m.why] || 'The Port clock refused.'); heraldCue(); return; }
+  if (!m.ok) { if (m.op === 'times' && hT) hT.sent = false; toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: m.op === 'times' ? 'Too late: the year has started.' : 'No Call is running.', own: 'The Herald cannot restart their own Call.' }[m.why] || 'The Port clock refused.'); heraldCue(); return; }
   if (m.op === 'restart' || m.op === 'times') return;   // the Herald's notice reaches every phone, this one too
   toast(m.paused ? 'The Port clock is paused' : 'The Port clock runs again');
 }

@@ -7,6 +7,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.57 · Phones 0.78 · 16 Dec 2026: never the Herald's own Call
+
+- **The Herald cannot restart their own Call** (designer: it would be unfair). This covers the Call in the Port and the last Call of a year. The clock refuses it, and during that Call the Herald's button reads "Your own Call: no restart". The Herald can still restart the settling minute.
+
 ## 3.56 · Phones 0.77 · 16 Dec 2026: the Herald's restart and times
 
 - **"Reset the last Call" is now "Restart this Call".** It restarts the Call that is in the Port now.

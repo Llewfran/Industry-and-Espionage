@@ -727,7 +727,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.56';
+const REV = '3.57';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1128,6 +1128,8 @@ function vAssist(m){
 }
 
 /* ---------- the Herald: chosen by the players, added here by Warehouse number; their phone starts every year ---------- */
+/* the Herald's own Warehouse: the Herald never restarts their own Call (designer, 16 Dec: it would be unfair) */
+const heraldSeat = () => { const d = heraldDev(); return d ? +(Object.keys(S.seats || {}).find(k => S.seats[k].dev === d) || 0) : 0; };
 const heraldDev = () => { if (S.play === 'virtual' && S.vhdev) return S.vhdev; const h = S.herald, st = h && S.seats && S.seats[h.seat]; return st ? st.dev : ''; };
 function heraldPad(){
   audio(); $('hErr').textContent = '';
@@ -1552,10 +1554,12 @@ function heraldCtl(m){
     heraldNote('Year ' + WORDS[S.year] + ': each Call ' + fmt(S.callSec) + ', settling ' + (S.settleAdj.sec ? fmt(S.settleAdj.sec) : 'none') + '.');
     return;
   }
+  if (m.op === 'restart' && redoOK() && S.undoYear.seat === heraldSeat()) return reply(false, 'own');
   if (m.op === 'restart' && redoOK()) { const y = S.undoYear.year; redoLast(); stateSoon(true); reply(true); heraldNote('The last Call of Year ' + WORDS[y] + ' starts again from its full time.'); return; }
   const run = S.phase === 'call' || S.phase === 'paused' || S.phase === 'settle';
   if (!run) return reply(false, 'notnow');
   if (m.op === 'pause') { const want = !!m.on; if ((S.phase === 'paused') !== want) { $('mPause').disabled = false; $('mPause').click(); } }
+  else if (m.op === 'restart' && !isSettle() && S.order[S.idx] === heraldSeat()) return reply(false, 'own');
   else if (m.op === 'restart') { const st = isSettle(); $('mRestart').disabled = false; $('mRestart').click(); heraldNote(st ? 'The settling minute starts again.' : 'Warehouse ' + S.order[S.idx] + '’s Call starts again from its full time.'); }
   else return reply(false, 'notnow');
   stateSoon(true); reply(true);
