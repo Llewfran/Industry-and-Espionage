@@ -283,7 +283,9 @@ function view(G, w, ctx){
   }
   if (G.swap && (G.swap.ins === w || G.swap.other === w)){
     const S = G.swap, other = w === S.ins ? S.other : S.ins;
-    v.swap = { role: w === S.ins ? 'ins' : 'other', code: w === S.ins ? S.code : null, offer: S.other ? G.hand[other] : null, mine: G.hand[w], ok: !!S.ok[w], theyOk: !!S.ok[other] };
+    // Insurance sees the Force Majeure it would take; the other player never sees Insurance's card through the app (designer, 15 Dec):
+    // Insurance may show it, or not, in the Chamber, as it chooses
+    v.swap = { role: w === S.ins ? 'ins' : 'other', code: w === S.ins ? S.code : null, offer: w === S.ins && S.other ? G.hand[other] : null, mine: G.hand[w], ok: !!S.ok[w], theyOk: !!S.ok[other] };
   }
   if (port){
     v.ind = G.ind[w];

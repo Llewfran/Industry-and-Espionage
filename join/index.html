@@ -364,13 +364,13 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=bb169ab781"></script>
+<script src="codex-reader.js?v=bb169ab782"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
 <script src="../shared/gate-sound.js"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
 <script src="herald-text.js?v=3"></script>
-<script src="../shared/vgame.js?v=2"></script>
+<script src="../shared/vgame.js?v=3"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.70';
+const REV = '0.71';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -1378,6 +1378,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=8"></script>
+<script src="virtual.js?v=9"></script>
 </body>
 </html>

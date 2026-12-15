@@ -246,6 +246,12 @@ root.innerHTML = `
 <div class="vx-full" id="vxSpyBox"><div class="vx-kick">Espionage</div><div class="vx-t" id="vxSpyT"></div><div class="vx-cards" id="vxSpyCards" style="flex-wrap:wrap;justify-content:center;max-width:94vw"></div><p class="vx-sub" id="vxSpyTime"></p><button class="vx-btn ghost" id="vxSpyDone" style="max-width:340px">Done</button></div>
 <div class="vx-full" id="vxSwapBox"></div>
 <div class="vx-full" id="vxPactBox"></div>
+<div class="vx-full" id="vxGot">
+  <div class="vx-kick">The swap is made · your new In-Hand card</div>
+  <div class="vx-spin"><div class="vx-flip" id="vxGotFlip"><div class="ff"></div><div class="fb"></div></div></div>
+  <p class="vx-sub" style="text-align:center;margin:0">Now it is hidden like any In-Hand card: hold SHOW to show it.</p>
+  <button class="vx-btn" id="vxGotDone" style="max-width:340px">Done</button>
+</div>
 <div class="vx-full" id="vxAdvice" style="justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 18px)">
   <div class="vx-kick">For your eyes only</div><div class="vx-t" style="text-align:center">The Assistant</div>
   <div id="vxAdvList" style="width:100%;max-width:440px"></div>
@@ -305,7 +311,7 @@ const setStep = st => store.set(gk('ie-vcall'), { key: callKey(), step: st });
 try { const v = store.get(gk('ie-vview')); if (v) VW = V.unpack(v); } catch (e) {}
 
 function show(id){ scr = id; $('vxHold').hidden = !(id === 'vxCh' && VW && VW.hand); showUp && typeof showUp === 'function' && showUp(); root.querySelectorAll('.vx-scr').forEach(s => { if (s.id !== 'vxNotes') s.classList.toggle('on', s.id === id); }); root.classList.add('on'); on = true; }
-function hideAll(){ stopCam(); closeSheet(); $('vxHold').hidden = true; ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist', 'vxAdvice'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
+function hideAll(){ stopCam(); closeSheet(); $('vxHold').hidden = true; ['vxGot', 'vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist', 'vxAdvice'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
 let tT; function toast(t){ $('vxToast').textContent = t; $('vxToast').classList.add('on'); clearTimeout(tT); tT = setTimeout(() => $('vxToast').classList.remove('on'), 2800); }
 function sheet(html){ $('vxSheetIn').innerHTML = html; $('vxSheet').classList.add('on'); }
 function closeSheet(){ $('vxSheet').classList.remove('on'); }
@@ -357,7 +363,7 @@ function onView(m){
   }
   if (m.r && m.r.done) {
     if (m.r.kind === 'pact' || (!m.r.kind && prev && prev.pact)) { renderPact.done = true; toast('Your Iron Pact is made. It binds you both.'); }
-    else { renderSwap.done = true; toast('The swap is made: you now hold ' + title(VW.hand) + '.'); }
+    else { renderSwap.done = true; setTimeout(swapGot, 50); }
   }
   renderAll(prev);
 }
@@ -742,31 +748,48 @@ function renderSwap(){
   const b = $('vxSwapBox'), s = VW && VW.swap;
   if (!s) { if (b.classList.contains('on')) { b.classList.remove('on'); if (!renderSwap.done) toast('The swap is closed.'); } renderSwap.done = false; renderChamber(); return; }
   if (s.role === 'ins' && !s.offer) {
-    b.innerHTML = `<div class="vx-kick">Insurance · once a year</div><div class="vx-t" style="text-align:center">Swap In-Hand cards</div>
+    b.innerHTML = `<div class="vx-kick">Insurance · once a year</div><div class="vx-t" style="text-align:center">Offer a swap</div>
       <p class="vx-sub" style="text-align:center;max-width:340px;margin:0">You may take only a <b>Force Majeure</b>:</p>
-      <div style="display:flex;justify-content:center;margin:2px 0 4px">${FMS.map((t, i) => `<div class="vx-card" style="--w:56px;margin-left:${i ? -16 : 0}px;transform:rotate(${(i - 2) * 6}deg)"><div class="sf" style="background-image:url(${IMG}f_${t}.jpg)"></div></div>`).join('')}</div>
-      <div style="display:flex;gap:14px;align-items:center;justify-content:center">
-        <div style="text-align:center"><div class="vx-kick">You give</div><div id="vxSwG"></div></div>
-        <div style="text-align:center"><div class="vx-kick">Their phone scans</div><div id="vxSwQ" style="background:#f3e3bd;border-radius:8px;padding:6px;width:150px"></div></div></div>
-      <p class="vx-sub" style="text-align:center;max-width:340px">The other Industrialist taps <b>Scan a swap code</b> on their phone and scans this. You will both see the offer, and both accept.</p>
+      <div style="display:flex;justify-content:center;margin:2px 0 6px">${FMS.map((t, i) => `<div class="vx-card" style="--w:56px;margin-left:${i ? -16 : 0}px;transform:rotate(${(i - 2) * 6}deg)"><div class="sf" style="background-image:url(${IMG}f_${t}.jpg)"></div></div>`).join('')}</div>
+      <div id="vxSwQ" style="background:#f3e3bd;border-radius:8px;padding:8px;width:min(62vw,230px)"></div>
+      <p class="vx-sub" style="text-align:center;max-width:340px">The other Industrialist taps <b>Scan a swap code</b> and scans this. Your own card stays hidden: show it to them, or not, as you choose.</p>
       <button class="vx-btn ghost" id="vxSwX" style="max-width:340px">Cancel</button>`;
-    $('vxSwG').appendChild(cardEl(s.mine, { w: 72 }));
     $('vxSwQ').innerHTML = J.qr('IE-SWAP:' + s.code);
     const sv = $('vxSwQ').querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; }
     $('vxSwX').onclick = () => act('swapCancel', {}, () => { b.classList.remove('on'); renderSwap.done = true; });
-  } else {
-    const give = s.mine, get = s.offer;
-    b.innerHTML = `<div class="vx-kick">${s.role === 'ins' ? 'Their card' : 'Insurance offers'}</div><div id="vxSwC"></div>
-      <p class="vx-sub" style="text-align:center;max-width:340px">You hand over <b>${title(give)}</b> and receive <b>${title(get)}</b>.${s.role === 'ins' ? ' You can never trade it on.' : ''}</p>
+  } else if (s.role === 'ins') {
+    // Insurance sees the Force Majeure it would take
+    b.innerHTML = `<div class="vx-kick">Their Force Majeure</div><div id="vxSwC"></div>
+      <p class="vx-sub" style="text-align:center;max-width:340px">You take <b>${title(s.offer)}</b> for your In-Hand card. You cannot swap it again.</p>
       <p class="vx-hint" style="text-align:center">${s.ok ? 'You have accepted. Waiting for the other phone…' : s.theyOk ? 'They have accepted.' : 'Both phones must accept.'}</p>
       <button class="vx-btn" id="vxSwOk" style="max-width:340px" ${s.ok ? 'disabled' : ''}>Accept the swap</button><button class="vx-btn ghost" id="vxSwNo" style="max-width:340px">Refuse</button>`;
-    $('vxSwC').appendChild(cardEl(get, { w: 150 }));
-    $('vxSwOk').onclick = () => act('swapAccept', {}, r => { if (r.done) { renderSwap.done = true; toast('Swapped: you now hold ' + title(VW.hand)); } });
-    $('vxSwNo').onclick = () => act('swapRefuse', {}, () => { renderSwap.done = true; $('vxSwapBox').classList.remove('on'); toast('No swap.'); });
+    $('vxSwC').appendChild(cardEl(s.offer, { w: 150 }));
+  } else {
+    // the other player decides without seeing Insurance's card (unless Insurance chose to show it)
+    b.innerHTML = `<div class="vx-kick">Insurance offers a swap</div><div class="vx-t" style="text-align:center">Your Force Majeure for Insurance’s card</div>
+      <div id="vxSwC" style="display:flex;gap:16px;align-items:center;justify-content:center"></div>
+      <p class="vx-sub" style="text-align:center;max-width:340px">Insurance’s card stays hidden unless they have shown it to you. You see it only once the swap is made. Your call.</p>
+      <p class="vx-hint" style="text-align:center">${s.ok ? 'You have accepted. Waiting for Insurance…' : s.theyOk ? 'Insurance has accepted.' : 'Both phones must accept.'}</p>
+      <button class="vx-btn" id="vxSwOk" style="max-width:340px" ${s.ok ? 'disabled' : ''}>Accept the swap</button><button class="vx-btn ghost" id="vxSwNo" style="max-width:340px">Refuse</button>`;
+    $('vxSwC').appendChild(cardEl(s.mine, { w: 96 }));
+    $('vxSwC').insertAdjacentHTML('beforeend', '<div style="font:900 30px Cinzel,serif">⇄</div>');
+    $('vxSwC').appendChild(cardEl(null, { w: 96 })); $('vxSwC').lastChild.innerHTML = '<div class="mask">?</div>';
   }
+  if ($('vxSwOk')) $('vxSwOk').onclick = () => act('swapAccept', {}, r => { if (r.done) renderSwap.done = true; });   // onView shows the new card
+  if ($('vxSwNo')) $('vxSwNo').onclick = () => act('swapRefuse', {}, () => { renderSwap.done = true; $('vxSwapBox').classList.remove('on'); toast('No swap.'); });
   b.classList.add('on'); show('vxCh'); $('vxHold').hidden = true;
 }
-
+/* the swap is made: each phone sees its new card whole, once, as it spins in; then it is hidden like any In-Hand card */
+function swapGot(){
+  const c = VW && VW.hand; if (!c) return;
+  $('vxSwapBox').classList.remove('on');
+  const f = $('vxGotFlip'), w = Math.min(innerWidth * .7, 300);
+  f.querySelector('.ff').innerHTML = ''; f.querySelector('.fb').innerHTML = '';
+  f.querySelector('.ff').appendChild(cardEl(c, { up: false, w })); f.querySelector('.fb').appendChild(cardEl(c, { w }));
+  f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+  $('vxGot').classList.add('on'); root.classList.add('on'); on = true; $('vxHold').hidden = true;
+}
+$('vxGotDone').addEventListener('click', () => { $('vxGot').classList.remove('on'); renderChamber(); show('vxCh'); });
 /* ---------- the Iron Pacts, after Year Ten: phone to phone ---------- */
 $('vxPactOffer').addEventListener('click', () => { J.wake(); const c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); act('pactOffer', { code: c }, r => { if (r.ok) renderPact(); }); });
 $('vxPactScan').addEventListener('click', () => {

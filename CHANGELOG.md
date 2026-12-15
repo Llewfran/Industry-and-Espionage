@@ -4,6 +4,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Phones Rev 0.71 (15 Dec 2026): the Insurance swap, as played at the table
+- **Ruling (designer, both kinds of play):** the Force Majeure must be shown to Insurance; Insurance need not show its own card (it may, as it chooses), and the other Industrialist decides whether to swap without seeing it. Everything before the swap is the players' own talk; the app does only the swap.
+- **Virtual:** Insurance's offer screen shows only the swap code and the five Force Majeure it may take (not its own card). After the scan, Insurance's phone shows the Force Majeure; the other phone shows only its own card ⇄ ?, and the clock no longer sends it Insurance's card at all. When both accept, each phone sees its new card whole, once, as it spins in; then it is hidden like any In-Hand card (hold SHOW).
+- The Industries aid's Insurance entry says so (physical and virtual editions).
+
 ## Phones Rev 0.70 (15 Dec 2026): the In-Hand card, hold to show
 - The whole card, both sides, is seen only once: as it spins in when you leave the Port.
 - After that it is always hidden. *Your In-Hand card*: choose any of **Its Source · Its Resource · Its Development** (a Stranger Card: its Source, the card), then **hold SHOW** at the foot of the screen. The chosen parts show, large, only while the button is held; let go (or the screen turns off) and the card hides again. The player controls how long, and a peeking eye sees nothing afterwards.
