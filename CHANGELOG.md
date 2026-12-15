@@ -6,6 +6,16 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.56 · Phones 0.77 · 16 Dec 2026: the Herald's restart and times
+
+- **"Reset the last Call" is now "Restart this Call".** It restarts the Call that is in the Port now.
+- **In virtual play, a restart is a true do-over.** The clock keeps the cards as they stood when each Call began, and a restart puts them all back. Kept from meanwhile: swaps between other players, and other players' Wonder records and Detective names.
+- **The last Call of a year can be restarted for 90 seconds after the year closes,** until the Herald starts the next year (or, after Year Ten, until any Iron Pact or the Reveal). The Herald's phone shows "Restart the last Call of Year N". The year is reopened, the Clearing is undone and the last Call runs again from its full time.
+- **The Herald sets the year's times.** Before each year starts, the Herald's phone shows the year's Call and settling times, with − and + in steps of 15 seconds. Calls can run 1:00 to 10:00; settling runs from none to 5:00. The new times apply to that year only. When the Herald taps "Tell everyone the new times", the clock and every phone show the notice.
+- **Herald notices** (restarts and times) now appear as "From the Herald", not as Port gossip.
+- The Chairman's Year Two notice on lies no longer covers the Herald's notice if the last Call of Year One is restarted.
+
 ## Phones 0.76 · 15 Dec 2026: recorded reminders
 
 - **Your Call is next:** two toots of the deep factory horn.

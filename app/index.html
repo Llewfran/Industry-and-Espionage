@@ -727,8 +727,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.55';
-const REV_DATE = '15 Dec 2026';
+const REV = '3.56';
+const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
@@ -961,7 +961,7 @@ const YEAR_CALL = [0, 120, 105, 90, 90, 180, 90, 90, 90, 105, 75];
 function presetCall(y){ const b = YEAR_CALL[Math.min(10, Math.max(1, y))], p = S.pace || 'standard';
   return b + (p === 'relaxed' ? 15 : p === 'brisk' && y !== 1 && y !== 5 ? -15 : 0) + (S.play === 'virtual' ? VREVEAL : 0); }   // virtual: the Call is 15 s longer, for the In-Hand reveal (P9)
 const VREVEAL = 15;
-const settleFor = y => S.settleSec > 0 ? S.settleSec + (y === 1 ? 60 : 0) : 0;
+const settleFor = y => S.settleAdj && S.settleAdj.y === y ? S.settleAdj.sec : S.settleSec > 0 ? S.settleSec + (y === 1 ? 60 : 0) : 0;   // settleAdj: set by the Herald before the year
 /* ---------- Gameplay and Industries (Game Setup) ----------
    Physical: the printed cards. Virtual: the app deals everything (being built; placeholder for now).
    Basic: the Industries with short Essentials that score from one Resource. Balanced: being playtested.
@@ -1186,13 +1186,13 @@ function showLands(on){
 }
 $('lands').addEventListener('click', () => showLands(false));
 function openYear(){
-  showLands(false); $('oLines').classList.remove('on');
+  showLands(false); $('oLines').classList.remove('on'); S.undoYear = null;
   vStart();
   S.order = drawOrder(); S.seatLock = true; renderSeats();
   S.idx = 0; S.warned=false;
   if (S.adjYear !== S.year) S.callSec = presetCall(S.year);   // the year's own length, unless the Chairman already changed it
   if (settleFor(S.year) > 0) { S.phase='settle'; S.endAt = Date.now() + settleFor(S.year)*1000; }
-  else { S.phase='call'; S.endAt = Date.now() + S.callSec*1000; }
+  else { S.phase='call'; S.endAt = Date.now() + S.callSec*1000; vSnap(); }
   save(); yearTone(); keepAwake(); callPhone(S.order[0]);
   render(true);
   if (S.year === 9) setTimeout(() => showGossip('Year Nine: the last year the conveyors run. In Year Ten there is no Ship Through and no Dispatch.'), 4000);   // P6: the Year Nine warning, on the clock and every phone
@@ -1256,7 +1256,7 @@ function portOpen(out, inn){
   openT = setTimeout(()=>$('open').classList.remove('show'), 6000);
 }
 function startCalls(){
-  S.phase='call'; S.idx=0; S.warned=false; S.endAt = Date.now() + S.callSec*1000;
+  S.phase='call'; S.idx=0; S.warned=false; S.endAt = Date.now() + S.callSec*1000; vSnap();
   nextBanner(false); save(); startTone(); portOpen(null, S.order[0]); renderRun(false);
 }
 function nextBanner(on){
@@ -1274,17 +1274,20 @@ function advance(silent){
   vFinish(out);
   if (!silent) portOpen(out, inn);
   S.idx++; S.warned=false; nextBanner(false); $('sRun').classList.remove('warn');
-  if (S.idx >= S.players) { endYear(); return; }
-  S.endAt = Date.now() + S.callSec*1000; save(); renderRun(false);
+  if (S.idx >= S.players) {   // the year closes; for 90 seconds the Herald may still restart its last Call
+    S.undoYear = silent ? null : { at: Date.now(), year: S.year, callSec: S.callSec, adjYear: S.adjYear, snap: S.vsnap || null, seat: out };
+    if (S.undoYear) setTimeout(() => stateSoon(true), REDO_MS + 500);
+    endYear(); return; }
+  S.endAt = Date.now() + S.callSec*1000; vSnap(); save(); renderRun(false);
 }
 function endYear(){
   nextBanner(false); $('sRun').classList.remove('warn','paused');
   const ended = S.year; vClearing();
   S.year++; S.idx=0; S.adjYear = 0;
-  if (S.vg && ended >= 5 && ended <= 10) setTimeout(() => vShowLines('The Production Lines after Year ' + WORDS[ended]), 2500);
+  if (S.vg && ended >= 5 && ended <= 10) setTimeout(() => { if (S.year === ended + 1) vShowLines('The Production Lines after Year ' + WORDS[ended]); }, 2500);
   S.phase = S.year > 10 ? 'done' : 'locked';
   if (S.year <= 10) S.callSec = presetCall(S.year);
-  if (S.year === 2 && !S.lieG) { S.lieG = true; setTimeout(() => showGossip(LIE_GOSSIP), 8000); }   // before Year Two: the Chairman's word on lies
+  if (S.year === 2 && !S.lieG) { S.lieG = true; setTimeout(() => { if (S.year === 2) showGossip(LIE_GOSSIP); else S.lieG = false; }, 8000); }   // before Year Two: the Chairman's word on lies
   save(); render();
 }
 function tick(){
@@ -1349,6 +1352,30 @@ function vMsg(m){
 }
 function vLock(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; const C = S.vg.call[seat]; if (!C || C.ph === 'locked' || C.ph === 'done') return; VG.lock(S.vg, seat); save(); vSend(seat); }
 function vFinish(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; const C = S.vg.call[seat]; if (!C || C.ph === 'done') return; VG.finish(S.vg, seat); save(); vSend(seat); }
+/* the do-over (designer, 15 Dec): the cards as they stood when this Call began. Kept from meanwhile: swaps between
+   other players, and other players' Wonder records and Detective names. */
+function vSnap(){ if (!S.vg || S.phase !== 'call') return; S.vsnap = { seat: S.order[S.idx], year: S.year, g: JSON.stringify(S.vg) }; }
+function vRestore(sn){
+  if (!S.vg || !sn) return false;
+  const cur = S.vg, G = JSON.parse(sn.g), seat = sn.seat, n0 = G.log.length;
+  cur.log.slice(n0).forEach(e => { if (e.what === 'swap' && e.w !== seat && e.with !== seat) { G.hand[e.w] = cur.hand[e.w]; G.hand[e.with] = cur.hand[e.with]; G.insYear = cur.insYear; G.log.push(e); } });
+  ['wrec', 'dguess'].forEach(k => Object.keys(cur[k] || {}).forEach(w => { if (+w !== seat) { G[k] = G[k] || {}; G[k][w] = cur[k][w]; } }));
+  G.swap = cur.swap && cur.swap.ins !== seat && cur.swap.other !== seat ? cur.swap : null;
+  S.vg = G; if (S.vlast) S.vlast = {}; save();
+  for (let w = 1; w <= G.n; w++) setTimeout(() => vSend(w), 300 + w * 120);
+  return true;
+}
+function vRedo(seat){ const sn = S.vsnap; if (sn && sn.seat === seat && sn.year === S.year && vRestore(sn)) return; vReopen(seat); }
+/* the last Call of a year may be restarted for 90 seconds after the year closes, until the next year is opened */
+const REDO_MS = 90000;
+const redoOK = () => { const u = S.undoYear; return !!u && Date.now() - u.at < REDO_MS && (S.phase === 'locked' || S.phase === 'done') && S.year === u.year + 1 && !S.proc && !RVD && (!S.vg || (!S.vg.pact && !(S.vg.pacts || []).length)); };
+function redoLast(){
+  const u = S.undoYear; S.undoYear = null;
+  S.year = u.year; S.adjYear = u.adjYear; S.callSec = u.callSec; S.idx = S.players - 1; S.phase = 'call'; S.warned = false;
+  if (S.vg && u.snap) { S.vsnap = u.snap; vRestore(u.snap); }
+  $('oLines').classList.remove('on');
+  S.endAt = Date.now() + S.callSec*1000; nextBanner(false); save(); gateSound(); portOpen(null, u.seat); render();
+}
 function vReopen(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; VG.reopen(S.vg, seat); save(); setTimeout(() => vSend(seat), 400); }
 function vClearing(){ if (!S.vg || S.vg.year !== S.year) return; if (S.swapLast) S.swapLast = null; VG.clearing(S.vg); save(); }
 /* the end of a virtual Decade: the Iron Pacts on the phones, then the Great Reveal from what the clock holds (the same Review and Register as physical play) */
@@ -1467,6 +1494,7 @@ $('mSkip').addEventListener('click',()=>{
   if (S.phase==='paused'){S.phase=S.pausedFrom||'call';$('sRun').classList.remove('paused');}
   closeMenu(); if (st) startCalls(); else advance(false); });
 $('mRestart').addEventListener('click',()=>{
+  if (!isSettle()) vRedo(S.order[S.idx]);
   const sec = isSettle() ? settleFor(S.year) : S.callSec;
   S.endAt=Date.now()+sec*1000; S.left=sec; S.warned=false; if (!isSettle()) nextBanner(false); save(); closeMenu(); tick(); });
 $('mShorter').addEventListener('click',()=>{ S.callSec=Math.max(60,S.callSec-15); S.adjYear=S.year; save(); render(); openMenu(); });
@@ -1475,11 +1503,19 @@ $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!is
 function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[], play:S.play, indMode:S.indMode, confOn:S.confOn }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
+/* a notice from the Herald (restarts, the year's times): in the Chamber and on every phone */
+function heraldNote(text){
+  $('gossip').querySelector('.gk').textContent = 'From the Herald'; $('gossipT').textContent = text;
+  const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
+  bell(392, 0, 1.6, .25); bell(523.3, .25, 2, .2);
+  clearTimeout(gossipT); gossipT = setTimeout(() => { g.hidden = true; g.querySelector('.gk').textContent = 'Port gossip'; }, 12000);
+  if (LINK) LINK.send({ t: 'hnote', text });
+}
 /* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
 let gossipT = null;
 function showGossip(text){
   S.gossip = S.gossip || []; S.gossip.push({ y: S.year, text, at: Date.now() }); save();
-  $('gossipT').textContent = text; const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
+  $('gossip').querySelector('.gk').textContent = 'Port gossip'; $('gossipT').textContent = text; const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
   bell(392, 0, 1.6, .25); bell(523.3, .25, 2, .2);
   clearTimeout(gossipT); gossipT = setTimeout(() => g.hidden = true, 16000);
   if (LINK) LINK.send({ t: 'gossip', text });
@@ -1508,10 +1544,19 @@ function heraldOpens(m){
 function heraldCtl(m){
   const reply = (ok, why) => LINK.send({ t: 'hctl-r', dev: m.dev, nonce: m.nonce, op: m.op, ok, why, paused: S.phase === 'paused' });
   if (!heraldDev() || heraldDev() !== m.dev) return reply(false, 'notherald');
+  if (m.op === 'times') {   // before a year opens, the Herald sets its Calls and settling time (designer, 15 Dec)
+    if (S.phase !== 'locked' || +m.year !== S.year || S.year > 10) return reply(false, 'notnow');
+    const q = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round((+v || 0) / 15) * 15));
+    S.callSec = q(m.callSec, 60, 600); S.adjYear = S.year; S.settleAdj = { y: S.year, sec: q(m.settleSec, 0, 300) };
+    save(); render(); stateSoon(true); reply(true);
+    heraldNote('Year ' + WORDS[S.year] + ': each Call ' + fmt(S.callSec) + ', settling ' + (S.settleAdj.sec ? fmt(S.settleAdj.sec) : 'none') + '.');
+    return;
+  }
+  if (m.op === 'restart' && redoOK()) { const y = S.undoYear.year; redoLast(); stateSoon(true); reply(true); heraldNote('The last Call of Year ' + WORDS[y] + ' starts again from its full time.'); return; }
   const run = S.phase === 'call' || S.phase === 'paused' || S.phase === 'settle';
   if (!run) return reply(false, 'notnow');
   if (m.op === 'pause') { const want = !!m.on; if ((S.phase === 'paused') !== want) { $('mPause').disabled = false; $('mPause').click(); } }
-  else if (m.op === 'restart') { if (!isSettle()) vReopen(S.order[S.idx]); $('mRestart').disabled = false; $('mRestart').click(); showGossip(isSettle() ? 'The Herald has restarted the settling minute.' : 'The Herald has restarted this Call.'); }
+  else if (m.op === 'restart') { const st = isSettle(); $('mRestart').disabled = false; $('mRestart').click(); heraldNote(st ? 'The settling minute starts again.' : 'Warehouse ' + S.order[S.idx] + '’s Call starts again from its full time.'); }
   else return reply(false, 'notnow');
   stateSoon(true); reply(true);
 }
@@ -1806,7 +1851,7 @@ let lastSig = '', stateT = null, lastHello = 0, helloLate = null;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
   const left = pausedRun ? S.left : Math.max(0, (S.endAt - Date.now())/1000);
-  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), conf: S.confOn !== false, vjoined: vJoined(), vopen: !!S.vdeal, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
+  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), conf: S.confOn !== false, vjoined: vJoined(), vopen: !!S.vdeal, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec, settleNow: settleFor(S.year), redo: redoOK() ? S.undoYear.seat : 0,
            joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec, aids: !!S.aids,
            hdev: heraldDev(), procLeft: S.proc ? Math.max(0, Math.round((S.proc.end - Date.now()) / 100) / 10) : 0, procKey: S.proc ? S.proc.key : null, procDone: S.procDone || {},
            inPort: ph === 'call' ? S.order[S.idx] || 0 : 0, left: (ph === 'call' || ph === 'settle') ? Math.round(left*10)/10 : 0 };
@@ -1815,7 +1860,7 @@ function stateSoon(force){
   clearTimeout(stateT);
   stateT = setTimeout(() => {
     if (!LINK || !S.game) return;
-    const m = stateMsg(), sig = [m.vjoined, m.vopen, m.year, m.phase, m.paused, m.idx, m.inPort, Math.round(S.endAt/1000), Math.round(S.left||0), (m.order||[]).join(''), m.hdev, m.procKey, JSON.stringify(m.procDone)].join('|');
+    const m = stateMsg(), sig = [m.callSec, m.settleNow, m.redo, m.vjoined, m.vopen, m.year, m.phase, m.paused, m.idx, m.inPort, Math.round(S.endAt/1000), Math.round(S.left||0), (m.order||[]).join(''), m.hdev, m.procKey, JSON.stringify(m.procDone)].join('|');
     if (!force && sig === lastSig) return;
     lastSig = sig; LINK.send(m); if (CLINK) CLINK.send(m); toLocal(m);
   }, 250);

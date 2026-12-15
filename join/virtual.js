@@ -524,7 +524,7 @@ function renderPort(){
   if (!VW) return;
   const ph = VW.ph;
   if (ph === 'locked' || ph === 'done') { showReveal(); return; }
-  if ($('vxSpin').classList.contains('on')) { $('vxSpin').classList.remove('on'); revealShown = ''; setStep('port'); toast('The Herald has restarted your Call: you are back in your Warehouse.'); }
+  if ($('vxSpin').classList.contains('on')) { $('vxSpin').classList.remove('on'); revealShown = ''; setStep('port'); toast('The Herald has restarted your Call: every card is back where it was when your Call began.'); }
   const wh = ph === 'wh';
   $('vxLand').style.display = wh ? 'none' : 'flex'; $('vxWh').style.display = wh ? 'flex' : 'none';
   $('vxPh').textContent = wh ? (VW.year >= 10 ? 'Year Ten · your Warehouse' : 'Dispatch · your Warehouse') : 'Ship Through · the Landsides';
