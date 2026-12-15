@@ -202,6 +202,9 @@ root.innerHTML = `
     <div class="vx-cam" id="vxCamBox" hidden><video id="vxCamV" playsinline muted></video><div class="vx-frame"></div>
       <button class="vx-btn ghost" id="vxCamStop" style="position:absolute;left:12px;right:12px;bottom:8px;width:auto;min-height:40px;background:rgba(18,10,5,.75)">Stop the camera</button></div>
     <p class="vx-warn" id="vxScanBad" hidden></p>
+    <div class="vx-panel" id="vxTypeBox" hidden style="text-align:center"><div class="vx-kick">No camera? Type the code under the QR code</div>
+      <div class="vx-row" style="margin-top:8px"><input id="vxTypeIn" autocomplete="off" autocapitalize="characters" style="min-height:48px;border-radius:10px;border:1px solid #6b4517;background:#f3e6c8;color:#2a1606;font:700 22px ui-monospace,Menlo,monospace;text-align:center;letter-spacing:.15em">
+      <button class="vx-btn" id="vxTypeOk" style="flex:0 0 90px">OK</button></div></div>
     <div class="vx-panel" id="vxScanKeys" style="text-align:center"><div class="vx-kick">No camera? Tap your Warehouse</div><div class="vx-tgts" id="vxScanRow"></div></div>
     <button class="vx-btn ghost" id="vxScanBack">Back</button>
   </div>
@@ -427,6 +430,10 @@ function soundRefuse(){ const a = J.ac(); if (!a) return; const t = a.currentTim
 
 /* ---------- the camera: an Order Pass (#t=…) at the Warehouse, or a swap code (IE-SWAP:…) ---------- */
 let cam = null, camT = 0, camMode = '', lastBad = 0;
+function typedCode(){ const v = ($('vxTypeIn').value || '').trim().toUpperCase(); if (!v) return; $('vxTypeIn').value = '';
+  scanned(camMode === 'swap' ? 'IE-SWAP:' + v : 'IE-PACT:' + v); }
+$('vxTypeOk').addEventListener('click', typedCode);
+$('vxTypeIn').addEventListener('keydown', e => { if (e.key === 'Enter') typedCode(); });
 async function startCam(){
   J.ac(); $('vxScanBad').hidden = true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { bad('This browser cannot use the camera here.' + (camMode === 'pass' ? ' Tap your Warehouse below instead.' : '')); return; }
@@ -480,7 +487,7 @@ function myCall(){
   if (!virtual()) return;
   const st0 = step();
   if (st0 === 'port' || st0 === 'reveal') { openPort(); return; }
-  camMode = 'pass'; $('vxScanBad').hidden = true;
+  camMode = 'pass'; $('vxScanBad').hidden = true; $('vxTypeBox').hidden = true;
   $('vxScanKick').textContent = 'Your Call · Year ' + WORDS[Math.min(10, (ST() || {}).year || 1)];
   $('vxScanT').textContent = 'Go to the Port'; $('vxCam').textContent = 'Scan the pass';
   $('vxScanSub').textContent = 'Alone in the Port, scan the pass at your own Warehouse. The Port opens only for your phone, your Call and your Warehouse.';
@@ -733,11 +740,11 @@ function leavePort(){
 /* ---------- the Insurance swap, phone to phone through the clock ---------- */
 $('vxSwapOffer').addEventListener('click', () => {
   if (!VW || !VW.hand) { toast('You hold no In-Hand card to swap.'); return; }
-  const c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const c = Math.random().toString(36).slice(2, 8).toUpperCase();
   act('swapOffer', { code: c }, r => { if (r.ok) renderSwap(); });
 });
 $('vxSwapScan').addEventListener('click', () => {
-  camMode = 'swap'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true;
+  camMode = 'swap'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true; $('vxTypeBox').hidden = false;
   $('vxScanKick').textContent = 'Insurance swap'; $('vxScanT').textContent = 'Scan the swap code'; $('vxCam').textContent = 'Scan the swap code';
   $('vxScanSub').textContent = 'Only for a swap with Insurance, in the Chamber. Insurance may take only a Force Majeure from you.';
   show('vxScan'); startCam();
@@ -754,7 +761,7 @@ function renderSwap(){
       <div id="vxSwQ" style="background:#f3e3bd;border-radius:8px;padding:8px;width:min(62vw,230px)"></div>
       <p class="vx-sub" style="text-align:center;max-width:340px">The other Industrialist taps <b>Scan a swap code</b> and scans this. Your own card stays hidden: show it to them, or not, as you choose.</p>
       <button class="vx-btn ghost" id="vxSwX" style="max-width:340px">Cancel</button>`;
-    $('vxSwQ').innerHTML = J.qr('IE-SWAP:' + s.code);
+    $('vxSwQ').innerHTML = J.qr('IE-SWAP:' + s.code) + `<div style="text-align:center;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#2a1606;margin-top:4px">${esc(s.code)}</div>`;
     const sv = $('vxSwQ').querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; }
     $('vxSwX').onclick = () => act('swapCancel', {}, () => { b.classList.remove('on'); renderSwap.done = true; });
   } else if (s.role === 'ins') {
@@ -791,9 +798,9 @@ function swapGot(){
 }
 $('vxGotDone').addEventListener('click', () => { $('vxGot').classList.remove('on'); renderChamber(); show('vxCh'); });
 /* ---------- the Iron Pacts, after Year Ten: phone to phone ---------- */
-$('vxPactOffer').addEventListener('click', () => { J.wake(); const c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); act('pactOffer', { code: c }, r => { if (r.ok) renderPact(); }); });
+$('vxPactOffer').addEventListener('click', () => { J.wake(); const c = Math.random().toString(36).slice(2, 8).toUpperCase(); act('pactOffer', { code: c }, r => { if (r.ok) renderPact(); }); });
 $('vxPactScan').addEventListener('click', () => {
-  J.wake(); camMode = 'pact'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true;
+  J.wake(); camMode = 'pact'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true; $('vxTypeBox').hidden = false;
   $('vxScanKick').textContent = 'The Iron Pact'; $('vxScanT').textContent = 'Scan the pact code'; $('vxCam').textContent = 'Scan the pact code';
   $('vxScanSub').textContent = 'Your partner shows the pact code on their phone. One handshake each, and it binds.';
   show('vxScan'); startCam();
@@ -806,7 +813,7 @@ function renderPact(){
       <div id="vxPcQ" style="background:#f3e3bd;border-radius:8px;padding:8px;width:min(70vw,260px)"></div>
       <p class="vx-sub" style="text-align:center;max-width:340px">Your partner taps <b>Scan a pact code</b> and scans this. You both accept. One handshake each, and it binds: if either of you scores nothing, so do both.</p>
       <button class="vx-btn ghost" id="vxPcX" style="max-width:340px">Cancel</button>`;
-    $('vxPcQ').innerHTML = J.qr('IE-PACT:' + p.code); const sv = $('vxPcQ').querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; }
+    $('vxPcQ').innerHTML = J.qr('IE-PACT:' + p.code) + `<div style="text-align:center;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#2a1606;margin-top:4px">${esc(p.code)}</div>`; const sv = $('vxPcQ').querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; }
     $('vxPcX').onclick = () => act('pactCancel', {}, () => { renderPact.done = true; b.classList.remove('on'); hideAll(); });
   } else {
     b.innerHTML = `<div class="vx-kick">The Iron Pact</div><div class="vx-t" style="text-align:center">Shake hands</div>
@@ -965,7 +972,8 @@ J.onLive(() => askSoon());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && virtual()) askSoon(); });
 
 window.IEV = { onView, onState, onMsg, joinScreen, myCall, isOpen: () => on, _view: () => VW };
-if (J.vjoin && !seat() && J.hz) { store.set(gk('ie-vjoined'), true); setTimeout(() => { joinScreen(); sendOnce('vherald', { code: J.hz }); }, 300); }   // the Herald's code was scanned
+if (J.vjoin && !seat() && J.vj && !J.hz) setTimeout(joinScreen, 300);   // the test bench: scan in at once
+else if (J.vjoin && !seat() && J.hz) { store.set(gk('ie-vjoined'), true); setTimeout(() => { joinScreen(); sendOnce('vherald', { code: J.hz }); }, 300); }   // the Herald's code was scanned
 else if (J.vjoin && !seat() && store.get(gk('ie-vjoined'))) setTimeout(joinScreen, 300);   // reopened before the Port opened: back to the waiting screen
 window.IEVtestJoin = c => { stopCam(); joinSwap(c); };   // test hooks: a scanned swap or pact code
 window.IEVtestPact = c => { stopCam(); act('pactJoin', { code: c }, r => { if (r.ok) renderPact(); }); };

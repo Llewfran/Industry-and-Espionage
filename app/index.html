@@ -726,7 +726,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.50';
+const REV = '3.51';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1014,7 +1014,7 @@ function renderSetup(){
   $('fPin').style.display = physical() ? '' : 'none';
   $('setupSub').textContent = physical() ? 'Set by the Chairman before the Welcome.' : 'Set before the Welcome. No Chairman: the app keeps the cards.';
   $('sPin').textContent = S.pin ? 'Set ✓' : 'Not set'; $('sPin').classList.toggle('set', !!S.pin); $('bSetPin').textContent = S.pin ? 'Change' : 'Choose';
-  if (physical() && !S.pin && !$('oPin').classList.contains('on')) setTimeout(chairFirst, 200);
+  // the Chairman's PIN is asked when the clock is sealed (or with Choose), so the host can pick Physical or Virtual first
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;
@@ -1671,7 +1671,7 @@ function regShow(i, st){
     box.innerHTML = `<div class="rk">The Decade is closed</div><div class="rt" style="font-size:clamp(34px,4.6vw,64px)">The Port is closed</div>
       <div class="rs2">This Chamber Device has let go of the Decade: the players' phones and the Chairman's device have been told, and nothing of this game is kept here. You may close this page now.</div>
       <button class="ghost bye" id="bNewDecade">Set up a new Decade</button>`;
-    $('bNewDecade').onclick = () => { o.hidden = true; render(); setTimeout(chairFirst, 200); };
+    $('bNewDecade').onclick = () => { o.hidden = true; render(); };
     return; }
   o.hidden = false; o.classList.remove('torch'); keepAwake();
   let h = '';

@@ -40,10 +40,12 @@ h2 { font: 700 13px Georgia, serif; letter-spacing: .2em; text-transform: upperc
   <button class="main" id="bJoinAll" title="Every test phone opens the Port clock's join link and its own Order Pass">Join all phones</button>
   <label>Phones <select id="nPhones"></select></label>
   <label>Phone size <select id="zoom"><option value=".42">small</option><option value=".55" selected>medium</option><option value=".7">large</option></select></label>
+  <label title="Use the internet relay, so your own phone or iPad can join this test game by scanning the Port clock here"><input type="checkbox" id="net"> With real phones</label>
   <button id="bReset" title="Forget every test game, phone and Chairman's device in this browser">Reset everything</button>
   <span class="status" id="st"></span>
 </header>
 <main>
+  <p class="note"><b>Virtual play:</b> choose Virtual on the Port clock and seal it, press <b>Join all phones</b> (each test phone scans in), tap <b>Everyone is in</b> on the Port clock, then <b>Herald</b> on one phone. At a Call, the called phone offers its Warehouse numbers in place of the camera. Tick <b>With real phones</b> to let your own phone or iPad join too, by scanning the Port clock here (the test phones then use the internet relay). The Chairman's device is not used in virtual play.</p>
   <p class="note">Everything here runs inside this browser: the Port clock, the Chairman's device and the phones talk to each other directly, with no internet relay, and keep their own test data apart from any real game on this computer. <b>Start:</b> set up a Decade on the Port clock (choose the number of Industrialists), then press <b>Join all phones</b> and <b>Pair</b> on the Chairman's device. Each phone's buttons let you reload it, close and reopen it, switch its screen off, or show its Order Pass at the Iron Gate.</p>
   <div class="row">
     <div class="dev"><div class="hd"><span class="ttl">Port clock · Chamber Device</span><button data-a="reload" data-f="clock">Reload</button></div>
@@ -59,7 +61,10 @@ h2 { font: 700 13px Georgia, serif; letter-spacing: .2em; text-transform: upperc
 const $ = id => document.getElementById(id);
 const PASSES = IE.PASSES;   // the Herald is added on the Port clock (Add the Herald), by Warehouse number
 const CLOCK = { w: 1280, h: 800 }, CHAIR = { w: 430, h: 900 }, PHONE = { w: 390, h: 844 };
-const url = (path, bench, hash) => new URL(path, location.href).href.split('#')[0] + '?bench=' + bench + (hash ? '#' + hash : '');
+const NET = () => localStorage.getItem('bench-net') === '1';
+const url = (path, bench, hash) => new URL(path, location.href).href.split('#')[0] + '?bench=' + bench + (NET() ? '&net=1' : '') + (hash ? '#' + hash : '');
+const tok = () => localStorage.getItem('bench-port:ie-relay-token') || '';
+const virtual = () => (decade().play || 'physical') === 'virtual';
 let zoom = +$('zoom').value;
 
 function fit(screen, frame, size, z){
@@ -78,7 +83,8 @@ function pair(){ const S = decade(); if (!S.ckey) return say('Set up a Decade on
 function phoneCard(n){
   const d = document.createElement('div'); d.className = 'dev'; d.dataset.n = n;
   d.innerHTML = `<div class="hd"><span class="ttl">Phone ${n}</span>
-      <button data-a="join" title="Open the Port clock's join link with Order Pass ${n}">Join</button>
+      <button data-a="join" title="Physical: the Port clock's join link and Order Pass ${n}. Virtual: scan in (Join the Decade)">Join</button>
+      <button data-a="herald" title="Virtual: this phone scans the Herald's code on the Port clock">Herald</button>
       <button data-a="reload" title="The page reloads, as when the phone drops it while asleep">Reload</button>
       <button data-a="screen" title="Switch the screen off or on">Screen off</button>
       <button data-a="close" title="Close the app, then reopen it">Close app</button>
@@ -97,7 +103,14 @@ function drawPhones(){
 function frameOf(n){ return document.querySelector(`.dev[data-n="${n}"] iframe`); }
 function join(n){
   const S = decade(); if (!S.game) return say('Set up a Decade on the Port clock first: the phones need its join link.');
-  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + '&t=' + PASSES[n - 1]);
+  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + (tok() ? '&k=' + tok() : '') + (virtual() ? '&v=1&vj=1' : '&t=' + PASSES[n - 1]));
+}
+/* virtual play: the Herald scans the Herald's code shown on the Port clock (here: opens it in that phone) */
+function herald(n){
+  const S = decade(); if (!virtual()) return say('Herald by code is for virtual play. In physical play use Add the Herald on the Port clock.');
+  if (!S.vhcode) return say('First tap <b>Everyone is in</b> on the Port clock: then it shows the Herald’s code.');
+  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + (tok() ? '&k=' + tok() : '') + '&v=1&hz=' + S.vhcode);
+  say('Phone ' + n + ' scanned the Herald’s code.');
 }
 function screen(n, btn){
   const f = frameOf(n), sc = f.parentElement, off = !sc.classList.contains('dark');
@@ -129,6 +142,7 @@ document.addEventListener('click', e => {
   else if (a === 'reload' && b.dataset.f === 'chair') $('fChair').contentWindow.location.reload();
   else if (a === 'reload') frameOf(n).contentWindow.location.reload();
   else if (a === 'join') join(n);
+  else if (a === 'herald') herald(n);
   else if (a === 'screen') screen(n, b);
   else if (a === 'close') closeApp(n, b);
   else if (a === 'clear') clearPhone(n);
@@ -143,6 +157,10 @@ $('bReset').addEventListener('click', () => {
   Array.from($('phones').children).forEach(c => { const f = c.querySelector('iframe'); f.src = url('../join/', 'p' + c.dataset.n); });
   say('Everything reset.');
 });
+$('net').checked = NET();
+$('net').addEventListener('change', () => { localStorage.setItem('bench-net', $('net').checked ? '1' : '0');
+  $('fClock').src = url('../app/', 'port'); Array.from($('phones').children).forEach(c => { c.querySelector('iframe').src = url('../join/', 'p' + c.dataset.n); });
+  say($('net').checked ? 'Real phones: the Port clock and test phones now use the internet relay. Scan the Port clock here with your phone or iPad to join.' : 'Test phones only: everything stays inside this browser.'); });
 $('zoom').addEventListener('change', () => { zoom = +$('zoom').value; document.querySelectorAll('#phones .dev').forEach(d => { fit(d.querySelector('.screen'), d.querySelector('iframe'), PHONE, zoom); d.style.width = Math.round(PHONE.w * zoom) + 18 + 'px'; }); });
 $('nPhones').innerHTML = Array.from({ length: 5 }, (_, i) => `<option>${i + 6}</option>`).join('');
 $('nPhones').value = Math.min(10, Math.max(6, decade().players || 6));

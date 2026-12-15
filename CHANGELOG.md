@@ -4,6 +4,12 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.51 · Phones Rev 0.72 · Test Bench (15 Dec 2026): testing virtual play on one PC, with real phones too
+- **Test bench** (`/test/`) runs virtual play: *Join all phones* scans every test phone in; *Everyone is in* on the Port clock; a **Herald** button on each test phone stands for scanning the Herald's code. At a Call the test phone uses its "tap your Warehouse" buttons in place of the camera.
+- **With real phones** (tick box on the bench): the Port clock and the test phones talk over the internet relay, so your own phone or iPad can scan the Port clock on the bench and join the same game beside the test phones (`&net=1` in `shared/bench.js`).
+- **Codes you can type:** the swap and pact codes are now six letters, printed under their QR codes, and the scanning screen has *No camera? Type the code*.
+- **Game Setup:** the Chairman's PIN is no longer asked the moment the page opens; it is asked when a physical game is sealed (or with *Choose*), so the host can pick Physical or Virtual first.
+
 ## Phones Rev 0.71 (15 Dec 2026): the Insurance swap, as played at the table
 - **Ruling (designer, both kinds of play):** the Force Majeure must be shown to Insurance; Insurance need not show its own card (it may, as it chooses), and the other Industrialist decides whether to swap without seeing it. Everything before the swap is the players' own talk; the app does only the swap.
 - **Virtual:** Insurance's offer screen shows only the swap code and the five Force Majeure it may take (not its own card). After the scan, Insurance's phone shows the Force Majeure; the other phone shows only its own card ⇄ ?, and the clock no longer sends it Insurance's card at all. When both accept, each phone sees its new card whole, once, as it spins in; then it is hidden like any In-Hand card (hold SHOW).
