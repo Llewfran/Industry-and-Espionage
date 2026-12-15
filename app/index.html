@@ -249,6 +249,14 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 /* pin pad */
 .overlay{position:fixed;inset:0;background:rgba(10,5,2,.82);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
 .overlay.on{display:flex}
+.vhq{display:flex;gap:2vw;align-items:center;justify-content:center;margin:1.4vh auto 0;max-width:760px;padding:1.2vh 1.4vw;border:2px solid #d9b25f;border-radius:14px;background:rgba(90,54,16,.45)}
+.vhq[hidden]{display:none}
+.vhqr{width:min(22vh,190px);flex:0 0 auto;background:#f3e3bd;border-radius:10px;padding:8px}
+.vhqr svg{width:100%;height:auto;display:block}
+.vhq .vhk{font:700 13px Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:#f2d48a}
+.vhq p{margin:.5vh 0 0;font:italic clamp(15px,1.8vw,20px)/1.35 'Crimson Text',Georgia,serif;color:#e8d6ae;text-align:left}
+.vhq p b{font-style:normal;color:#f2d48a}
+.vhq .vhs{font-size:14px;color:#cdb37e}
 .vassist{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:1.2vh}
 .vassist span{font:700 13px Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:#cdb37e}
 .vassist b{min-width:2em;padding:2px 8px;border-radius:8px;background:#f2d48a;color:#2a1606;font:900 clamp(18px,2.4vw,28px) Cinzel,serif;text-align:center}
@@ -468,6 +476,7 @@ body.dial-gauge .steam{display:block}
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
+  <div class="vhq" id="vHq" hidden><div class="vhqr" id="vHqr"></div><div><div class="vhk">Herald only</div><p>Players: choose your Herald.<br><b>Herald: scan this code with your phone’s camera.</b></p><p class="vhs">To join, scan the other code above.</p></div></div>
   <div class="vassist" id="vAssist" hidden></div>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
   <button class="ghost" id="bLines" type="button" hidden style="min-height:44px;font-size:15px">The Production Lines</button>
@@ -597,7 +606,7 @@ body.dial-gauge .steam{display:block}
     <div class="pinsub">Everyone else, look away. Your phone becomes the Herald’s for the whole Decade.</div>
     <div class="keys hkeys" id="hKeys"></div>
     <div id="hQrBox" hidden style="text-align:center"><div id="hQr" style="width:min(46vh,320px);margin:10px auto;background:#f3e3bd;border-radius:10px;padding:10px"></div>
-      <div class="pinsub">On the Herald’s phone: <b>I am the Herald</b>, then scan this code.</div></div>
+      <div class="pinsub">Herald: scan this code with your phone’s camera.</div></div>
     <div class="pinsub" id="hErr" style="min-height:1.4em;color:#e8a080"></div>
     <div class="row"><button class="ghost" id="hCancel">Cancel</button></div>
   </div>
@@ -715,7 +724,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.46';
+const REV = '3.47';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1048,14 +1057,19 @@ function renderHeraldCue(){
    (the number of Warehouses is the number joined, 6 to 10), and every phone flies over the Port at once. Each player then chooses,
    once, Activate Assistant or No Assistance; this screen shows the numbers that chose the Assistant. Then the Herald starts Year One. */
 const vJoined = () => Object.keys(S.vjoin || {}).length;
+/* the Herald's code is a link: scanned with the phone's own camera, it opens the game on that phone, which becomes the Herald's */
+const heraldUrl = () => joinUrl() + '&hz=' + S.vhcode;
 function renderVStart(){
   const hd = heraldDev(), dealt = !!S.vdeal, n = vJoined();
   const asked = Object.keys(S.vassist || {}), on = asked.filter(k => S.vassist[k]).map(Number).sort((a, b) => a - b);
   $('lCueT').textContent = !hd ? 'The Herald' : dealt ? 'The Port is open' : 'The Herald is ready';
-  $('lCueText').textContent = !hd ? (n ? 'Choose your Herald, then tap Add the Herald: the Herald scans the code with their phone.' : 'Scan the code with your phone’s camera to join. Then choose your Herald.')
+  $('lCueText').textContent = !hd ? (n ? 'Choose your Herald. The Herald scans the Herald’s code below with their phone’s camera.' : 'Scan the code with your phone’s camera to join. Then choose your Herald.')
     : !dealt ? 'The Herald reads the Welcome from their phone, then opens the Port: every phone is given its Warehouse.' + (n < 6 ? ' At least six must join first.' : '')
     : 'Assistance chosen by ' + asked.length + ' of ' + S.players + '. ' + (on.length ? 'The Assistant serves Warehouse' + (on.length > 1 ? 's ' : ' ') + on.join(', ') + '.' : 'No Assistant yet.') + ' Then the Herald starts Year One.';
-  $('bAddHerald').hidden = !!hd || dealt || !n;
+  $('bAddHerald').hidden = true;
+  const showQ = !hd && !dealt && n > 0; $('vHq').hidden = !showQ;
+  if (showQ) { if (!S.vhcode) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); }
+    const u = heraldUrl(); if ($('vHqr').dataset.u !== u) { $('vHqr').innerHTML = IE.QR.svg(u, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('vHqr').dataset.u = u; } }
   const va = $('vAssist'); if (va) { va.hidden = !dealt; va.innerHTML = '<span>Assistant</span>' + (on.length ? on.map(k => `<b>${k}</b>`).join('') : '<i>none</i>'); }
 }
 function vJoin(m){
@@ -1070,7 +1084,8 @@ function vJoin(m){
 function vHerald(m){
   const reply = (ok, why) => LINK.send({ t: 'vherald-r', dev: m.dev, nonce: m.nonce, ok, why });
   if (S.play !== 'virtual' || !S.vhcode || String(m.code) !== S.vhcode) return reply(false, 'code');
-  S.vjoin = S.vjoin || {}; if (!S.vjoin[m.dev] && !Object.values(S.seats).some(x => x.dev === m.dev)) return reply(false, 'notjoined');
+  S.vjoin = S.vjoin || {};
+  if (!S.vjoin[m.dev] && !Object.values(S.seats).some(x => x.dev === m.dev)) { if (S.vdeal || vJoined() >= 10) return reply(false, 'notjoined'); S.vjoin[m.dev] = Date.now(); }
   const was = heraldDev(); S.vhdev = m.dev; S.vhcode = ''; save();
   if (was && was !== m.dev) LINK.send({ t: 'unherald', dev: was });
   LINK.send({ t: 'heraldok', dev: m.dev }); reply(true);
@@ -1104,7 +1119,7 @@ function heraldPad(){
   $('hKeys').hidden = v; $('hQrBox').hidden = !v;
   $('oHerald').querySelector('.t').textContent = v ? 'Herald: scan this code' : 'Herald: your Warehouse number';
   $('oHerald').querySelector('.pinsub').textContent = v ? 'The players have chosen their Herald. Their phone becomes the Herald’s for the whole Decade.' : 'Everyone else, look away. Your phone becomes the Herald’s for the whole Decade.';
-  if (v) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); $('hQr').innerHTML = IE.QR.svg('IE-HERALD:' + S.vhcode, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('oHerald').classList.add('on'); return; }
+  if (v) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); $('hQr').innerHTML = IE.QR.svg(heraldUrl(), { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('oHerald').classList.add('on'); return; }
   $('hKeys').innerHTML = Array.from({ length: S.players }, (_, i) => `<button class="brass" data-s="${i + 1}">${i + 1}</button>`).join('');
   $('oHerald').classList.add('on');
 }

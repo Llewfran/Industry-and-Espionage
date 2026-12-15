@@ -148,7 +148,7 @@ root.innerHTML = `
       <button class="vx-btn" id="vxHRead">Read the Welcome</button>
       <button class="vx-btn red" id="vxHOpen" style="margin-top:10px">Open the Port</button>
     </div>
-    <button class="vx-btn ghost" id="vxHScan">I am the Herald: scan the Herald’s code</button>
+    <button class="vx-btn ghost" id="vxHScan" hidden>Scan the Herald’s code</button>
     <p class="vx-hint" style="text-align:center" id="vxJoinHint">Wait in the Chamber. Your phone will fly you over the Port and show you your number.</p>
   </div>
 </section>
@@ -772,8 +772,7 @@ function joinScreen(){
 function renderJoin(){
   const s = ST() || {}, h = isHeraldPre(), read = J.hRead().includes('welcome'), n = s.vjoined || 0;
   $('vxJoinN').textContent = n || '–';
-  $('vxHPanel').hidden = !h; $('vxHScan').hidden = h;
-  $('vxHScan').textContent = s.hdev ? 'Move the Herald to this phone: scan the Herald’s code' : 'I am the Herald: scan the Herald’s code';
+  $('vxHPanel').hidden = !h; $('vxHScan').hidden = true;   // the Herald scans the code on the Port clock with the phone's own camera
   $('vxHRead').textContent = read ? 'Read the Welcome again' : 'Read the Welcome';
   $('vxHOpen').disabled = !read || n < 6;
   $('vxHHint').textContent = !read ? 'Read the Welcome aloud to the Chamber first.' : n < 6 ? 'At least six Initiates must join before the Port can open (' + n + ' so far).' : 'When everyone has joined, open the Port: every phone is given its Warehouse at once, and the Decade’s number of Warehouses is the number who joined.';
@@ -800,7 +799,7 @@ function vStart(s){
 function onMsg(m){
   if (waits[m.t.replace(/-r$/, '')] === m.nonce) delete waits[m.t.replace(/-r$/, '')];
   if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'Ten Initiates have joined: the Chamber is full.' : 'The Port clock refused.');
-  if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald.' : m.why === 'notjoined' ? 'Join the Decade first.' : 'That Herald’s code has expired: ask for it again.');
+  if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald. Read the Welcome to the Chamber.' : m.why === 'notjoined' ? 'The Port is already open.' : 'That Herald’s code has expired: scan the one on the Port clock now.');
   if (m.t === 'hdeal-r') { if (m.ok) toast('The Port is open.'); else { toast(m.why === 'few' ? 'At least six Initiates must join first.' : 'The Port clock refused.'); renderJoin(); } }
   if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you.' : 'No Assistance: you play on your own.'); J.heraldCue(); }
   if (scr === 'vxJoin') renderJoin();
@@ -878,7 +877,8 @@ J.onLive(() => askSoon());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && virtual()) askSoon(); });
 
 window.IEV = { onView, onState, onMsg, joinScreen, myCall, isOpen: () => on, _view: () => VW };
-if (J.vjoin && !seat() && store.get(gk('ie-vjoined'))) setTimeout(joinScreen, 300);   // reopened before the Port opened: back to the waiting screen
+if (J.vjoin && !seat() && J.hz) { store.set(gk('ie-vjoined'), true); setTimeout(() => { joinScreen(); sendOnce('vherald', { code: J.hz }); }, 300); }   // the Herald's code was scanned
+else if (J.vjoin && !seat() && store.get(gk('ie-vjoined'))) setTimeout(joinScreen, 300);   // reopened before the Port opened: back to the waiting screen
 window.IEVtestJoin = c => { stopCam(); joinSwap(c); };   // test hooks: a scanned swap or pact code
 window.IEVtestPact = c => { stopCam(); act('pactJoin', { code: c }, r => { if (r.ok) renderPact(); }); };
 })();

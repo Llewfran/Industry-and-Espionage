@@ -4,6 +4,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.47 · Phones Rev 0.66 (15 Dec 2026): the Herald scans the clock's code, nothing to tap
+- Virtual play: once anyone has joined, the Port clock itself shows a **Herald only** QR code: "Players: choose your Herald. Herald: scan this code with your phone's camera." No *Add the Herald* to tap, and nothing to choose on the Herald's phone: the code is a link, and the phone that opens it becomes the Herald's (joining it too, if it had not joined). *Reload the Herald* shows a fresh code.
+- One tab per phone: when scanning a code opens the game in a new tab, the older tab stands down.
+
 ## Year Clock 3.46 · Phones Rev 0.65 (15 Dec 2026): the start of a virtual evening
 The designer's order, built:
 1. **The host sets up** the Port clock on the TV or a large screen (Virtual).
