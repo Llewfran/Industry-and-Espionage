@@ -4,6 +4,18 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.49 · Phones Rev 0.68 (15 Dec 2026): the Assistant (virtual play)
+- **Who:** the players who chose *Activate Assistant* at the start. The Port clock reports them: "Warehouses 1, 5, 7 have requested assistance" (and *Assistance requested* with their numbers).
+- **Where:** an **Assistant** button on their phone (on the watch screen, and in the Port's top bar). Each tap asks the Port clock, which knows every card, and shows its guidance, most pressing first: *Urgent* (red), *Take care*, *Well done* (green), *Advice*, *Note*.
+- **What it says** (`shared/assistant.js`):
+  - The Essentials still missing ("You urgently require Currency and Literacy"), and from Year Five or Nine the warnings ("you MUST still get … or Banking will score nothing"); or "Well done: you hold every Essential. Now focus on gathering more Gold: 3 points each."
+  - Where to look: "Negotiate with the other Industrialists, and look out for cards from the Argent Peaks and the Ember Wastes"; whether what you need is held by others (bargain), still in the deck, or gone from the game.
+  - The Trade Block: "Your Trade Block partner, Fashion, is in play and can be found in the Chamber. Enquire discreetly…", or that it is not in play.
+  - Its own advice for Newspapers (Literacy steps), the Industrial Wonder, the Philanthropist (cards held, stay hidden), Insurance, the Pawnbroker and the Detective Agency.
+  - The In-Hand card (keep it, offer it, ship that War on, play that Theft) and Force Majeure stuck in the Warehouse; a spied-on Warehouse.
+  - The year: prepare for the Production Line (Years Three and Four), lay five (Five), the last year of the conveyors (Nine), Year Ten, the Iron Pact.
+- It never names another Warehouse or says who holds what. Before a player's first Warehouse opening it says only how to begin (the Industry is met inside the Warehouse).
+
 ## Year Clock 3.48 · Phones Rev 0.67 (15 Dec 2026): the virtual start, simplified
 1. **Everyone scans in** with the Port clock's code. The clock counts them; when all are in, the host taps **Everyone is in** (at least six).
 2. The joining code goes; the clock asks the players to **choose their Herald** and shows **the Herald's code**, which the Herald scans with their phone's camera.

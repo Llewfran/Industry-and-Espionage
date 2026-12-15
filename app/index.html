@@ -721,11 +721,12 @@ body.dial-gauge .steam{display:block}
 <script src="../shared/awake.js"></script>
 <script src="../shared/vgame.js?v=2"></script>
 <script src="../shared/score.js"></script>
+<script src="../shared/assistant.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.48';
+const REV = '3.49';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1069,13 +1070,13 @@ function renderVStart(){
   $('lCueText').textContent = step === 1 ? 'Everyone scans the code with their phone’s camera. When all are in, tap Everyone is in.'
     : step === 2 ? 'Players: choose your Herald. Herald: scan the code below with your phone’s camera.'
     : step === 3 ? 'The Herald reads the Welcome from their phone, then starts the game.'
-    : (on.length ? 'The Assistant serves Warehouse' + (on.length > 1 ? 's ' : ' ') + on.join(', ') + '. ' : '') + 'The Herald starts Year One.';
+    : (on.length ? (on.length > 1 ? 'Warehouses ' + on.join(', ') + ' have' : 'Warehouse ' + on[0] + ' has') + ' requested assistance. ' : '') + 'The Herald starts Year One.';
   $('bAddHerald').hidden = true;
   $('bVAll').hidden = step !== 1; $('bVAll').disabled = n < 6; $('bVAll').textContent = n < 6 ? 'At least six must scan in (' + n + ')' : 'Everyone is in: choose the Herald';
   const showQ = step === 2; $('vHq').hidden = !showQ;
   if (showQ) { if (!S.vhcode) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); }
     const u = heraldUrl(); if ($('vHqr').dataset.u !== u) { $('vHqr').innerHTML = IE.QR.svg(u, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('vHqr').dataset.u = u; } }
-  const va = $('vAssist'); if (va) { va.hidden = !dealt; va.innerHTML = '<span>Assistant</span>' + (on.length ? on.map(k => `<b>${k}</b>`).join('') : '<i>none</i>'); }
+  const va = $('vAssist'); if (va) { va.hidden = !dealt; va.innerHTML = '<span>Assistance requested</span>' + (on.length ? on.map(k => `<b>${k}</b>`).join('') : '<i>none yet</i>'); }
 }
 $('bVAll').addEventListener('click', () => { audio(); if (vJoined() < 6) return; S.vhstep = true; save(); render(); });
 function vJoin(m){
@@ -1319,6 +1320,9 @@ function vMsg(m){
   if (!st || st.dev !== m.dev) return;
   if (!S.vg) { LINK.send({ t: 'vv', seat, dev: m.dev, nonce: m.nonce, none: true }); return; }
   if (m.t === 'vq') { vSend(seat, { nonce: m.nonce }); return; }
+  if (m.op === 'assist') {   // the Assistant's guidance, for a Warehouse that chose it at the start
+    const ok = !!(S.vassist || {})[seat] && window.IEAssistant;
+    vSend(seat, { nonce: m.nonce, r: ok ? { ok: true, advice: IEAssistant.advise(S.vg, seat, window.IEScore) } : { ok: false, why: 'noassist' } }); return; }
   S.vlast = S.vlast || {};
   const last = S.vlast[seat];
   if (last && last.n === m.nonce) { vSend(seat, { nonce: m.nonce, r: last.r }); return; }   // the same action sent again: answer, do not repeat it

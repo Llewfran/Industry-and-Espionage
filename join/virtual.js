@@ -129,6 +129,12 @@ const css = `
   #vx #vxNotes > .vx-pad:last-child{grid-column:2;grid-row:4}
 }
 #hMsg,#notice{z-index:95 !important}   /* the Herald's message and notices sit above these screens */
+#vx .vx-adv{border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid #6b4517;background:rgba(74,42,12,.35);font:600 17px/1.4 "Crimson Text",Georgia,serif;color:#efe0bd}
+#vx .vx-adv b{display:block;font:700 11px Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;margin-bottom:3px}
+#vx .vx-adv.urgent{border:2px solid #e0533f;background:#5a120b;color:#ffe0d6}#vx .vx-adv.urgent b{color:#ff9a86}
+#vx .vx-adv.warn{border-color:#d9b25f;background:rgba(120,80,20,.45)}#vx .vx-adv.warn b{color:#f2d48a}
+#vx .vx-adv.good{border-color:#6f9a5a;background:rgba(40,80,30,.45)}#vx .vx-adv.good b{color:#b8e0a0}
+#vx .vx-adv.tip b,#vx .vx-adv.info b{color:#cdb37e}
 #vxPanel{width:min(100%,420px);margin:6px auto 2px;border:1px solid #6b4517;border-radius:14px;padding:10px 12px;background:rgba(74,42,12,.3);display:flex;gap:12px;align-items:center}
 #vxPanel[hidden]{display:none}
 #vxPanel .vx-pbtns{flex:1;display:flex;flex-direction:column;gap:6px}
@@ -184,7 +190,7 @@ root.innerHTML = `
   </div>
 </section>
 <section class="vx-scr" id="vxPort">
-  <div class="vx-bar"><div class="ph" id="vxPh">Ship Through</div><button class="vx-btn ghost" id="vxNotes2" style="width:auto;min-height:36px;padding:4px 10px;font-size:13px">Notes</button><div class="tm" id="vxTime">2:00</div></div>
+  <div class="vx-bar"><div class="ph" id="vxPh">Ship Through</div><button class="vx-btn ghost" id="vxAsk2" hidden style="width:auto;min-height:36px;padding:4px 10px;font-size:13px">Assistant</button><button class="vx-btn ghost" id="vxNotes2" style="width:auto;min-height:36px;padding:4px 10px;font-size:13px">Notes</button><div class="tm" id="vxTime">2:00</div></div>
   <div class="vx-prog"><i id="vxProg" style="width:100%"></i></div>
   <div id="vxLand" style="display:flex;flex-direction:column;flex:1;min-height:0">
     <div class="vx-nav" id="vxNav"></div>
@@ -222,9 +228,15 @@ root.innerHTML = `
 <div class="vx-full" id="vxSpyBox"><div class="vx-kick">Espionage</div><div class="vx-t" id="vxSpyT"></div><div class="vx-cards" id="vxSpyCards" style="flex-wrap:wrap;justify-content:center;max-width:94vw"></div><p class="vx-sub" id="vxSpyTime"></p><button class="vx-btn ghost" id="vxSpyDone" style="max-width:340px">Done</button></div>
 <div class="vx-full" id="vxSwapBox"></div>
 <div class="vx-full" id="vxPactBox"></div>
+<div class="vx-full" id="vxAdvice" style="justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 18px)">
+  <div class="vx-kick">For your eyes only</div><div class="vx-t" style="text-align:center">The Assistant</div>
+  <div id="vxAdvList" style="width:100%;max-width:440px"></div>
+  <div class="vx-row" style="width:100%;max-width:440px"><button class="vx-btn ghost" id="vxAdvAgain">Ask again</button><button class="vx-btn" id="vxAdvClose">Close</button></div>
+</div>
 <div class="vx-full" id="vxAssist">
   <div class="vx-kick">One choice, once</div><div class="vx-t" style="text-align:center">The Assistant</div>
-  <p class="vx-sub" style="text-align:center;max-width:340px">The Assistant helps you through the Decade on your phone. Choose now: you cannot change your mind later. The Port clock shows the Warehouse numbers that chose it.</p>
+  <p class="vx-sub" style="text-align:center;max-width:340px">For new or less practised Industrialists. The Port knows every card, so whenever you ask, the Assistant tells you what you still need, where to look for it, what you must not miss and what the year asks of you. It never tells you who holds what.</p>
+  <p class="vx-hint" style="text-align:center;max-width:340px">Choose now: you cannot change your mind later. The Port clock shows the Warehouse numbers that request assistance.</p>
   <button class="vx-btn" id="vxAsOn" style="max-width:340px">Activate Assistant</button>
   <button class="vx-btn ghost" id="vxAsOff" style="max-width:340px">No Assistance</button>
 </div>
@@ -235,6 +247,7 @@ document.body.appendChild(root);
 /* the panel on the watch screen */
 const panel = document.createElement('div'); panel.id = 'vxPanel'; panel.hidden = true;
 panel.innerHTML = `<div id="vxMini"></div><div class="vx-pbtns"><button class="btn" id="vxOpenHand">Your In-Hand card</button><button class="btn ghost" id="vxOpenNotes">Note Pad</button>
+  <button class="btn" id="vxAsk" hidden>Assistant</button>
   <button class="btn" id="vxPactOffer" hidden>Offer an Iron Pact</button><button class="btn ghost" id="vxPactScan" hidden>Scan a pact code</button></div>`;
 (() => { const f = $('wFacts'); if (f && f.parentNode) f.parentNode.insertBefore(panel, f.nextSibling); })();
 
@@ -273,7 +286,7 @@ const setStep = st => store.set(gk('ie-vcall'), { key: callKey(), step: st });
 try { const v = store.get(gk('ie-vview')); if (v) VW = V.unpack(v); } catch (e) {}
 
 function show(id){ scr = id; root.querySelectorAll('.vx-scr').forEach(s => { if (s.id !== 'vxNotes') s.classList.toggle('on', s.id === id); }); root.classList.add('on'); on = true; }
-function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
+function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist', 'vxAdvice'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
 let tT; function toast(t){ $('vxToast').textContent = t; $('vxToast').classList.add('on'); clearTimeout(tT); tT = setTimeout(() => $('vxToast').classList.remove('on'), 2800); }
 function sheet(html){ $('vxSheetIn').innerHTML = html; $('vxSheet').classList.add('on'); }
 function closeSheet(){ $('vxSheet').classList.remove('on'); }
@@ -337,7 +350,8 @@ function renderPanel(){
   const mini = $('vxMini'); mini.innerHTML = '';
   mini.appendChild(cardEl(VW && VW.hand, { w: 54, show: { s: false, r: false, d: false } }));
   if (!(VW && VW.hand)) mini.firstChild.innerHTML = '<div class="mask" style="font-size:12px;letter-spacing:.1em">NONE</div>';
-  const over = !!(VW && VW.over);
+  const over = !!(VW && VW.over), assisted = store.get(gk('ie-vassist')) === 'on';
+  $('vxAsk').hidden = !assisted; $('vxAsk2').hidden = !assisted;
   $('vxPactOffer').hidden = $('vxPactScan').hidden = !over || !!VW.pacted;
   $('vxOpenHand').hidden = over;
   if (over && VW.pacted) { $('vxMini').innerHTML = '<div class="vx-kick" style="max-width:90px;text-align:center">Iron Pact made</div>'; }
@@ -798,9 +812,24 @@ function onMsg(m){
   if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'Ten Initiates have joined: the Chamber is full.' : 'The Port clock refused.');
   if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald. Read the Welcome to the Chamber.' : m.why === 'notjoined' ? 'The Port is already open.' : 'That Herald’s code has expired: scan the one on the Port clock now.');
   if (m.t === 'hdeal-r') { if (m.ok) toast('The game has begun.'); else { toast(m.why === 'few' ? 'At least six must scan in first.' : 'The Port clock refused.'); renderJoin(); } }
-  if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you.' : 'No Assistance: you play on your own.'); J.heraldCue(); }
+  if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you: tap Assistant whenever you want guidance.' : 'No Assistance: you play on your own.'); renderPanel(); J.heraldCue(); }
   if (scr === 'vxJoin') renderJoin();
 }
+/* the Assistant's guidance, worked out by the Port clock, which knows every card */
+const ADV_K = { urgent: 'Urgent', warn: 'Take care', good: 'Well done', tip: 'Advice', info: 'Note' };
+function askAdvice(){
+  J.wake();
+  $('vxAdvList').innerHTML = '<p class="vx-hint" style="text-align:center">The Assistant is thinking…</p>';
+  $('vxAdvice').classList.add('on'); root.classList.add('on'); on = true;
+  act('assist', {}, r => {
+    if (!r.ok) { $('vxAdvList').innerHTML = '<p class="vx-hint" style="text-align:center">' + (r.why === 'noassist' ? 'This Warehouse did not request assistance.' : 'No answer from the Port clock.') + '</p>'; return; }
+    $('vxAdvList').innerHTML = (r.advice || []).map(a => `<div class="vx-adv ${a.k}"><b>${ADV_K[a.k] || ''}</b>${esc(a.t)}</div>`).join('') || '<p class="vx-hint">Nothing to add.</p>';
+  });
+}
+$('vxAsk').addEventListener('click', askAdvice); $('vxAsk2').addEventListener('click', askAdvice);
+$('vxAdvAgain').addEventListener('click', askAdvice);
+$('vxAdvClose').addEventListener('click', () => { $('vxAdvice').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } });
+
 /* after the fly-over and the name: one choice, once */
 function askAssist(){
   if (!J.vjoin || !seat() || store.get(gk('ie-vassist')) || $('vxAssist').classList.contains('on')) return;
