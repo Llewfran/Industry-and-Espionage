@@ -5,6 +5,17 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
 
+
+## Phones 0.76 · 15 Dec 2026: recorded reminders
+
+- **Your Call is next:** two toots of the deep factory horn.
+- **Thirty seconds:** three quick factory whistles.
+- **Leave Ironreach:** a deep cinematic boom.
+- **Your title after Year One:** the Gold Star flourish.
+- **The Herald's messages:** keep the chime made in code.
+
+Each recording plays once, with the vibration as before. The chime is the fallback if a recording has not loaded.
+
 ## 3.55 · 15 Dec 2026: the Register to Da Vinci
 
 - **Formal Register:** now played to *Da Vinci* (0:59). The scores roll up until 0:41, the Brass Torch is lit at 0:43 on the music's section change, and the farewell comes at 0:51.

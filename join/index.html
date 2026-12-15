@@ -407,7 +407,7 @@ function fanfare(){
 }
 const clunk = () => { tone('sine', 85, 0, .5, .35, 2); tone('triangle', 55, 0, .6, .25, 2); noise(0, .5, .07, 500, .7); };
 /* the fly-over: Take the Crown (shared/sfx/flyover.mp3), its big hit at 9.5 s as the roof and number appear; else the sounds made in code */
-if (window.IESfx) IESfx.load(['flyover', 'ship-clank']);
+if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty', 'leave', 'title']);
 const FLY_HIT = 9.5;
 const flySound = () => { const off = FLY.on ? (performance.now() - FLY.t0)/1000 : 0;
   if (window.IESfx && IESfx.play(ac(), 'flyover', 0, .9, off)) { FLY.rec = true; return; }
@@ -419,7 +419,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.75';
+const REV = '0.76';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -894,7 +894,10 @@ function showAlarm(kind, quiet){
   $('alarm').dataset.kind = kind; $('alarm').className = 'alarm' + (a.cls ? ' ' + a.cls : '');
   $('aKick').textContent = a.kick; $('aTitle').innerHTML = a.title; $('aText').textContent = a.text; $('bAlarm').textContent = a.btn;
   $('aTimer').hidden = !a.timer; $('alarm').hidden = false;
-  if (kind === 'title') fanfare(); else if (!quiet) { softChime(false); setTimeout(() => softChime(false), 2600); }
+  // recorded reminders (designer's picks, 15 Dec): two deep toots, three whistles, a deep boom, the Gold Star flourish; else the chime made in code
+  const REC = { next: 'call-next', thirty: 'thirty', out: 'leave', title: 'title' }[kind];
+  const recd = REC && (kind === 'title' || !quiet) && window.IESfx && IESfx.play(ac(), REC, 0, 1);
+  if (recd) {} else if (kind === 'title') fanfare(); else if (!quiet) { softChime(false); setTimeout(() => softChime(false), 2600); }
   if (!quiet) try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
   clearTimeout(alarmTimer); if (a.auto) alarmTimer = setTimeout(() => $('alarm').hidden = true, a.auto*1000);
 }
