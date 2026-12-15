@@ -49,6 +49,8 @@
 
   function gateSound(a, t0) {
     const t = t0 == null ? a.currentTime + 0.05 : t0;
+    // the recorded gate (latch, iron bolt, heavy door: shared/sfx/iron-gate.mp3), laid on the same timing; else the one made in code
+    if (root.IESfx && root.IESfx.play(a, 'iron-gate', Math.max(0, t - a.currentTime), 1)) return 4.6;
     const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.2;
     const master = a.createGain(); master.gain.value = 1.1; comp.connect(master); master.connect(a.destination);
     const out = a.createGain(), dry = a.createGain(), wet = a.createGain(), rv = room(a);
@@ -78,4 +80,5 @@
   }
 
   root.gateSound = gateSound;
+  if (root.IESfx) root.IESfx.load('iron-gate');
 })(window);

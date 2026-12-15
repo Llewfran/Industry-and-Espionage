@@ -4,6 +4,21 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## 3.54 · Phones 0.75 · 15 Dec 2026: recorded sounds
+
+The designer's picks from the new sound library (sources in `shared/sfx/CREDITS.md`):
+
+- **The Port opens (every Call):** the deep factory horn, on both dials.
+- **End of every year:** the low brass horn, the same for all ten years.
+- **Fly-over:** cut to 10 seconds, played to *Take the Crown*. The big hit lands at 9.5 s as the roof and number appear. If the sound is started late with the speaker button, it joins the music at the right point.
+- **Iron Gate (phones):** a real latch, iron bolt and heavy creaking door, timed to the animation.
+- **Decade in Review:** now played to *Industrial* (1:41). The whole Review is retimed to the music.
+- **Brass Torch:** *Take the Crown* in full.
+- **Card shipped or dispatched (virtual phones):** a machine clank.
+- **Formal Register:** music unchanged, now played at the same loudness as the rest.
+
+`shared/sfx.js` loads and plays the recordings. If one has not loaded, the sound made in code plays as before. The phones keep the Iron Gate, fly-over and clank for offline play (service worker v58).
+
 ## Year Clock 3.53 · Phones Rev 0.74 (15 Dec 2026): the end of a virtual Decade, checked
 - Tested end to end: *Close the Pacts · begin the Great Reveal* → the Decade in Review (about 2 minutes, Iron Pacts chained, failed Essentials stamped, the Detective's names, Force Majeure left in the Warehouses, confessions in the Port Gazette) → it holds → *Begin the Register* (no PIN in virtual play) → the Formal Register and the Brass Torch → the farewell → *Close the Port* (no PIN) → every phone is told and lets go of its Warehouse. The same screens and music as physical play.
 - Virtual wording: the hold says "Tap Begin the Register when the Chamber is ready"; the farewell and the phones no longer mention taking back an Order Pass; the closed screen says every phone has been told (no Chairman's device).

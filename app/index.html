@@ -675,7 +675,7 @@ body.dial-gauge .steam{display:block}
     <div id="rgBye"><b>Thank you, Industrialists of Brasshaven</b>The Brass Torch has found its keeper. Until the next Decade.</div></div>
   <div id="rvTap"><button class="brass" id="bRvTap" style="font-size:22px;padding:18px 34px">Tap to start the music</button></div>
 </div></div>
-<audio id="mFin" src="music/review-finale.mp3" preload="auto"></audio>
+<audio id="mFin" src="music/review-industrial.mp3" preload="auto"></audio>
 <audio id="mFan" src="music/register-fanfare.mp3" preload="auto"></audio>
 
 <!-- CHAIRMAN'S DEVICE -->
@@ -719,6 +719,7 @@ body.dial-gauge .steam{display:block}
 
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
+<script src="../shared/sfx.js?v=1"></script>
 <script src="../shared/vgame.js?v=3"></script>
 <script src="../shared/score.js"></script>
 <script src="../shared/assistant.js?v=3"></script>
@@ -726,8 +727,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.53';
-const REV_DATE = '14 Dec 2026';
+const REV = '3.54';
+const REV_DATE = '15 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
@@ -797,7 +798,15 @@ function steamWhistle(at, dur, vol){
   n.connect(hp); hp.connect(ng); ng.connect(master); n.start(t); n.stop(t+dur);
 }
 let blowT = null;
+/* recorded sounds (shared/sfx, chosen by the designer 15 Dec): the deep factory horn when the Port opens,
+   the low brass horn at the end of every year, Take the Crown for the Brass Torch; else the sounds made in code */
+if (window.IESfx) IESfx.load(['port-horn', 'year-horn', 'torch']);
+const rec = (n, vol) => !!(window.IESfx && IESfx.play(audio(), n, 0, vol));
 function gateSound(){
+  if (rec('port-horn', 1)) {
+    if (S.dial === 'gauge') { const r = document.getElementById('sRun'); r.classList.add('blow'); clearTimeout(blowT); blowT = setTimeout(()=>r.classList.remove('blow'), 5600); }
+    return;
+  }
   if (S.dial === 'gauge') {
     clank(0,.45); steamWhistle(.15, 5, 1.3);
     const r = document.getElementById('sRun'); r.classList.add('blow'); clearTimeout(blowT);
@@ -822,7 +831,7 @@ function steamToot(at, dur, vol){
   const n = ac.createBufferSource(); n.buffer = buf; const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 3200; hp.Q.value = .8;
   const ng = ac.createGain(); ng.gain.value = .18; n.connect(hp); hp.connect(ng); ng.connect(master); n.start(t); n.stop(t + dur);
 }
-function yearEndTone(){ clank(0, .9); steamToot(.25, .5, 1.1); steamToot(.95, .75, 1.1); }
+function yearEndTone(){ if (rec('year-horn', 1)) return; clank(0, .9); steamToot(.25, .5, 1.1); steamToot(.95, .75, 1.1); }
 const yearTone = () => { [0,.5,1,1.5].forEach((d,i)=>bell([392,523,659,784][i],d,2.4,.5)); };
 
 /* ---------- wake lock ---------- */
@@ -1686,7 +1695,7 @@ function regShow(i, st){
       <div class="score" id="regScore">0<small>${st.pact ? 'shared by the Iron Pact' : st.w[0].failed ? 'Essentials missing' : 'points'}</small></div>`;
     setTimeout(() => { const sEl = $('regScore'); if (!sEl) return; const small = sEl.querySelector('small').outerHTML;
       const num = document.createElement('span'); sEl.textContent = ''; sEl.appendChild(num); sEl.insertAdjacentHTML('beforeend', small);
-      countUp(num, score, () => { if (st.k === 'torch') { fanfare(); setTimeout(gateSound, 2600); } else clank(0, .8); }); }, (delay + n*.18 + .4)*1000);
+      countUp(num, score, () => { if (st.k === 'torch') { if (!rec('torch', .9)) { fanfare(); setTimeout(gateSound, 2600); } } else clank(0, .8); }); }, (delay + n*.18 + .4)*1000);
     if (st.k === 'torch') { o.classList.add('torch'); h += '<div class="sparks">' + Array.from({length: 24}, (_, k) => `<i style="left:${5 + k*3.9}%;bottom:0;--dx:${(k%5 - 2)*30}px;animation-delay:${(k*.37)%2.4}s"></i>`).join('') + '</div>'; }
   }
   box.innerHTML = h; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
@@ -1853,7 +1862,7 @@ function render(deal){
   }
 }
 /* ---------- the Decade in Review and the Formal Register (v1.11) ----------
-   The Chairman's device sends the whole Decade in small parts; the Review runs to "Steampunk Winners Finale" (2:00)
+   The Chairman's device sends the whole Decade in small parts; the Review runs to "Industrial" (1:41)
    and holds; the Register runs to "Steampunk Winner Fanfare" (1:07): the last two at 0:35, the winner at 0:40,
    second place's score at 0:50, thanks from 0:58. The music plays exactly as made: the screen follows it. */
 let RVD = null, rvParts = null;
@@ -1959,8 +1968,10 @@ function rvBuild(){
 }
 function rvLay(w, k){ const e = $('rvl' + w.s + '_' + k); if (!e) return; e.classList.add('on');
   if (k in w.from) { e.classList.add('from'); const s = $('rvws' + w.s + '_' + w.from[k]); if (s) s.classList.add('gone'); } }
+const RV_LEN = 101;          // the Decade in Review runs to the music: Industrial (audioknap), 1:41 (designer, 15 Dec)
+const RV_K = RV_LEN / 120;   // the plan below was written for 120 s and is scaled to the music
 function rvPlan(B){
-  const E = [], at = (t, f) => E.push({ t, f }), lbl = t => $('rvLbl').textContent = t, R = B.R, N = B.N;
+  const E = [], at = (t, f) => E.push({ t: t * RV_K, f }), lbl = t => $('rvLbl').textContent = t, R = B.R, N = B.N;
   at(0, () => { rvOn('rvTitle'); lbl(''); });
   at(3.5, () => $('rvTitle').classList.remove('on'));
   R.forEach((w, i) => at(4.5 + i * (18 / N), () => { rvOn('rvid' + w.s); lbl('The Industrialists'); }));
@@ -1984,7 +1995,7 @@ function rvPlan(B){
     const dur = len[yi] ? len[yi] / v : EMPTY;
     if (len[yi]) { const msgs = []; let x = 0;
       byYear(y).forEach(c => { const wd = msgW(rvName(c[1]) + c[2]); msgs.push({ n: c[1], from: x, to: x + wd, html: `<span><b>${esc(rvName(c[1]))}</b>${esc(c[2])}</span>` }); x += wd; });
-      at(t0 + CARD, () => { rvTick = { t0: t0 + CARD, v, msgs, trackW }; $('rvStrip').innerHTML = msgs.map(m => m.html).join(''); }); }
+      at(t0 + CARD, () => { rvTick = { t0: (t0 + CARD) * RV_K, v: v / RV_K, msgs, trackW }; $('rvStrip').innerHTML = msgs.map(m => m.html).join(''); }); }
     t = t0 + CARD + dur + spare;
   });
   at(Math.min(t, 100.5), () => { rvTick = null; $('rvStrip').innerHTML = ''; rvLit(0); });
@@ -2012,7 +2023,7 @@ function rvLoop(){
     while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f();
     if (rvTick) { const x = rvTick.trackW - rvTick.v * (t - rvTick.t0); $('rvStrip').style.transform = 'translateX(' + x + 'px)';
       const mid = rvTick.trackW * .35 - x, m = rvTick.msgs.find(m => mid >= m.from && mid < m.to); rvLit(m ? m.n : 0); }
-    if (fin.ended || t >= 119.9) { while (rvI < rvEv.length) rvEv[rvI++].f(); rvMode = 'hold'; $('rvTick').classList.remove('on'); $('rvHold').hidden = false; }
+    if (fin.ended || t >= RV_LEN - .1) { while (rvI < rvEv.length) rvEv[rvI++].f(); rvMode = 'hold'; $('rvTick').classList.remove('on'); $('rvHold').hidden = false; }
   }
   if (rvMode === 'register') { const t = fan.currentTime; while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f(); rgTick(t);
     if (fan.ended) { rvMode = 'done'; setTimeout(() => { $('oRv').hidden = true; regShow(-3); }, 2500); } }

@@ -368,7 +368,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
-<script src="../shared/gate-sound.js"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
+<script src="../shared/sfx.js?v=1"></script><script src="../shared/gate-sound.js?v=2"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
 <script src="herald-text.js?v=3"></script>
 <script src="../shared/vgame.js?v=3"></script>
 <script>
@@ -406,15 +406,20 @@ function fanfare(){
   drum(1.0, .3); noise(.9, 2.6, .3, 2200, .6);
 }
 const clunk = () => { tone('sine', 85, 0, .5, .35, 2); tone('triangle', 55, 0, .6, .25, 2); noise(0, .5, .07, 500, .7); };
-const flySound = () => { noise(0, 10, .05, 380, .4); noise(1.2, 3.2, .05, 2200, .7); noise(5.5, 3.2, .045, 2000, .7); tone('sine', 65, 0, 9, .05, 2); };
-function taDa(){
+/* the fly-over: Take the Crown (shared/sfx/flyover.mp3), its big hit at 9.5 s as the roof and number appear; else the sounds made in code */
+if (window.IESfx) IESfx.load(['flyover', 'ship-clank']);
+const FLY_HIT = 9.5;
+const flySound = () => { const off = FLY.on ? (performance.now() - FLY.t0)/1000 : 0;
+  if (window.IESfx && IESfx.play(ac(), 'flyover', 0, .9, off)) { FLY.rec = true; return; }
+  FLY.rec = false; noise(0, 10, .05, 380, .4); noise(1.2, 3.2, .05, 2200, .7); noise(5.5, 3.2, .045, 2000, .7); tone('sine', 65, 0, 9, .05, 2); };
+function taDa(){ if (FLY.rec) return;
   tone('sawtooth', 196, 0, .2, .13, 2.5); tone('sawtooth', 98, 0, .2, .1, 2);
   [130.8, 261.6, 329.6, 392].forEach(f => tone('sawtooth', f, .24, 2.8, f < 200 ? .12 : .09, 2.5));
   drum(.24, .32); noise(.24, 2.4, .12, 1800, .6);
 }
 
 /* ---------- stages ---------- */
-const REV = '0.74';
+const REV = '0.75';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -1277,11 +1282,11 @@ function startFly(){
              [x1 + .9, .78, 2.95], [lerp(x1, xp, .5) + .6, .64, 2.8], [xp + 1.0, .62, 2.6], [xp - .35, 1.45, 1.35], [xp, hFinal*.8, .25 + k], [xp, hFinal, .02 + k]];
   FLY.tgt = [[bx[0], 0, bx[2]], [bx[0] + 1.2, .1, bx[2] + .4], [lerp(x0, x1, .65), .3, -3.2], [bk[0] + .55, 0, bk[2] - .1], [bk[0] + .65, 0, bk[2]],
              [x1 - 1.2, .15, .8], [xp + .4, .15, .5], [xp - .4, .15, .35], [xp, .22, 0], [xp, .2, k*.6], [xp, .2, k]];
-  FLY.dur = Math.min(22, 16 + Math.abs(x1 - xp)*.35);
+  FLY.dur = FLY_HIT;   // 10 seconds in all (designer, 15 Dec): the music lands as you arrive
   // even speed: map distance travelled along the path back to the curve parameter
   const N = 240, L = [0]; let prev = catmull(FLY.pos, 0);
   for (let i = 1; i <= N; i++) { const q = catmull(FLY.pos, i/N); L.push(L[i-1] + Math.hypot(q[0]-prev[0], q[1]-prev[1], q[2]-prev[2])); prev = q; }
-  FLY.arc = L; FLY.t0 = performance.now(); FLY.on = true; FLY.arr = false;
+  FLY.arc = L; FLY.t0 = performance.now(); FLY.on = true; FLY.arr = false; FLY.rec = false;
   sprites = [];
   if (soundOn()) flySound(); else $('bSound').hidden = false;
 }
@@ -1379,6 +1384,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=11"></script>
+<script src="virtual.js?v=12"></script>
 </body>
 </html>
