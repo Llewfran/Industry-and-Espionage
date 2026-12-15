@@ -4,6 +4,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Phones Rev 0.70 (15 Dec 2026): the In-Hand card, hold to show
+- The whole card, both sides, is seen only once: as it spins in when you leave the Port.
+- After that it is always hidden. *Your In-Hand card*: choose any of **Its Source · Its Resource · Its Development** (a Stranger Card: its Source, the card), then **hold SHOW** at the foot of the screen. The chosen parts show, large, only while the button is held; let go (or the screen turns off) and the card hides again. The player controls how long, and a peeking eye sees nothing afterwards.
+- The virtual Player Aids say so (Start Here; In the Chamber · In the Port).
+
 ## Year Clock 3.50 · Phones Rev 0.69 (15 Dec 2026): the Assistant speaks in pictures
 - As in the Industries aid: Developments as round icons, Resources as their pictures, Sources as their round emblems, Industries and Stranger Cards as small cards. **Two needed is drawn as two pictures**, never "×2". A tap on any picture shows its name.
 - Fewer words throughout, e.g. "You urgently require [Weaponry][Weaponry][Ore] for [Oil & Gas]", "Negotiate, and look out for [Argent Peaks][Umberwild]", "Your Trade Block partner [Banking] is in play…", "In hand [War] Ship it on at your Call, or it costs 2."

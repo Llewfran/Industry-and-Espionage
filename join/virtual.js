@@ -144,6 +144,12 @@ const css = `
 #vx .vx-ic.s img{width:100%;height:100%;object-fit:cover}
 #vx .vx-ic.i,#vx .vx-ic.f{width:34px;height:46px}
 #vx .vx-ic.i img,#vx .vx-ic.f img{border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#vx .vx-hold{position:absolute;left:0;right:0;bottom:0;z-index:75;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,#120a05 30%)}
+#vx .vx-hold[hidden]{display:none}
+#vx .vx-hold button{display:block;width:100%;min-height:74px;border-radius:16px;border:3px solid #8a6326;background:linear-gradient(#e8c477,#b78a3c);color:#2a1606;font:900 24px Cinzel,serif;letter-spacing:.14em;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#vx .vx-hold button.down{background:linear-gradient(#b78a3c,#8a6326);color:#f2d48a;transform:scale(.98)}
+#vx #vxCh .vx-scroll{padding-bottom:110px}
 #vx .vx-tip{position:fixed;z-index:99;transform:translate(-50%,-100%);background:#2a1606;color:#f2d48a;border:1px solid #8a6326;border-radius:8px;padding:4px 10px;font:600 15px "Crimson Text",serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 #vx .vx-tip.on{opacity:1}
 #vxPanel{width:min(100%,420px);margin:6px auto 2px;border:1px solid #6b4517;border-radius:14px;padding:10px 12px;background:rgba(74,42,12,.3);display:flex;gap:12px;align-items:center}
@@ -175,12 +181,12 @@ root.innerHTML = `
     <div class="vx-panel">
       <div class="vx-inhand"><div id="vxIh"></div>
         <div class="vx-tgl" id="vxTgl">
-          <button class="vx-tg" data-p="s">Show its Source</button>
-          <button class="vx-tg" data-p="r">Show its Resource</button>
-          <button class="vx-tg" data-p="d">Show its Development</button>
+          <div class="vx-kick" style="margin-bottom:2px">Choose what to show</div>
+          <button class="vx-tg" data-p="s">Its Source</button>
+          <button class="vx-tg" data-p="r">Its Resource</button>
+          <button class="vx-tg" data-p="d">Its Development</button>
         </div></div>
-      <button class="vx-btn" id="vxShow">Show to another player</button>
-      <p class="vx-hint" style="text-align:center" id="vxIhHint">Hidden until you choose. What you show is always the truth.</p>
+      <p class="vx-hint" style="text-align:center" id="vxIhHint">Then hold SHOW. The card shows only while you hold it.</p>
     </div>
     <div class="vx-row"><button class="vx-btn ghost" id="vxNotes1">Note Pad</button></div>
     <div class="vx-row" style="margin-top:10px"><button class="vx-btn ghost" id="vxSwapScan">Scan a swap code</button></div>
@@ -235,7 +241,8 @@ root.innerHTML = `
   <p id="vxSpinT" style="text-align:center;margin:0;font:700 15px Cinzel,serif;color:#f2d48a"></p>
   <button class="vx-btn" id="vxLeave" style="max-width:340px">Leave the Port</button>
 </div>
-<div class="vx-full" id="vxShowBox"><div class="vx-kick">Shown to you</div><div id="vxShowCard"></div><p class="vx-sub" id="vxShowTxt"></p><button class="vx-btn ghost" id="vxShowDone" style="max-width:340px">Done</button></div>
+<div class="vx-full" id="vxShowBox" style="pointer-events:none"><div class="vx-kick" id="vxShowTxt"></div><div id="vxShowCard"></div></div>
+<div class="vx-hold" id="vxHold" hidden><button id="vxShow">Hold to SHOW</button></div>
 <div class="vx-full" id="vxSpyBox"><div class="vx-kick">Espionage</div><div class="vx-t" id="vxSpyT"></div><div class="vx-cards" id="vxSpyCards" style="flex-wrap:wrap;justify-content:center;max-width:94vw"></div><p class="vx-sub" id="vxSpyTime"></p><button class="vx-btn ghost" id="vxSpyDone" style="max-width:340px">Done</button></div>
 <div class="vx-full" id="vxSwapBox"></div>
 <div class="vx-full" id="vxPactBox"></div>
@@ -297,8 +304,8 @@ const step = () => { const s = store.get(gk('ie-vcall')); return s && s.key === 
 const setStep = st => store.set(gk('ie-vcall'), { key: callKey(), step: st });
 try { const v = store.get(gk('ie-vview')); if (v) VW = V.unpack(v); } catch (e) {}
 
-function show(id){ scr = id; root.querySelectorAll('.vx-scr').forEach(s => { if (s.id !== 'vxNotes') s.classList.toggle('on', s.id === id); }); root.classList.add('on'); on = true; }
-function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist', 'vxAdvice'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
+function show(id){ scr = id; $('vxHold').hidden = !(id === 'vxCh' && VW && VW.hand); showUp && typeof showUp === 'function' && showUp(); root.querySelectorAll('.vx-scr').forEach(s => { if (s.id !== 'vxNotes') s.classList.toggle('on', s.id === id); }); root.classList.add('on'); on = true; }
+function hideAll(){ stopCam(); closeSheet(); $('vxHold').hidden = true; ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist', 'vxAdvice'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
 let tT; function toast(t){ $('vxToast').textContent = t; $('vxToast').classList.add('on'); clearTimeout(tT); tT = setTimeout(() => $('vxToast').classList.remove('on'), 2800); }
 function sheet(html){ $('vxSheetIn').innerHTML = html; $('vxSheet').classList.add('on'); }
 function closeSheet(){ $('vxSheet').classList.remove('on'); }
@@ -373,29 +380,37 @@ function renderChamber(){
   const s = ST();
   $('vxChKick').textContent = 'In the Chamber' + (s ? ' · Year ' + WORDS[Math.min(10, s.year)] : '');
   if (!c) {
-    box.appendChild(cardEl(null, { w: 120 })); $('vxTgl').style.display = 'none'; $('vxShow').hidden = true;
+    box.appendChild(cardEl(null, { w: 120 })); $('vxTgl').style.display = 'none'; $('vxHold').hidden = true;
     $('vxIhHint').textContent = s && s.year === 1 && !(VW && VW.ph === 'done') ? 'Initiates arrive empty-handed. Your first card is drawn as you leave the Port.' : 'You hold no In-Hand card.';
   } else {
-    $('vxTgl').style.display = ''; $('vxShow').hidden = false;
+    $('vxTgl').style.display = ''; $('vxHold').hidden = scr !== 'vxCh';
     const strc = c.k === 'str';
-    root.querySelector('.vx-tg[data-p="r"]').textContent = strc ? 'Show the card' : 'Show its Resource';
+    root.querySelector('.vx-tg[data-p="r"]').textContent = strc ? 'The card' : 'Its Resource';
     root.querySelector('.vx-tg[data-p="d"]').hidden = strc; if (strc) showP.d = false;
     root.querySelectorAll('.vx-tg').forEach(b => b.classList.toggle('on', !!showP[b.dataset.p]));
-    box.appendChild(cardEl(c, { w: 120, show: showP }));
-    $('vxIhHint').textContent = c.locked ? 'Taken in your swap: it cannot be swapped again. Hidden until you choose.' : 'Hidden until you choose. What you show is always the truth.';
+    box.appendChild(cardEl(c, { w: 120, show: {} }));   // always hidden here: it shows only while SHOW is held
+    $('vxIhHint').textContent = (c.locked ? 'Taken in your swap: it cannot be swapped again. ' : '') + 'Choose what to show, then hold SHOW. The card shows only while you hold it, and always truly.';
   }
   $('vxSwapOffer').hidden = !(VW && VW.ins);
   $('vxSwapOffer').disabled = !!(VW && VW.insUsed);
   $('vxSwapOffer').textContent = VW && VW.insUsed ? 'Insurance: swapped this year' : 'Insurance: offer a swap';
 }
 root.querySelectorAll('.vx-tg').forEach(b => b.addEventListener('click', () => { const p = b.dataset.p; showP[p] = !showP[p]; renderChamber(); }));
-$('vxShow').addEventListener('click', () => {
-  const p = showP, c = VW && VW.hand; if (!c) return; if (!p.s && !p.r && !p.d) { toast('Choose what to show first'); return; }
-  $('vxShowCard').innerHTML = ''; $('vxShowCard').appendChild(cardEl(c, { w: Math.min(innerWidth * .7, 300), show: p }));
-  $('vxShowTxt').textContent = 'Showing: ' + [p.s && 'its Source', p.r && (c.k === 'str' ? 'the card' : 'its Resource'), p.d && 'its Development'].filter(Boolean).join(', ') + '.';
-  $('vxShowBox').classList.add('on');
-});
-$('vxShowDone').addEventListener('click', () => $('vxShowBox').classList.remove('on'));
+/* SHOW: the chosen parts appear only while the button is held down; let go and the card hides again (designer, 15 Dec) */
+function showDown(e){
+  e.preventDefault();
+  const p = showP, c = VW && VW.hand; if (!c) return;
+  if (!p.s && !p.r && !p.d) { toast('Choose what to show first'); return; }
+  try { $('vxShow').setPointerCapture(e.pointerId); } catch (x) {}
+  $('vxShowCard').innerHTML = ''; $('vxShowCard').appendChild(cardEl(c, { w: Math.min(innerWidth * .72, 320, innerHeight * .5), show: p }));
+  $('vxShowTxt').textContent = [p.s && 'Its Source', p.r && (c.k === 'str' ? 'The card' : 'Its Resource'), p.d && 'Its Development'].filter(Boolean).join(' · ');
+  $('vxShowBox').classList.add('on'); $('vxShow').classList.add('down'); $('vxShow').textContent = 'Showing…';
+}
+function showUp(){ $('vxShowBox').classList.remove('on'); $('vxShowCard').innerHTML = ''; $('vxShow').classList.remove('down'); $('vxShow').textContent = 'Hold to SHOW'; }
+$('vxShow').addEventListener('pointerdown', showDown);
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => $('vxShow').addEventListener(t, showUp));
+$('vxShow').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', showUp);
 $('vxOpenHand').addEventListener('click', () => { J.wake(); renderChamber(); show('vxCh'); ask(); });
 $('vxOpenNotes').addEventListener('click', () => { J.wake(); openNotes(); });
 $('vxChBack').addEventListener('click', () => { hideAll(); });
@@ -749,7 +764,7 @@ function renderSwap(){
     $('vxSwOk').onclick = () => act('swapAccept', {}, r => { if (r.done) { renderSwap.done = true; toast('Swapped: you now hold ' + title(VW.hand)); } });
     $('vxSwNo').onclick = () => act('swapRefuse', {}, () => { renderSwap.done = true; $('vxSwapBox').classList.remove('on'); toast('No swap.'); });
   }
-  b.classList.add('on'); show('vxCh');
+  b.classList.add('on'); show('vxCh'); $('vxHold').hidden = true;
 }
 
 /* ---------- the Iron Pacts, after Year Ten: phone to phone ---------- */
