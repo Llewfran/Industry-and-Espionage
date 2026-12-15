@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.68';
+const REV = '0.69';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -1378,6 +1378,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=6"></script>
+<script src="virtual.js?v=7"></script>
 </body>
 </html>

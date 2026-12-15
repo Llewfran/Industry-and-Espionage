@@ -27,95 +27,100 @@ function symbols(cards, line){
 }
 const add = (a, b) => { const r = Object.assign({}, a); Object.keys(b).forEach(k => r[k] = (r[k] || 0) + b[k]); return r; };
 
+/* pictures, not words: [[d:currency]] a Development, [[r:oil]] a Resource, [[s:mountain]] a Source, [[i:banking]] an Industry card,
+   [[f:war]] a Stranger Card; the phone draws each as its picture, and a tap shows its name. A count is drawn as that many pictures. */
+const DEVS = ['agriculture', 'currency', 'literacy', 'medicine', 'weaponry'];
+const ic = (sym, n) => Array(Math.max(1, n || 1)).fill('[[' + (DEVS.includes(sym) ? 'd' : 'r') + ':' + sym + ']]').join('');
+const src = s => '[[s:' + s + ']]';
+
 function advise(G, w, S){
   const out = [], y = Math.min(G.year, 11), ind = G.ind[w], I = (S && S.INDUSTRIES[ind]) || {}, say = (k, t) => out.push({ k, t });
-  if (!ind) return [{ k: 'info', t: 'The Assistant has nothing to say yet.' }];
+  if (!ind) return [{ k: 'info', t: 'Nothing to say yet.' }];
   if (G.year === 1 && G.call[w] && (G.call[w].ph === 'wait' || G.call[w].ph === 'land'))   // you meet your Industry when you first open your Warehouse
-    return [{ k: 'tip', t: 'Your Industry waits inside your Warehouse: you will meet it when you open your Warehouse at your first Call. Ask me again after that.' },
-      { k: 'tip', t: 'Read Start Here and In the Chamber · In the Port in the Player Aids before your Call. Your first Call: scan your pass, open your Warehouse, look, and dispatch up to two cards you do not need.' }];
+    return [{ k: 'tip', t: 'Your Industry waits inside your Warehouse. Open it at your first Call, then ask me again.' },
+      { k: 'tip', t: 'Before your Call read Start Here in the Player Aids. At the Port: scan your pass, open your Warehouse, dispatch up to two cards you do not need.' }];
   const hand = G.hand[w], wh = G.wh[w], pl = G.pl[w], land = G.land[w];
-  // what is yours: Warehouse, Production Line, the In-Hand card, and your own Landside (yours at the Clearing)
   const mine = wh.concat(land, hand ? [hand] : []);
   const have = add(symbols(pl, true), symbols(mine.filter(c => !(c.k === 'str' && c.t === 'boom')), false));
   const inLine = symbols(pl, true);
-  // where the rest of the cards are (never who holds them): other Warehouses, Landsides and hands, or still in the deck
   const others = [], deck = G.deck;
   for (let x = 1; x <= G.n; x++) if (x !== w) { others.push(...G.wh[x], ...G.land[x]); if (G.hand[x]) others.push(G.hand[x]); }
   const where = sym => { const has = c => c.k === 'res' && (c.r === sym || c.d === sym); return { held: others.filter(has).length, deck: deck.filter(has).length }; };
   const sourcesFor = sym => DEV_SOURCES[sym] || [RES_SOURCE[sym]];
-  const yearsLeft = Math.max(0, 9 - y);   // conveyors run to Year Nine
+  const me = '[[i:' + ind + ']]';
 
   /* 1 · the Essentials */
   if (I.need) {
     const miss = Object.keys(I.need).map(s => ({ s, n: I.need[s] - (have[s] || 0) })).filter(m => m.n > 0);
     if (miss.length) {
-      const words = miss.map(m => cap(m.s) + (m.n > 1 ? ' ×' + m.n : ''));
-      if (y >= 9) say('urgent', 'Warning: you MUST still get ' + list(words) + ' or ' + I.name + ' will score nothing. ' + (y === 9 ? 'This is the last year anything can be shipped to you.' : 'Nothing more can be shipped: only what is already yours can be laid.'));
-      else if (y >= 5) say('urgent', 'You urgently require ' + list(words) + '. Without every Essential in your Production Line, ' + I.name + ' scores nothing.');
-      else say('warn', 'You still need ' + list(words) + ' for your Essentials.');
-      const srcs = Array.from(new Set(miss.flatMap(m => sourcesFor(m.s)))).map(s => NAME[s]);
-      if (y <= 9) say('tip', 'Negotiate with the other Industrialists, and look out for cards from ' + list(srcs) + '.');
-      miss.forEach(m => { const p = where(m.s);
-        if (!p.held && !p.deck) say('urgent', 'No ' + cap(m.s) + ' card is left anywhere in the game. ' + I.name + ' cannot complete its Essentials this Decade.');
-        else if (y <= 9 && !p.deck) say('warn', 'Every ' + cap(m.s) + ' still in play is held by other Industrialists: you must bargain for it.');
-        else if (y <= 8 && !p.held && p.deck) say('info', cap(m.s) + ' is still to come from the deck: watch what others draw.'); });
+      const pics = miss.map(m => ic(m.s, m.n)).join('');
+      if (y >= 9) say('urgent', 'You MUST still get ' + pics + ' or ' + me + ' scores nothing.' + (y === 9 ? ' Last year to ship.' : ' Nothing more can be shipped.'));
+      else if (y >= 5) say('urgent', 'You urgently require ' + pics + ' for ' + me + '.');
+      else say('warn', 'You still need ' + pics);
+      if (y <= 9) say('tip', 'Negotiate, and look out for ' + Array.from(new Set(miss.flatMap(m => sourcesFor(m.s)))).map(src).join(''));
+      const held = miss.filter(m => { const p = where(m.s); return p.held && !p.deck; }), soon = miss.filter(m => { const p = where(m.s); return !p.held && p.deck; }),
+        gone = miss.filter(m => { const p = where(m.s); return !p.held && !p.deck; });
+      if (gone.length) say('urgent', 'Gone from the game: ' + gone.map(m => ic(m.s)).join('') + ' ' + me + ' cannot be completed.');
+      if (held.length && y <= 9) say('warn', 'Only other Industrialists hold ' + held.map(m => ic(m.s)).join('') + ' Bargain for them.');
+      if (soon.length && y <= 8) say('info', 'Still in the deck: ' + soon.map(m => ic(m.s)).join('') + ' Watch what others draw.');
     } else {
       const sc = I.per ? I.per[0] : null;
-      say('good', 'Well done: you hold every Essential' + (y >= 5 && Object.keys(I.need).some(s => (inLine[s] || 0) < I.need[s]) ? ' (lay them all in your Production Line before the Decade ends)' : '') + '. ' +
-        (sc ? (y >= 10 ? 'Lay every ' + cap(sc) + ' you hold: ' + I.per[1] + ' points each.' : 'Now focus on gathering more ' + cap(sc) + ': ' + I.per[1] + ' points each.')
-          : I.pairs ? (y >= 10 ? 'Lay every Timber and Ore pair you hold: ' + I.pairs + ' points a pair.' : 'Now gather Timber and Ore in pairs: ' + I.pairs + ' points a pair.')
-          : I.flat ? 'Your Industry is worth ' + I.flat + ' if every Essential reaches your Production Line.' : ''));
-      if (sc && y <= 9) say('tip', cap(sc) + ' comes from ' + NAME[RES_SOURCE[sc]] + '.');
+      const unlaid = y >= 5 && Object.keys(I.need).some(s => (inLine[s] || 0) < I.need[s]);
+      say('good', 'Well done: every Essential of ' + me + ' is yours.' + (unlaid ? ' Lay them all in your Production Line.' : ''));
+      if (sc) say('tip', (y >= 10 ? 'Lay every ' : 'Now gather more ') + ic(sc) + ' = ' + I.per[1] + ' each' + (y <= 9 ? ', from ' + src(RES_SOURCE[sc]) : ''));
+      else if (I.pairs) say('tip', (y >= 10 ? 'Lay every pair ' : 'Now gather pairs ') + ic('timber') + ic('ore') + ' = ' + I.pairs + ' each' + (y <= 9 ? ', from ' + src('forest') + src('mountain') : ''));
+      else if (I.flat) say('tip', me + ' = ' + I.flat + ' when every Essential is in your Production Line.');
     }
   }
-  if (I.news) { const l = have.literacy || 0; const next = l < 3 ? 3 : l < 5 ? 5 : l < 7 ? 7 : l < 9 ? 9 : 0;
-    say(next ? 'warn' : 'good', 'Newspapers score from Literacy: you hold ' + l + '. ' + (next ? 'Reach ' + next + ' for the next step (3 = 5, 5 = 11, 7 = 17, 9 or more = 23).' : 'You have the most it can score: 23.'));
-    say('tip', 'Literacy comes from ' + NAME.fields + ' and ' + NAME.forest + '.'); }
+  if (I.news) { const l = have.literacy || 0, next = l < 3 ? 3 : l < 5 ? 5 : l < 7 ? 7 : l < 9 ? 9 : 0, pts = { 3: 5, 5: 11, 7: 17, 9: 23 };
+    say(next ? 'warn' : 'good', 'You hold ' + (l ? ic('literacy', l) : 'no ' + ic('literacy')) + (next ? ' Get ' + ic('literacy', next - l) + ' more for ' + pts[next] + '.' : ' = 23, the most it can score.'));
+    if (y <= 9) say('tip', 'Look out for ' + src('fields') + src('forest')); }
   if (I.wonder) {
-    const lands = new Set(mine.concat(pl).map(c => c.s)), devs = ['medicine', 'agriculture', 'literacy', 'currency', 'weaponry'].filter(d => !(have[d] > 0));
-    const missL = ['ocean', 'mountain', 'fields', 'forest', 'desert'].filter(s => !lands.has(s)).map(s => NAME[s]);
-    if (missL.length || devs.length) say(y >= 5 ? 'urgent' : 'warn', 'The Wonder needs a card from every Source and every Development, ten cards at least. Still missing: ' + list(missL.concat(devs.map(cap))) + '.');
-    else say('good', 'Every Source and every Development is within reach. Remember to record Land or Resource at your Year Nine Call.');
+    const lands = new Set(mine.concat(pl).map(c => c.s)), devs = DEVS.filter(d => !(have[d] > 0));
+    const missL = ['ocean', 'mountain', 'fields', 'forest', 'desert'].filter(s => !lands.has(s));
+    if (missL.length || devs.length) say(y >= 5 ? 'urgent' : 'warn', me + ' still needs ' + missL.map(src).join('') + devs.map(d => ic(d)).join(''));
+    else say('good', 'Every Source and Development for ' + me + ' is yours. Record Land or Resource at your Year Nine Call.');
   }
-  if (I.phil) { const n = wh.length + pl.length + land.length; const t = S.PHIL_TARGET(G.n);
-    say(n > 6 ? 'warn' : 'good', 'The Philanthropist scores ' + t + ' less every card you hold: you hold ' + n + ' (about ' + Math.max(0, t - n) + ' now). Ship out all you can, and stay hidden: a known Philanthropist is buried in cards.'); }
-  if (I.ins) { const fm = pl.filter(c => c.k === 'str' && c.t !== 'boom').length + wh.filter(c => c.k === 'str' && c.t !== 'boom').length;
-    say('tip', 'Insurance scores 5 for every Force Majeure in its Production Line. You hold ' + fm + '. Use your swap, once a year, to take another Industrialist’s Force Majeure.'); }
+  if (I.phil) { const n = wh.length + pl.length + land.length, t = S.PHIL_TARGET(G.n);
+    say(n > 6 ? 'warn' : 'good', me + ' = ' + t + ' less every card you hold. You hold ' + n + ': about ' + Math.max(0, t - n) + ' now. Ship out all you can, and stay hidden.'); }
+  if (I.ins) { const fm = pl.concat(wh).filter(c => c.k === 'str' && c.t !== 'boom').length;
+    say('tip', me + ' = 5 for each [[f:theft]][[f:war]][[f:depression]][[f:fire]] in your Production Line. You hold ' + fm + '. Swap for one, once a year.'); }
   if (I.pawn) { const n = mine.concat(pl).filter(c => c.k === 'res' || c.t === 'boom').length;
-    say('tip', 'The Pawnbroker scores every Resource and Boom Time it holds, less 3: you hold ' + n + '. Gather cards; keep Force Majeure away, its penalties count.'); }
-  if (I.det) say('tip', 'Watch who goes to the Port, what they ask for and what they refuse. At your Year Ten Call you name every other Warehouse’s Industry: note your guesses as the Decade goes.');
+    say('tip', me + ' = every card you hold, less 3: you hold ' + n + '. Keep [[f:war]][[f:depression]][[f:theft]] away.'); }
+  if (I.det) say('tip', me + ': watch who goes to the Port and what they ask for. Note a guess for every Warehouse: you name them all at Year Ten.');
 
   /* 2 · your Trade Block partner */
   const blk = (S.BLOCKS || []).find(b => b.includes(ind));
-  if (blk) { const partner = blk[0] === ind ? blk[1] : blk[0], inPlay = Object.keys(G.ind).some(x => +x !== w && G.ind[x] === partner), pn = S.INDUSTRIES[partner].name;
-    if (y <= 10) say(inPlay ? 'good' : 'info', inPlay ? 'Your Trade Block partner, ' + pn + ', is in play and can be found in the Chamber. Enquire discreetly: hint at what you are, never say it outright, or the whole Chamber will know.'
-      : 'Your Trade Block partner, ' + pn + ', is not in play this Decade. You stand alone: do not waste your handshake.'); }
+  if (blk && y <= 10) { const partner = blk[0] === ind ? blk[1] : blk[0], inPlay = Object.keys(G.ind).some(x => +x !== w && G.ind[x] === partner);
+    say(inPlay ? 'good' : 'info', inPlay ? 'Your Trade Block partner [[i:' + partner + ']] is in play, somewhere in the Chamber. Enquire discreetly: hint, never tell.'
+      : 'Your Trade Block partner [[i:' + partner + ']] is not in play. You stand alone: keep your handshake.'); }
 
   /* 3 · your In-Hand card and your Warehouse */
   if (hand && y <= 9) {
+    const card = hand.k === 'str' ? '[[f:' + hand.t + ']]' : ic(hand.r) + ic(hand.d);
     if (hand.k === 'str' && hand.t !== 'boom') {
-      if (ind === 'insurance') say('tip', 'Your In-Hand card is ' + FM[hand.t] + ': keep it, it will score in your Production Line.');
-      else if (hand.t === 'fire') say('info', 'Your In-Hand card is FIRE!: it goes into your Warehouse at your next Call. It costs nothing.');
-      else if (hand.t === 'espionage') say('tip', 'Your In-Hand card is Espionage: at your Call you may look inside one Warehouse. Choose one you suspect.');
-      else if (hand.t === 'theft') say('tip', 'Your In-Hand card is Theft: play it at your Call on a Landside holding a Source you need. Left in your Warehouse it costs 1.');
-      else say('warn', 'Your In-Hand card is ' + FM[hand.t] + ': ship it on at your Call, or it costs ' + (hand.t === 'war' ? (ind === 'weapons' ? 'nothing (it is worth +2 to Weapons Manufacture)' : '2') : '3') + ' in your Warehouse.');
+      if (ind === 'insurance') say('tip', 'In hand ' + card + ' Keep it: it scores in your Production Line.');
+      else if (hand.t === 'fire') say('info', 'In hand ' + card + ' It goes into your Warehouse at your next Call. It costs nothing.');
+      else if (hand.t === 'espionage') say('tip', 'In hand ' + card + ' At your Call, look inside one Warehouse you suspect.');
+      else if (hand.t === 'theft') say('tip', 'In hand ' + card + ' Play it on a Landside showing a Source you need. Kept, it costs 1.');
+      else say('warn', 'In hand ' + card + ' Ship it on at your Call, or it costs ' + (hand.t === 'war' ? (ind === 'weapons' ? 'nothing (+2 to you)' : '2') : '3') + '.');
     } else if (hand.k === 'res' && I.need) {
       const useful = (I.need[hand.r] || 0) > 0 || (I.need[hand.d] || 0) > 0 || (I.per && I.per[0] === hand.r) || (I.pairs && (hand.r === 'timber' || hand.r === 'ore'));
-      say('info', 'Your In-Hand card, ' + cap(hand.r) + ' · ' + cap(hand.d) + ', ' + (useful ? 'is useful to you: keep it for your Warehouse.' : 'does little for you: offer it to someone who needs it.'));
-    } else if (hand.t === 'boom') say('tip', 'Boom Time copies the card laid before it: lay it right after your best card.');
+      say('info', 'In hand ' + card + (useful ? ' Useful: keep it.' : ' Little use to you: offer it to someone who needs it.'));
+    } else if (hand.t === 'boom') say('tip', 'In hand [[f:boom]] It copies the card laid before it: lay it after your best card.');
   }
   const stuck = wh.filter(c => c.k === 'str' && (c.t === 'war' || c.t === 'depression' || c.t === 'theft'));
-  if (stuck.length && ind !== 'insurance' && ind !== 'phil') say('info', 'Your Warehouse holds ' + list(stuck.map(c => FM[c.t])) + '. It can never move again; its penalty counts at the Reveal.');
-  if (wh.some(c => c.spy)) say('warn', 'Someone has spied on your Warehouse: they know what you hold.');
+  if (stuck.length && ind !== 'insurance' && ind !== 'phil') say('info', 'Stuck in your Warehouse: ' + stuck.map(c => '[[f:' + c.t + ']]').join('') + ' Its penalty counts at the Reveal.');
+  if (wh.some(c => c.spy)) say('warn', '[[f:espionage]] Someone has spied on your Warehouse: they know what you hold.');
 
   /* 4 · the shape of the Decade */
-  if (y <= 2) say('tip', 'Read Start Here and your Industry in the Player Aids. Find out who needs what you hold: every card you ship can buy a favour.');
-  else if (y === 3 || y === 4) say('tip', 'Prepare for the Production Line: at the end of Year Five you lay five cards. Aim to hold your Essentials by then.');
-  else if (y === 5) say('warn', 'This year you lay five cards in your Production Line. Lay your Essentials first; Boom Time after your best card. If time runs out, the Port lays a random card for you.');
-  else if (y >= 6 && y <= 8) say('tip', 'Lay one card each year. The Production Lines are on the Chamber screen: watch which lines stop growing.');
-  else if (y === 9) say('warn', 'Year Nine is the last year the conveyors run. Ship, trade and settle your deals now.');
-  else if (y === 10) say('warn', 'Year Ten: no shipping. Lay your Year Ten card and every other scoring card you hold.' + (blk ? ' Then find your Iron Pact partner.' : ''));
-  else if (y > 10 && blk) say('tip', 'Make your Iron Pact now, on your phones, if you have found your partner. One handshake only.');
+  if (y <= 2) say('tip', 'Find out who needs what you hold: every card you ship can buy a favour.');
+  else if (y === 3 || y === 4) say('tip', 'Prepare for the Production Line: at Year Five you lay five cards. Hold your Essentials by then.');
+  else if (y === 5) say('warn', 'This year lay five: Essentials first, [[f:boom]] after your best card. If time runs out, the Port lays for you.');
+  else if (y >= 6 && y <= 8) say('tip', 'Lay one card each year. Watch the Production Lines on the Chamber screen.');
+  else if (y === 9) say('warn', 'Year Nine: the last year the conveyors run. Ship, trade and settle your deals now.');
+  else if (y === 10) say('warn', 'Year Ten: no shipping. Lay your Year Ten card and every scoring card you hold.' + (blk ? ' Then find your Iron Pact partner.' : ''));
+  else if (y > 10 && blk) say('tip', 'Make your Iron Pact now, on your phones. One handshake only.');
   const rank = { urgent: 0, warn: 1, good: 2, tip: 3, info: 4 };
   return out.sort((a, b) => rank[a.k] - rank[b.k]);
 }

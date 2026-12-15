@@ -4,6 +4,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.50 · Phones Rev 0.69 (15 Dec 2026): the Assistant speaks in pictures
+- As in the Industries aid: Developments as round icons, Resources as their pictures, Sources as their round emblems, Industries and Stranger Cards as small cards. **Two needed is drawn as two pictures**, never "×2". A tap on any picture shows its name.
+- Fewer words throughout, e.g. "You urgently require [Weaponry][Weaponry][Ore] for [Oil & Gas]", "Negotiate, and look out for [Argent Peaks][Umberwild]", "Your Trade Block partner [Banking] is in play…", "In hand [War] Ship it on at your Call, or it costs 2."
+
 ## Year Clock 3.49 · Phones Rev 0.68 (15 Dec 2026): the Assistant (virtual play)
 - **Who:** the players who chose *Activate Assistant* at the start. The Port clock reports them: "Warehouses 1, 5, 7 have requested assistance" (and *Assistance requested* with their numbers).
 - **Where:** an **Assistant** button on their phone (on the watch screen, and in the Port's top bar). Each tap asks the Port clock, which knows every card, and shows its guidance, most pressing first: *Urgent* (red), *Take care*, *Well done* (green), *Advice*, *Note*.

@@ -135,6 +135,17 @@ const css = `
 #vx .vx-adv.warn{border-color:#d9b25f;background:rgba(120,80,20,.45)}#vx .vx-adv.warn b{color:#f2d48a}
 #vx .vx-adv.good{border-color:#6f9a5a;background:rgba(40,80,30,.45)}#vx .vx-adv.good b{color:#b8e0a0}
 #vx .vx-adv.tip b,#vx .vx-adv.info b{color:#cdb37e}
+#vx .vx-ic{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:38px;height:38px;margin:2px 2px;cursor:pointer;font-style:normal}
+#vx .vx-ic img{max-width:100%;max-height:100%;display:block}
+#vx .vx-ic.d{border-radius:50%;background:radial-gradient(circle,#fff8e6 30%,#e7cf98);box-shadow:inset 0 0 0 2px #b08a45}
+#vx .vx-ic.d img{width:78%;height:78%;object-fit:contain}
+#vx .vx-ic.r img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#vx .vx-ic.s{border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+#vx .vx-ic.s img{width:100%;height:100%;object-fit:cover}
+#vx .vx-ic.i,#vx .vx-ic.f{width:34px;height:46px}
+#vx .vx-ic.i img,#vx .vx-ic.f img{border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#vx .vx-tip{position:fixed;z-index:99;transform:translate(-50%,-100%);background:#2a1606;color:#f2d48a;border:1px solid #8a6326;border-radius:8px;padding:4px 10px;font:600 15px "Crimson Text",serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+#vx .vx-tip.on{opacity:1}
 #vxPanel{width:min(100%,420px);margin:6px auto 2px;border:1px solid #6b4517;border-radius:14px;padding:10px 12px;background:rgba(74,42,12,.3);display:flex;gap:12px;align-items:center}
 #vxPanel[hidden]{display:none}
 #vxPanel .vx-pbtns{flex:1;display:flex;flex-direction:column;gap:6px}
@@ -240,6 +251,7 @@ root.innerHTML = `
   <button class="vx-btn" id="vxAsOn" style="max-width:340px">Activate Assistant</button>
   <button class="vx-btn ghost" id="vxAsOff" style="max-width:340px">No Assistance</button>
 </div>
+<div class="vx-tip" id="vxTip"></div>
 <div class="vx-busy" id="vxBusy">The Port clock…</div>
 <div class="vx-toast" id="vxToast"></div>`;
 document.body.appendChild(root);
@@ -816,6 +828,18 @@ function onMsg(m){
   if (scr === 'vxJoin') renderJoin();
 }
 /* the Assistant's guidance, worked out by the Port clock, which knows every card */
+/* the Assistant speaks in pictures, as the Industries aid does: [[d:…]] Development, [[r:…]] Resource, [[s:…]] Source,
+   [[i:…]] Industry card, [[f:…]] Stranger Card. A tap on a picture shows its name. */
+function pics(t){
+  return esc(t).replace(/\[\[([drsif]):([a-z]+)\]\]/g, (m, k, v) => {
+    const n = k === 's' ? (SRC[v] || {}).name : k === 'i' ? IND[v] : k === 'f' ? (STR[v] || [])[0] : cap(v);
+    const src = k === 'd' ? `dev_${v}.png` : k === 'r' ? `res_${v}.webp` : k === 's' ? `src_${v}.webp` : k === 'i' ? `i_${v}.jpg` : `f_${v}.jpg`;
+    return `<i class="vx-ic ${k}" data-n="${esc(n || v)}"><img alt="${esc(n || v)}" src="${IMG}${src}"></i>`;
+  });
+}
+$('vxAdvList') && document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('.vx-ic'); if (!i) return;
+  const tip = $('vxTip'); tip.textContent = i.dataset.n; const r = i.getBoundingClientRect();
+  tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = (r.top - 6) + 'px'; tip.classList.add('on'); clearTimeout(pics.t); pics.t = setTimeout(() => tip.classList.remove('on'), 1800); });
 const ADV_K = { urgent: 'Urgent', warn: 'Take care', good: 'Well done', tip: 'Advice', info: 'Note' };
 function askAdvice(){
   J.wake();
@@ -823,7 +847,7 @@ function askAdvice(){
   $('vxAdvice').classList.add('on'); root.classList.add('on'); on = true;
   act('assist', {}, r => {
     if (!r.ok) { $('vxAdvList').innerHTML = '<p class="vx-hint" style="text-align:center">' + (r.why === 'noassist' ? 'This Warehouse did not request assistance.' : 'No answer from the Port clock.') + '</p>'; return; }
-    $('vxAdvList').innerHTML = (r.advice || []).map(a => `<div class="vx-adv ${a.k}"><b>${ADV_K[a.k] || ''}</b>${esc(a.t)}</div>`).join('') || '<p class="vx-hint">Nothing to add.</p>';
+    $('vxAdvList').innerHTML = (r.advice || []).map(a => `<div class="vx-adv ${a.k}"><b>${ADV_K[a.k] || ''}</b>${pics(a.t)}</div>`).join('') || '<p class="vx-hint">Nothing to add.</p>';
   });
 }
 $('vxAsk').addEventListener('click', askAdvice); $('vxAsk2').addEventListener('click', askAdvice);
