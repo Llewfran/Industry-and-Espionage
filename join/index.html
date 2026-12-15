@@ -364,12 +364,12 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=bb169ab77d-v1"></script>
+<script src="codex-reader.js?v=bb169ab77e"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
 <script src="../shared/gate-sound.js"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
-<script src="herald-text.js?v=1"></script>
+<script src="herald-text.js?v=2"></script>
 <script src="../shared/vgame.js?v=2"></script>
 <script>
 {
@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.64';
+const REV = '0.65';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -464,6 +464,7 @@ function onLink(m){
   if (m.t === 'closed') portClosed();
   if (m.t === 'gossip' && held() && m.text) toast('Port gossip · ' + m.text);
   if (m.t === 'heraldok' && m.dev === dev) becameHerald();
+  if (/^(vjoin|vherald|hdeal|vassist)-r$/.test(m.t) && m.dev === dev && window.IEV) IEV.onMsg(m);
   if (m.t === 'hproc-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hctl-r' && m.dev === dev) hCtlReply(m);
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
@@ -486,7 +487,7 @@ function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.
    Then one button starts the year (Year One included), or first the Silent Procession (before Year Six, and after Year Ten).
    No PIN code: the phone is the Herald's. Once the year is started the button goes, and this phone is like every other. */
 const isHerald = () => !!ST && !!ST.hdev && ST.hdev === dev && !!held();
-const H_TEXT = () => window.HERALD_TEXT || {};
+const H_TEXT = () => Object.assign({}, window.HERALD_TEXT || {}, (ST ? ST.play === 'virtual' : VJOIN) ? window.HERALD_TEXT_V || {} : {});   // virtual play: its own drafts where they differ
 const hKey = () => !ST ? null : ST.phase === 'locked' && ST.year >= 1 && ST.year <= 10 ? ST.year : ST.phase === 'done' ? 'reveal' : null;
 const hRead = () => store.get(gkey('ie-hread')) || [];
 let procEnd = 0, hWait = null;
@@ -498,7 +499,7 @@ function becameHerald(){
 }
 function heraldMsg(key){
   const t = H_TEXT()[key]; if (!t) return;
-  $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : 'Herald · before Year ' + WORDS[key];
+  $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : key === 'welcome' ? 'Herald · before the Port opens' : 'Herald · before Year ' + WORDS[key];
   $('hmTitle').textContent = t.title; $('hmBody').innerHTML = t.html
     + (key === 2 && ST && ST.conf !== false ? '<p><b>Confessions are open.</b> From this year each of you may send one line from your phone, to be told in the Decade in Review after the Great Reveal. Keep them respectful: nothing vulgar, nothing cruel.</p>' : '');
   $('hmBody').scrollTop = 0; $('hMsg').hidden = false;
@@ -522,6 +523,7 @@ function heraldCue(){
   $('hCtl').hidden = !run;
   if (run) { $('bHPause').textContent = ST.paused ? 'Resume the clock' : 'Pause the clock'; $('bHPause').classList.toggle('on', !!ST.paused); }
   if (!mine || k == null) { $('bHStart').hidden = true; $('bHAgain').hidden = true; if (!mine) $('hMsg').hidden = true; return; }
+  if (VJOIN && k === 1 && !store.get(gkey('ie-vassist'))) { $('bHStart').hidden = true; $('bHAgain').hidden = true; return; }   // virtual: after the fly-over and the Assistant choice
   const ks = String(k), t = H_TEXT()[k] || {}, read = hRead().includes(ks);
   if (!read) {
     if ($('hMsg').hidden || $('hMsg').dataset.key !== ks) { $('hMsg').dataset.key = ks; heraldMsg(k); softChime(false); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
@@ -650,8 +652,8 @@ async function claim(n){
 
 /* intro */
 $('bEnter').addEventListener('click', () => { ac(); fanfare(); $('sIntro').classList.add('opened'); });
-if (VJOIN) $('bToPass').textContent = 'Take your Warehouse';
-$('bToPass').addEventListener('click', () => { if (VJOIN) { wake(); present(0); return; } show('sScan'); renderPicker(); });
+if (VJOIN) $('bToPass').textContent = 'Join the Decade';
+$('bToPass').addEventListener('click', () => { if (VJOIN) { wake(); if (window.IEV) IEV.joinScreen(); return; } show('sScan'); renderPicker(); });
 
 /* the Pass: the phone's camera (live), or the demo picker */
 function renderPicker(){
@@ -827,7 +829,8 @@ function onState(m){
   if (ST && m._at && ST._at && m._at < ST._at) return;               // an older state replayed late
   const before = me(), prevST = ST;
   ST = m; stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now();
-  const fresh = !m._at || Date.now() - m._at < 10000, k = me(), h = k.h; if (!h) return;
+  const fresh = !m._at || Date.now() - m._at < 10000, k = me(), h = k.h;
+  if (!h) { if (window.IEV && VJOIN) try { IEV.onState(m, k); } catch(e){ console.error(e); } return; }   // virtual play: waiting for the Port to open
   store.set('ie-seat', Object.assign({}, h, { year: m.year, players: m.players || h.players }));
   // the Code: pages earned so far
   const had = myPages(), now = pagesFor(k), add = now.filter(p => !had.includes(p));
@@ -1029,6 +1032,7 @@ document.addEventListener('visibilitychange', () => reveal(false));
 window.__warn = seat => callMe({ seat, _at: Date.now() });   // test hook
 /* for the virtual game's screens (join/virtual.js) */
 window.IEJ = { held, state: () => ST, me, store, gkey, dev, send: m => { if (LINK) LINK.send(m); }, link: () => linkState(), ac, wake,
+  present, vjoin: VJOIN, toast, hRead, readHerald: k => { $('hMsg').dataset.key = String(k); heraldMsg(k); }, toWatch, heraldCue: () => heraldCue(),
   passOf: t => IE.passOf(t), qr: t => IE.QR.svg(t, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }), onLive: f => liveFns.push(f) };
 
 /* the demo: after the fly-over, the Player Aids exactly as a player sees them (no game, no clock) */
@@ -1369,6 +1373,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=2"></script>
+<script src="virtual.js?v=3"></script>
 </body>
 </html>

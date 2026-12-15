@@ -4,6 +4,19 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.46 · Phones Rev 0.65 (15 Dec 2026): the start of a virtual evening
+The designer's order, built:
+1. **The host sets up** the Port clock on the TV or a large screen (Virtual).
+2. **Players scan the Port clock's QR code** and tap *Join the Decade*. No number yet: the phone waits in the Chamber and shows how many have joined; the clock shows the count (6 to 10).
+3. **The Herald is chosen and recorded:** *Add the Herald* on the clock shows the Herald's QR code; the Herald taps *I am the Herald* on their phone and scans it. (*Reload the Herald* shows a fresh code to move it.)
+4. **The Herald reads the Welcome** (a virtual draft with the basic rules run-down) from their phone, then taps **Open the Port**.
+5. **Every joined phone is dealt a random Warehouse and flies over the Port at once.** The Decade is played with as many Warehouses as joined; the Industries are drawn for that number (Basic switches to Balanced above 8).
+6. **One choice, once:** after the fly-over and the name, each phone asks *Activate Assistant* or *No Assistance*. The Port clock shows the Warehouse numbers that chose the Assistant. (What the Assistant does: to come.)
+7. The Herald reads the short Year One message and starts Year One.
+- Virtual drafts of the Herald's messages where they differ (Welcome, One, Two, Six, Nine, Ten, the Reveal): no Pins, the Procession round the screen, the Wonder and Detective on phones, the Iron Pacts on phones.
+- The Chairman's device button is hidden in virtual play; the clock's wording follows the virtual start.
+- The virtual Player Aids (Start Here, The Shape of the Decade) describe the new start.
+
 ## Phones Rev 0.64 (15 Dec 2026): the Player Aids for virtual play
 - In virtual play the phone's Player Aids open a **virtual edition** of eight sheets (`join/codex/v_*.html`, built by `tools/virtual_aids/build.py`): Start Here, In the Chamber · In the Port, The Shape of the Decade, The Stranger Cards (both sheets), The Production Line, The Trade Blocks and The Industries. The Five Sources and What Each Source May Provide are the same in both.
 - What they say: no Chairman (the app keeps the cards, the Herald reads and does not rule, rules are settled together in the Chamber); join with the Port clock's QR code alone; scan the Order Pass at your own Warehouse; Calls 15 s longer, the Port locks in the last 15; **if time runs out the app lays a random legal card for you** (in three places, boxed); Theft not bound by Odd ↔ Even; Espionage looks inside one Warehouse for as long as you like and is left there; FIRE! goes in by itself; the In-Hand card on the phone, shown only truthfully; no Pins; the Clearing; Production Lines on the Chamber screen from the end of Year Five; the Procession round the screen; Iron Pacts on the phones; the Wonder's record and the Detective's names on the phone; the Insurance swap phone to phone; Advanced Industries 1 / 2 / 3 by table size; unchecked confessions, kept respectful.

@@ -50,3 +50,48 @@ window.HERALD_TEXT = {
 <p>Then we walk into the Port once more, in silence, for two minutes: every Production Line lies face up. Look, and remember.</p>
 <p>When everyone is ready at the door, I will start the Procession. When it ends, we return for the Brass Torch.</p>` }
 };
+
+/* VIRTUAL PLAY (P9): the drafts that differ. The Welcome is read before the Port opens, while the phones wait:
+   it gives the basic rules, because the app keeps the cards and there is no Chairman to ask. */
+window.HERALD_TEXT_V = {
+  welcome: { title: 'The Welcome', html: `
+<p><i>Rise, and be welcome.</i></p>
+<p>Initiates of Brasshaven: tonight the great houses gather, and for ten years this city will be yours to build, to bargain over and to betray. There is no Chairman tonight: the Port keeps every card, and your phone is your Warehouse key.</p>
+<p><b>How the evening runs.</b> When I open the Port, each of you is given a Warehouse, and your phone shows you its number. <b>Your number is your first secret.</b> Tell no one.</p>
+<p>Each year the Port clock calls you, one at a time. When your phone calls you, go to the Port, alone, and <b>scan the pass at your own Warehouse</b>. The Iron Gate opens.</p>
+<p>Inside: first the Landsides, where cards wait face down. <b>Ship Through</b> what you wish, then <b>open your Warehouse</b> and <b>Dispatch</b> up to two cards. From Year Five you lay cards into your <b>Production Line</b>: that is your Industry, and it is all that will be judged.</p>
+<p>One law above all: <b>the conveyors run between Odd and Even.</b> Odd ships only to Even, Even only to Odd, and no one ships to their own Warehouse.</p>
+<p>As you leave, the Port issues you one <b>In-Hand card</b>. Keep it on your phone. Show what you like of it; your phone shows only the truth, but your words need not.</p>
+<p>Watch the clock: in the last fifteen seconds of your Call the Port locks. If you have not laid what the year requires, the Port lays a card for you.</p>
+<p>Everything else is in the <b>Player Aids</b> on your phone. Start with <b>Start Here</b>. When we disagree about a rule, we read it together; I read, and I do not rule.</p>
+<p><i>When all of you have joined, I will open the Port.</i></p>` },
+  1: { title: 'Year One', html: `
+<p><i>Your Warehouses are yours.</i></p>
+<p>Initiates, you know your numbers now. Guard them. You arrive at the Port empty-handed this year; leave it as Industrialists.</p>
+<p>Watch your phone. It will call you to the Iron Gate. When it does, go.</p>
+<p><i>The Port is open. Let the Decade begin.</i></p>` },
+  2: { title: 'The Second Year', html: `
+<p><i>A year has passed, and Brasshaven has learned your faces.</i></p>
+<p>No one wears a number here: each of you knows only your own. Watch who leaves for the Port, and when. The order of the Calls tells its own story.</p>
+<p>Remember that a word in the Chamber costs nothing, and is worth exactly that. An Industrialist need not tell the truth. A lie found out may cost dearly.</p>
+<p>Look to <b>The Trade Blocks</b>: somewhere in this room is your natural partner. Somewhere, too, is your rival.</p>` },
+  6: { title: 'The Silent Procession', proc: true, html: `
+<p><i>Before Year Six, the Port shows its Production Lines to all.</i></p>
+<p>Gather round the Port clock’s screen. For one minute, in silence, every Production Line is shown there, by its Sources, with its Warehouse number. Notes may be taken. Nothing is touched. No photographs.</p>
+<p>From now on the Production Lines appear on the screen after every year: a line that stops growing will be noticed.</p>
+<p>When everyone is ready, I will start the Procession. When it ends, Year Six begins.</p>` },
+  9: { title: 'The Last Year of the Conveyors', html: `
+<p><i>Hear this, for it will not be said again.</i></p>
+<p><b>Year Nine is the last year the conveyors run.</b> Ship, trade and make your deals now. After this year, nothing moves.</p>
+<p>If the Industrial Wonder stands among you, it records on its phone, at its Call, which places in its line count as their Source.</p>` },
+  10: { title: 'The Final Year', html: `
+<p><i>The tenth year of the Decade.</i></p>
+<p>No Ship Through. No Dispatch. No new card. At your Call your Warehouse opens at once: lay your Year Ten Production Line card, and any additional scoring cards.</p>
+<p>If the Detective Agency stands among you, it names the Industries on its phone, at its Call.</p>
+<p>Then the Iron Pacts, and the Great Reveal.</p>` },
+  reveal: { title: 'The Great Reveal', proc: true, html: `
+<p><i>The Decade is over.</i></p>
+<p>Make your Iron Pacts now, on your phones: one of you offers, the other scans, both accept. One handshake each, and it binds.</p>
+<p>Then gather round the screen once more, in silence, for one minute, and look at every Production Line.</p>
+<p>When everyone is ready, I will start the Procession. When it ends, the Port counts every line, and we come to the Brass Torch.</p>` }
+};

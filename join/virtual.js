@@ -128,6 +128,7 @@ const css = `
   #vx #vxNotes .vx-row.vx-pad{grid-column:2;grid-row:3}
   #vx #vxNotes > .vx-pad:last-child{grid-column:2;grid-row:4}
 }
+#hMsg,#notice{z-index:95 !important}   /* the Herald's message and notices sit above these screens */
 #vxPanel{width:min(100%,420px);margin:6px auto 2px;border:1px solid #6b4517;border-radius:14px;padding:10px 12px;background:rgba(74,42,12,.3);display:flex;gap:12px;align-items:center}
 #vxPanel[hidden]{display:none}
 #vxPanel .vx-pbtns{flex:1;display:flex;flex-direction:column;gap:6px}
@@ -137,6 +138,20 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 /* ---------- the screens ---------- */
 const root = document.createElement('div'); root.id = 'vx';
 root.innerHTML = `
+<section class="vx-scr" id="vxJoin">
+  <div class="vx-top"><div class="vx-kick">The Chamber of Brasshaven</div><div class="vx-t">You have joined</div><p class="vx-sub" id="vxJoinSub">Your Warehouse is given when the Herald opens the Port.</p></div>
+  <div class="vx-scroll">
+    <div class="vx-panel" style="text-align:center"><div style="font:900 44px Cinzel,serif" id="vxJoinN">–</div><div class="vx-kick">Initiates in the Chamber</div></div>
+    <div class="vx-panel" id="vxHPanel" hidden>
+      <div class="vx-kick">You are the Herald</div>
+      <p class="vx-hint" id="vxHHint">Read the Welcome aloud to the Chamber. When everyone has joined, open the Port: every phone is given its Warehouse at once.</p>
+      <button class="vx-btn" id="vxHRead">Read the Welcome</button>
+      <button class="vx-btn red" id="vxHOpen" style="margin-top:10px">Open the Port</button>
+    </div>
+    <button class="vx-btn ghost" id="vxHScan">I am the Herald: scan the Herald’s code</button>
+    <p class="vx-hint" style="text-align:center" id="vxJoinHint">Wait in the Chamber. Your phone will fly you over the Port and show you your number.</p>
+  </div>
+</section>
 <section class="vx-scr" id="vxCh">
   <div class="vx-top"><div class="vx-kick" id="vxChKick">In the Chamber</div><div class="vx-t">Your In-Hand card</div></div>
   <div class="vx-scroll">
@@ -207,6 +222,12 @@ root.innerHTML = `
 <div class="vx-full" id="vxSpyBox"><div class="vx-kick">Espionage</div><div class="vx-t" id="vxSpyT"></div><div class="vx-cards" id="vxSpyCards" style="flex-wrap:wrap;justify-content:center;max-width:94vw"></div><p class="vx-sub" id="vxSpyTime"></p><button class="vx-btn ghost" id="vxSpyDone" style="max-width:340px">Done</button></div>
 <div class="vx-full" id="vxSwapBox"></div>
 <div class="vx-full" id="vxPactBox"></div>
+<div class="vx-full" id="vxAssist">
+  <div class="vx-kick">One choice, once</div><div class="vx-t" style="text-align:center">The Assistant</div>
+  <p class="vx-sub" style="text-align:center;max-width:340px">The Assistant helps you through the Decade on your phone. Choose now: you cannot change your mind later. The Port clock shows the Warehouse numbers that chose it.</p>
+  <button class="vx-btn" id="vxAsOn" style="max-width:340px">Activate Assistant</button>
+  <button class="vx-btn ghost" id="vxAsOff" style="max-width:340px">No Assistance</button>
+</div>
 <div class="vx-busy" id="vxBusy">The Port clock…</div>
 <div class="vx-toast" id="vxToast"></div>`;
 document.body.appendChild(root);
@@ -252,7 +273,7 @@ const setStep = st => store.set(gk('ie-vcall'), { key: callKey(), step: st });
 try { const v = store.get(gk('ie-vview')); if (v) VW = V.unpack(v); } catch (e) {}
 
 function show(id){ scr = id; root.querySelectorAll('.vx-scr').forEach(s => { if (s.id !== 'vxNotes') s.classList.toggle('on', s.id === id); }); root.classList.add('on'); on = true; }
-function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
+function hideAll(){ stopCam(); closeSheet(); ['vxSpin', 'vxShowBox', 'vxSpyBox', 'vxSwapBox', 'vxPactBox', 'vxAssist'].forEach(i => $(i).classList.remove('on')); $('vxNotes').classList.remove('on'); root.classList.remove('on'); on = false; scr = ''; }
 let tT; function toast(t){ $('vxToast').textContent = t; $('vxToast').classList.add('on'); clearTimeout(tT); tT = setTimeout(() => $('vxToast').classList.remove('on'), 2800); }
 function sheet(html){ $('vxSheetIn').innerHTML = html; $('vxSheet').classList.add('on'); }
 function closeSheet(){ $('vxSheet').classList.remove('on'); }
@@ -381,6 +402,11 @@ async function startCam(){
 function stopCam(){ clearTimeout(camT); if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; $('vxCamBox').hidden = true; $('vxCam').hidden = false; }
 function bad(msg){ soundRefuse(); try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch (e) {} $('vxScanBad').textContent = msg; $('vxScanBad').hidden = false; }
 function scanned(text){
+  if (camMode === 'herald') {
+    const m = /IE-HERALD:([A-Za-z0-9]+)/.exec(text);
+    if (m) { stopCam(); sendOnce('vherald', { code: m[1] }); joinScreen(); return; }
+    if (Date.now() - lastBad > 2500) { lastBad = Date.now(); bad('That is not the Herald’s code.'); } return;
+  }
   if (camMode === 'pact') {
     const m = /IE-PACT:([A-Za-z0-9]+)/.exec(text);
     if (m) { stopCam(); act('pactJoin', { code: m[1] }, r => { if (r.ok) renderPact(); else hideAll(); }); return; }
@@ -398,7 +424,7 @@ function scanned(text){
 }
 $('vxCam').addEventListener('click', startCam);
 $('vxCamStop').addEventListener('click', stopCam);
-$('vxScanBack').addEventListener('click', () => { stopCam(); if (camMode === 'swap') { renderChamber(); show('vxCh'); } else hideAll(); });
+$('vxScanBack').addEventListener('click', () => { stopCam(); if (camMode === 'swap') { renderChamber(); show('vxCh'); } else if (camMode === 'herald') joinScreen(); else hideAll(); });
 $('vxScanRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; J.ac();
   if (+b.dataset.w !== seat()) { bad('That is not your Warehouse. The Port stays shut.'); return; } gate(); });
 
@@ -729,6 +755,68 @@ function renderPact(){
   b.classList.add('on'); root.classList.add('on'); on = true;
 }
 
+/* ---------- the start of virtual play: join, the Herald, the Port opens, the Assistant ---------- */
+const waits = {};
+function sendOnce(t, extra, tries){   // a message the clock answers with t + '-r'; sent again until it does
+  const nonce = t + Date.now().toString(36) + (++nonceN); waits[t] = nonce;
+  const go = (k) => { if (waits[t] !== nonce || k > (tries || 6)) return; if (J.link()) J.send(Object.assign({ t, dev: J.dev, nonce }, extra || {})); setTimeout(() => go(k + 1), 5000); };
+  go(1); return nonce;
+}
+const isHeraldPre = () => { const s = ST(); return !!s && !!s.hdev && s.hdev === J.dev; };
+function joinScreen(){
+  if (seat()) return;
+  store.set(gk('ie-vjoined'), true);
+  if (!waits.vjoin) sendOnce('vjoin', {});
+  camMode = ''; renderJoin(); show('vxJoin');
+}
+function renderJoin(){
+  const s = ST() || {}, h = isHeraldPre(), read = J.hRead().includes('welcome'), n = s.vjoined || 0;
+  $('vxJoinN').textContent = n || '–';
+  $('vxHPanel').hidden = !h; $('vxHScan').hidden = h;
+  $('vxHScan').textContent = s.hdev ? 'Move the Herald to this phone: scan the Herald’s code' : 'I am the Herald: scan the Herald’s code';
+  $('vxHRead').textContent = read ? 'Read the Welcome again' : 'Read the Welcome';
+  $('vxHOpen').disabled = !read || n < 6;
+  $('vxHHint').textContent = !read ? 'Read the Welcome aloud to the Chamber first.' : n < 6 ? 'At least six Initiates must join before the Port can open (' + n + ' so far).' : 'When everyone has joined, open the Port: every phone is given its Warehouse at once, and the Decade’s number of Warehouses is the number who joined.';
+  $('vxJoinHint').textContent = s.vopen ? 'The Port is open. Your Warehouse is on its way…' : 'Wait in the Chamber. When the Herald opens the Port your phone flies you over it and shows you your number.';
+}
+$('vxHScan').addEventListener('click', () => {
+  J.wake(); camMode = 'herald'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true;
+  $('vxScanKick').textContent = 'The Herald'; $('vxScanT').textContent = 'Scan the Herald’s code'; $('vxCam').textContent = 'Scan the Herald’s code';
+  $('vxScanSub').textContent = 'The Port clock shows the Herald’s code when Add the Herald is tapped.';
+  show('vxScan'); startCam();
+});
+$('vxHRead').addEventListener('click', () => { J.wake(); J.readHerald('welcome'); });
+document.getElementById('hmDone') && document.getElementById('hmDone').addEventListener('click', () => setTimeout(() => { if (scr === 'vxJoin') renderJoin(); }, 50));
+$('vxHOpen').addEventListener('click', () => {
+  sheet(`<div class="vx-kick">Open the Port</div><p>Every phone that has joined is given its Warehouse now, and the Decade is played with that many Warehouses (${(ST() || {}).vjoined || 0}). No one can join after this.</p><button class="vx-btn red" id="vxOk">Open the Port</button><button class="vx-btn ghost" id="vxShX">Not yet</button>`);
+  $('vxShX').onclick = closeSheet; $('vxOk').onclick = () => { closeSheet(); $('vxHOpen').disabled = true; sendOnce('hdeal', {}, 3); };
+});
+let presented = false;
+function vStart(s){
+  if (!J.vjoin || seat()) return;
+  if (s.vopen && !presented) { presented = true; hideAll(); J.present(0); return; }   // the Port is open: fly over it
+  if (store.get(gk('ie-vjoined')) && !presented && (scr === 'vxJoin' || !on)) { if (scr !== 'vxJoin') joinScreen(); else renderJoin(); }
+}
+function onMsg(m){
+  if (waits[m.t.replace(/-r$/, '')] === m.nonce) delete waits[m.t.replace(/-r$/, '')];
+  if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'Ten Initiates have joined: the Chamber is full.' : 'The Port clock refused.');
+  if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald.' : m.why === 'notjoined' ? 'Join the Decade first.' : 'That Herald’s code has expired: ask for it again.');
+  if (m.t === 'hdeal-r') { if (m.ok) toast('The Port is open.'); else { toast(m.why === 'few' ? 'At least six Initiates must join first.' : 'The Port clock refused.'); renderJoin(); } }
+  if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you.' : 'No Assistance: you play on your own.'); J.heraldCue(); }
+  if (scr === 'vxJoin') renderJoin();
+}
+/* after the fly-over and the name: one choice, once */
+function askAssist(){
+  if (!J.vjoin || !seat() || store.get(gk('ie-vassist')) || $('vxAssist').classList.contains('on')) return;
+  const nb = document.getElementById('nameBox'), w = document.getElementById('sWatch');
+  if (!w || !w.classList.contains('on') || (nb && !nb.hidden)) return;
+  root.classList.add('on'); on = true; $('vxAssist').classList.add('on');
+}
+const pickAssist = v => { $('vxAsOn').disabled = $('vxAsOff').disabled = true; sendOnce('vassist', { seat: seat(), on: v }); setTimeout(() => { $('vxAsOn').disabled = $('vxAsOff').disabled = false; }, 6000); };
+$('vxAsOn').addEventListener('click', () => pickAssist(true));
+$('vxAsOff').addEventListener('click', () => pickAssist(false));
+setInterval(askAssist, 1500);
+
 /* ---------- the Note Pad ---------- */
 function codes(){
   const n = (ST() || {}).players || 10;
@@ -772,6 +860,7 @@ function renderAll(prev){
 }
 let lastSig = '', wasIn = false;
 function onState(s, k){
+  if (s && s.play === 'virtual' && J.vjoin && !seat()) { vStart(s); return; }
   if (!s || s.play !== 'virtual' || !k || !k.h) { panel.hidden = true; if (on && !$('vxNotes').classList.contains('on')) hideAll(); return; }
   const sig = [s.year, s.phase, s.idx].join('|');
   if (sig !== lastSig) { lastSig = sig; askSoon(); }
@@ -788,7 +877,8 @@ function onState(s, k){
 J.onLive(() => askSoon());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && virtual()) askSoon(); });
 
-window.IEV = { onView, onState, myCall, isOpen: () => on, _view: () => VW };
+window.IEV = { onView, onState, onMsg, joinScreen, myCall, isOpen: () => on, _view: () => VW };
+if (J.vjoin && !seat() && store.get(gk('ie-vjoined'))) setTimeout(joinScreen, 300);   // reopened before the Port opened: back to the waiting screen
 window.IEVtestJoin = c => { stopCam(); joinSwap(c); };   // test hooks: a scanned swap or pact code
 window.IEVtestPact = c => { stopCam(); act('pactJoin', { code: c }, r => { if (r.ok) renderPact(); }); };
 })();

@@ -249,6 +249,10 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 /* pin pad */
 .overlay{position:fixed;inset:0;background:rgba(10,5,2,.82);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
 .overlay.on{display:flex}
+.vassist{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:1.2vh}
+.vassist span{font:700 13px Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:#cdb37e}
+.vassist b{min-width:2em;padding:2px 8px;border-radius:8px;background:#f2d48a;color:#2a1606;font:900 clamp(18px,2.4vw,28px) Cinzel,serif;text-align:center}
+.vassist i{font:italic 16px Georgia,serif;color:#cdb37e}
 .vlines{display:grid;gap:8px;margin-top:2vh;text-align:left}
 .vlines .vl{display:flex;align-items:center;gap:10px}
 .vlines .vl b{font:700 clamp(18px,2.4vw,28px) Cinzel,serif;color:#f2d48a;min-width:2.2em;text-align:right}
@@ -464,6 +468,7 @@ body.dial-gauge .steam{display:block}
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
+  <div class="vassist" id="vAssist" hidden></div>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
   <button class="ghost" id="bLines" type="button" hidden style="min-height:44px;font-size:15px">The Production Lines</button>
   <button class="hreload" id="bHReload" type="button">Reload the Herald</button>
@@ -591,6 +596,8 @@ body.dial-gauge .steam{display:block}
     <div class="t" style="font-size:22px">Herald: your Warehouse number</div>
     <div class="pinsub">Everyone else, look away. Your phone becomes the Herald’s for the whole Decade.</div>
     <div class="keys hkeys" id="hKeys"></div>
+    <div id="hQrBox" hidden style="text-align:center"><div id="hQr" style="width:min(46vh,320px);margin:10px auto;background:#f3e3bd;border-radius:10px;padding:10px"></div>
+      <div class="pinsub">On the Herald’s phone: <b>I am the Herald</b>, then scan this code.</div></div>
     <div class="pinsub" id="hErr" style="min-height:1.4em;color:#e8a080"></div>
     <div class="row"><button class="ghost" id="hCancel">Cancel</button></div>
   </div>
@@ -708,7 +715,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.45';
+const REV = '3.46';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1020,12 +1027,14 @@ function renderLock(){
   $('lTitle').textContent = 'Year ' + WORDS[y] + ' awaits';
   $('lLen').innerHTML = 'Calls this year <b>' + fmt(S.adjYear === y ? S.callSec : presetCall(y)) + '</b>';
   $('bLines').hidden = !(S.vg && y >= 6);
-  $('lSub').textContent = y===1 ? 'Who is first? Who is last? Scan your Order Passes; choose your Herald.' : 'A new Order of Access will be drawn when the Herald starts the year.';
+  $('bChairDev').hidden = S.play === 'virtual';   // no Chairman in virtual play
+  $('lSub').textContent = y===1 ? (S.play === 'virtual' ? (S.vdeal ? 'Who is first? Who is last? The Port is open.' : 'Scan the code to join; choose your Herald.') : 'Who is first? Who is last? Scan your Order Passes; choose your Herald.') : 'A new Order of Access will be drawn when the Herald starts the year.';
   renderSeats();
 }
 /* the Herald's plaque on the locked screen, and the Add the Herald button once every Initiate has reported */
 function renderHeraldCue(){
   if (S.phase !== 'locked' || !$('lCue')) return; const y = S.year;
+  if (S.play === 'virtual' && y === 1) { renderVStart(); return; }
   const hd = heraldDev(), all = Object.keys(S.seats || {}).length > 0;   // the Herald's own phone must have reported; nobody else need have
   $('lCueT').textContent = hd ? 'The Herald is ready' : 'The Herald';
   $('lCueText').textContent = !hd ? (all ? 'Choose your Herald. Once the Herald’s phone has scanned its Order Pass, the Herald taps Add the Herald and gives their Warehouse number, in private.' : 'Choose your Herald. The Herald scans their Order Pass first; then Add the Herald appears here.')
@@ -1033,10 +1042,69 @@ function renderHeraldCue(){
     : 'The Herald reads this year’s message from their phone, then starts Year ' + WORDS[y] + '.';
   $('bAddHerald').hidden = !!hd || y !== 1 || !all;
 }
+/* ---------- VIRTUAL PLAY: the start of the evening ----------
+   Phones join with the Port clock's QR code (no number yet). The players choose a Herald, who scans the Herald's code shown here.
+   The Herald reads the Welcome, then opens the Port from their phone: the clock deals every joined phone a random Warehouse
+   (the number of Warehouses is the number joined, 6 to 10), and every phone flies over the Port at once. Each player then chooses,
+   once, Activate Assistant or No Assistance; this screen shows the numbers that chose the Assistant. Then the Herald starts Year One. */
+const vJoined = () => Object.keys(S.vjoin || {}).length;
+function renderVStart(){
+  const hd = heraldDev(), dealt = !!S.vdeal, n = vJoined();
+  const asked = Object.keys(S.vassist || {}), on = asked.filter(k => S.vassist[k]).map(Number).sort((a, b) => a - b);
+  $('lCueT').textContent = !hd ? 'The Herald' : dealt ? 'The Port is open' : 'The Herald is ready';
+  $('lCueText').textContent = !hd ? (n ? 'Choose your Herald, then tap Add the Herald: the Herald scans the code with their phone.' : 'Scan the code with your phone’s camera to join. Then choose your Herald.')
+    : !dealt ? 'The Herald reads the Welcome from their phone, then opens the Port: every phone is given its Warehouse.' + (n < 6 ? ' At least six must join first.' : '')
+    : 'Assistance chosen by ' + asked.length + ' of ' + S.players + '. ' + (on.length ? 'The Assistant serves Warehouse' + (on.length > 1 ? 's ' : ' ') + on.join(', ') + '.' : 'No Assistant yet.') + ' Then the Herald starts Year One.';
+  $('bAddHerald').hidden = !!hd || dealt || !n;
+  const va = $('vAssist'); if (va) { va.hidden = !dealt; va.innerHTML = '<span>Assistant</span>' + (on.length ? on.map(k => `<b>${k}</b>`).join('') : '<i>none</i>'); }
+}
+function vJoin(m){
+  if (S.play !== 'virtual') return;
+  const reply = (ok, why) => LINK.send({ t: 'vjoin-r', dev: m.dev, nonce: m.nonce, ok, why, n: vJoined() });
+  S.vjoin = S.vjoin || {};
+  if (S.vdeal && !S.vdeal[m.dev]) return reply(false, 'sealed');
+  if (!S.vjoin[m.dev] && vJoined() >= 10) return reply(false, 'full');
+  if (!S.vjoin[m.dev]) { S.vjoin[m.dev] = Date.now(); save(); clank(0, .4); render(); stateSoon(true); }
+  reply(true);
+}
+function vHerald(m){
+  const reply = (ok, why) => LINK.send({ t: 'vherald-r', dev: m.dev, nonce: m.nonce, ok, why });
+  if (S.play !== 'virtual' || !S.vhcode || String(m.code) !== S.vhcode) return reply(false, 'code');
+  S.vjoin = S.vjoin || {}; if (!S.vjoin[m.dev] && !Object.values(S.seats).some(x => x.dev === m.dev)) return reply(false, 'notjoined');
+  const was = heraldDev(); S.vhdev = m.dev; S.vhcode = ''; save();
+  if (was && was !== m.dev) LINK.send({ t: 'unherald', dev: was });
+  LINK.send({ t: 'heraldok', dev: m.dev }); reply(true);
+  $('oHerald').classList.remove('on'); clank(0, .6); stateSoon(true); render();
+}
+function vDeal(m){
+  const reply = (ok, why) => LINK.send({ t: 'hdeal-r', dev: m.dev, nonce: m.nonce, ok, why });
+  if (S.play !== 'virtual' || heraldDev() !== m.dev) return reply(false, 'notherald');
+  if (S.vdeal) return reply(true);
+  const devs = Object.keys(S.vjoin || {});
+  if (devs.length < 6) return reply(false, 'few');
+  S.players = Math.min(10, devs.length);
+  if ((S.indMode || 'advanced') === 'basic' && S.players > BASIC.length) S.indMode = 'balanced';   // Basic is for 6 to 8
+  drawInds(); S.callSec = presetCall(1);
+  const seats = shuffle(Array.from({ length: S.players }, (_, i) => i + 1));
+  S.vdeal = {}; devs.slice(0, S.players).forEach((d, i) => S.vdeal[d] = seats[i]);
+  S.vassist = {}; save(); reply(true); gateSound(); stateSoon(true); render();
+}
+function vAssist(m){
+  const st = S.seats[+m.seat]; if (!st || st.dev !== m.dev) return;
+  S.vassist = S.vassist || {};
+  if (!(String(m.seat) in S.vassist)) { S.vassist[m.seat] = !!m.on; save(); render(); }
+  LINK.send({ t: 'vassist-r', dev: m.dev, nonce: m.nonce, ok: true, on: !!S.vassist[m.seat] });
+}
+
 /* ---------- the Herald: chosen by the players, added here by Warehouse number; their phone starts every year ---------- */
-const heraldDev = () => { const h = S.herald, st = h && S.seats && S.seats[h.seat]; return st ? st.dev : ''; };
+const heraldDev = () => { if (S.play === 'virtual' && S.vhdev) return S.vhdev; const h = S.herald, st = h && S.seats && S.seats[h.seat]; return st ? st.dev : ''; };
 function heraldPad(){
   audio(); $('hErr').textContent = '';
+  const v = S.play === 'virtual';   // virtual play: the Herald is chosen before any number is dealt, by scanning this code
+  $('hKeys').hidden = v; $('hQrBox').hidden = !v;
+  $('oHerald').querySelector('.t').textContent = v ? 'Herald: scan this code' : 'Herald: your Warehouse number';
+  $('oHerald').querySelector('.pinsub').textContent = v ? 'The players have chosen their Herald. Their phone becomes the Herald’s for the whole Decade.' : 'Everyone else, look away. Your phone becomes the Herald’s for the whole Decade.';
+  if (v) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); $('hQr').innerHTML = IE.QR.svg('IE-HERALD:' + S.vhcode, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('oHerald').classList.add('on'); return; }
   $('hKeys').innerHTML = Array.from({ length: S.players }, (_, i) => `<button class="brass" data-s="${i + 1}">${i + 1}</button>`).join('');
   $('oHerald').classList.add('on');
 }
@@ -1396,6 +1464,7 @@ function heraldOpens(m){
   const reply = (ok, why) => LINK.send({ t: 'hopen-r', dev: m.dev, nonce: m.nonce, ok, why });
   if (!heraldDev() || heraldDev() !== m.dev) return reply(false, 'notherald');
   if (S.phase !== 'locked' || +m.year !== S.year) return reply(false, 'notnow');
+  if (S.play === 'virtual' && S.year === 1 && !S.vdeal) return reply(false, 'notopen');
   if (S.proc || (S.year === 6 && !(S.procDone || {})[6])) return reply(false, 'proc');
   reply(true); openYear();
 }
@@ -1469,7 +1538,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '') + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vassist = {}; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
@@ -1662,6 +1731,10 @@ function onLink(m){
   if ((m.t === 'vq' || m.t === 'va') && LINK) { vMsg(m); return; }
   if (m.t === 'hello' && LINK) { if (Date.now() - lastHello > 3000) { lastHello = Date.now(); stateSoon(true); } else if (!helloLate) helloLate = setTimeout(() => { helloLate = null; lastHello = Date.now(); stateSoon(true); }, 3000); return; }   // hellos in a burst get one more state at the end of it
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }
+  if (m.t === 'vjoin' && LINK) { vJoin(m); return; }
+  if (m.t === 'vherald' && LINK) { vHerald(m); return; }
+  if (m.t === 'hdeal' && LINK) { vDeal(m); return; }
+  if (m.t === 'vassist' && LINK) { vAssist(m); return; }
   if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
   if (m.t === 'hproc' && LINK) { heraldProc(m); return; }
   if (m.t === 'hctl' && LINK) { heraldCtl(m); return; }
@@ -1671,9 +1744,8 @@ function onLink(m){
   S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
   if (S.play === 'virtual' && !+m.seat) {   // virtual play: no Order Pass; this phone's Warehouse, or a random free one
     const mine = Object.keys(S.seats).find(k => S.seats[k].dev === m.dev);
-    const free = Array.from({ length: S.players }, (_, i) => i + 1).filter(k => !S.seats[k]);
-    m.seat = mine ? +mine : (!S.seatLock && free.length ? free[Math.floor(Math.random() * free.length)] : 0);
-    if (!m.seat) { LINK.send({ t: 'seat', seat: 0, dev: m.dev, nonce: m.nonce, ok: false, why: S.seatLock ? 'sealed' : 'full', players: S.players, year: S.year, sealed: !!S.seatLock }); return; }
+    m.seat = mine ? +mine : (S.vdeal && S.vdeal[m.dev]) || 0;   // only the Warehouse the Herald's opening dealt to this phone
+    if (!m.seat) { LINK.send({ t: 'seat', seat: 0, dev: m.dev, nonce: m.nonce, ok: false, why: !S.vdeal ? 'notyet' : S.seatLock ? 'sealed' : 'full', players: S.players, year: S.year, sealed: !!S.seatLock }); return; }
   }
   const n = +m.seat, cur = S.seats[n], other = Object.keys(S.seats).find(k => S.seats[k].dev === m.dev && +k !== n);
   const before = Object.keys(S.seats).length;
@@ -1699,7 +1771,7 @@ let lastSig = '', stateT = null, lastHello = 0, helloLate = null;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
   const left = pausedRun ? S.left : Math.max(0, (S.endAt - Date.now())/1000);
-  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), conf: S.confOn !== false, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
+  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), conf: S.confOn !== false, vjoined: vJoined(), vopen: !!S.vdeal, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec,
            joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec, aids: !!S.aids,
            hdev: heraldDev(), procLeft: S.proc ? Math.max(0, Math.round((S.proc.end - Date.now()) / 100) / 10) : 0, procKey: S.proc ? S.proc.key : null, procDone: S.procDone || {},
            inPort: ph === 'call' ? S.order[S.idx] || 0 : 0, left: (ph === 'call' || ph === 'settle') ? Math.round(left*10)/10 : 0 };
@@ -1708,7 +1780,7 @@ function stateSoon(force){
   clearTimeout(stateT);
   stateT = setTimeout(() => {
     if (!LINK || !S.game) return;
-    const m = stateMsg(), sig = [m.year, m.phase, m.paused, m.idx, m.inPort, Math.round(S.endAt/1000), Math.round(S.left||0), (m.order||[]).join(''), m.hdev, m.procKey, JSON.stringify(m.procDone)].join('|');
+    const m = stateMsg(), sig = [m.vjoined, m.vopen, m.year, m.phase, m.paused, m.idx, m.inPort, Math.round(S.endAt/1000), Math.round(S.left||0), (m.order||[]).join(''), m.hdev, m.procKey, JSON.stringify(m.procDone)].join('|');
     if (!force && sig === lastSig) return;
     lastSig = sig; LINK.send(m); if (CLINK) CLINK.send(m); toLocal(m);
   }, 250);
@@ -1720,13 +1792,14 @@ function renderSeats(){
   if (!S.game || !$('lJoin')) { if ($('lJoin')) $('lJoin').style.display = 'none'; return; }
   $('lJoin').style.display = '';
   const url = joinUrl();
-  $('lJoinP').textContent = S.play === 'virtual' ? 'Scan this with your phone’s camera. The Port gives you a Warehouse; your number is your first secret.' : 'Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.';
+  $('lJoinP').textContent = S.play === 'virtual' ? (S.vdeal ? 'The Port is open: every Warehouse has been given. No one can join now.' : 'Scan this with your phone’s camera to join. When the Herald opens the Port, your phone shows your Warehouse: your number is your first secret.') : 'Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.';
   $('jJoinP').textContent = S.play === 'virtual' ? 'Scan with your phone’s camera. Tell no one your number.' : 'Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.';
   if ($('lQr').dataset.url !== url) { $('lQr').innerHTML = $('jQr').innerHTML = IE.QR.svg(url, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('lQr').dataset.url = url; }
   const c = Object.keys(S.seats).length, t = titleOf();
   $('lJoinT').textContent = t + ', report to the Port';
   $('lSeats').innerHTML = $('jSeats').innerHTML = studs();
-  const st = linkState === 'live' ? c + ' of ' + S.players + ' ' + t + ' have reported' + (heraldDev() ? ' · the Herald is ready' : '') : linkState === 'off' ? 'Offline · phones cannot report' : 'Reaching the relay…';
+  const vpre = S.play === 'virtual' && !S.vdeal;
+  const st = linkState === 'live' ? (vpre ? vJoined() + ' ' + t + ' have joined (6 to 10)' : c + ' of ' + S.players + ' ' + t + ' have reported') + (heraldDev() ? ' · the Herald is ready' : '') : linkState === 'off' ? 'Offline · phones cannot report' : 'Reaching the relay…';
   $('lLink').textContent = st; $('lLink').classList.toggle('live', linkState === 'live');
   $('jCount').textContent = st + (S.seatLock ? ' · Passes sealed' : '');
   $('jUnseal').style.display = joinAdmin && S.seatLock ? '' : 'none';
