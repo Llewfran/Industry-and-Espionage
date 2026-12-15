@@ -57,14 +57,14 @@ window.HERALD_TEXT_V = {
   welcome: { title: 'The Welcome', html: `
 <p><i>Rise, and be welcome.</i></p>
 <p>Initiates of Brasshaven: tonight the great houses gather, and for ten years this city will be yours to build, to bargain over and to betray. There is no Chairman tonight: the Port keeps every card, and your phone is your Warehouse key.</p>
-<p><b>How the evening runs.</b> When I open the Port, each of you is given a Warehouse, and your phone shows you its number. <b>Your number is your first secret.</b> Tell no one.</p>
+<p><b>How the evening runs.</b> When I start the game, each of you is given a Warehouse, and your phone shows you its number. <b>Your number is your first secret.</b> Tell no one.</p>
 <p>Each year the Port clock calls you, one at a time. When your phone calls you, go to the Port, alone, and <b>scan the pass at your own Warehouse</b>. The Iron Gate opens.</p>
 <p>Inside: first the Landsides, where cards wait face down. <b>Ship Through</b> what you wish, then <b>open your Warehouse</b> and <b>Dispatch</b> up to two cards. From Year Five you lay cards into your <b>Production Line</b>: that is your Industry, and it is all that will be judged.</p>
 <p>One law above all: <b>the conveyors run between Odd and Even.</b> Odd ships only to Even, Even only to Odd, and no one ships to their own Warehouse.</p>
 <p>As you leave, the Port issues you one <b>In-Hand card</b>. Keep it on your phone. Show what you like of it; your phone shows only the truth, but your words need not.</p>
 <p>Watch the clock: in the last fifteen seconds of your Call the Port locks. If you have not laid what the year requires, the Port lays a card for you.</p>
 <p>Everything else is in the <b>Player Aids</b> on your phone. Start with <b>Start Here</b>. When we disagree about a rule, we read it together; I read, and I do not rule.</p>
-<p><i>When all of you have joined, I will open the Port.</i></p>` },
+<p><i>Watch your phones. I start the game now.</i></p>` },
   1: { title: 'Year One', html: `
 <p><i>Your Warehouses are yours.</i></p>
 <p>Initiates, you know your numbers now. Guard them. You arrive at the Port empty-handed this year; leave it as Industrialists.</p>

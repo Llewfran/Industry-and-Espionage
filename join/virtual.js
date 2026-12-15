@@ -139,14 +139,14 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 const root = document.createElement('div'); root.id = 'vx';
 root.innerHTML = `
 <section class="vx-scr" id="vxJoin">
-  <div class="vx-top"><div class="vx-kick">The Chamber of Brasshaven</div><div class="vx-t">You have joined</div><p class="vx-sub" id="vxJoinSub">Your Warehouse is given when the Herald opens the Port.</p></div>
+  <div class="vx-top"><div class="vx-kick">The Chamber of Brasshaven</div><div class="vx-t">You are in</div><p class="vx-sub" id="vxJoinSub">Your Warehouse is given when the Herald starts the game.</p></div>
   <div class="vx-scroll">
     <div class="vx-panel" style="text-align:center"><div style="font:900 44px Cinzel,serif" id="vxJoinN">–</div><div class="vx-kick">Initiates in the Chamber</div></div>
     <div class="vx-panel" id="vxHPanel" hidden>
       <div class="vx-kick">You are the Herald</div>
-      <p class="vx-hint" id="vxHHint">Read the Welcome aloud to the Chamber. When everyone has joined, open the Port: every phone is given its Warehouse at once.</p>
-      <button class="vx-btn" id="vxHRead">Read the Welcome</button>
-      <button class="vx-btn red" id="vxHOpen" style="margin-top:10px">Open the Port</button>
+      <p class="vx-hint" id="vxHHint">Read the Welcome aloud, then start the game.</p>
+      <button class="vx-btn" id="vxHOpen">Start the game</button>
+      <button class="vx-btn ghost" id="vxHRead" style="margin-top:10px">Read the Welcome again</button>
     </div>
     <button class="vx-btn ghost" id="vxHScan" hidden>Scan the Herald’s code</button>
     <p class="vx-hint" style="text-align:center" id="vxJoinHint">Wait in the Chamber. Your phone will fly you over the Port and show you your number.</p>
@@ -773,10 +773,10 @@ function renderJoin(){
   const s = ST() || {}, h = isHeraldPre(), read = J.hRead().includes('welcome'), n = s.vjoined || 0;
   $('vxJoinN').textContent = n || '–';
   $('vxHPanel').hidden = !h; $('vxHScan').hidden = true;   // the Herald scans the code on the Port clock with the phone's own camera
-  $('vxHRead').textContent = read ? 'Read the Welcome again' : 'Read the Welcome';
-  $('vxHOpen').disabled = !read || n < 6;
-  $('vxHHint').textContent = !read ? 'Read the Welcome aloud to the Chamber first.' : n < 6 ? 'At least six Initiates must join before the Port can open (' + n + ' so far).' : 'When everyone has joined, open the Port: every phone is given its Warehouse at once, and the Decade’s number of Warehouses is the number who joined.';
-  $('vxJoinHint').textContent = s.vopen ? 'The Port is open. Your Warehouse is on its way…' : 'Wait in the Chamber. When the Herald opens the Port your phone flies you over it and shows you your number.';
+  $('vxHOpen').hidden = !read; $('vxHRead').hidden = !read;
+  $('vxHHint').textContent = read ? 'When the Chamber is ready, start the game: every phone flies over the Port and shows its number.' : 'Read the Welcome aloud to the Chamber.';
+  if (h && !read && !renderJoin.shown && document.getElementById('hMsg').hidden) { renderJoin.shown = true; J.readHerald('welcome'); }   // the Welcome opens by itself
+  $('vxJoinHint').textContent = s.vopen ? 'The game has begun. Your Warehouse is on its way…' : 'Wait in the Chamber. When the Herald starts the game, your phone flies you over the Port and shows you your number.';
 }
 $('vxHScan').addEventListener('click', () => {
   J.wake(); camMode = 'herald'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true;
@@ -786,10 +786,7 @@ $('vxHScan').addEventListener('click', () => {
 });
 $('vxHRead').addEventListener('click', () => { J.wake(); J.readHerald('welcome'); });
 document.getElementById('hmDone') && document.getElementById('hmDone').addEventListener('click', () => setTimeout(() => { if (scr === 'vxJoin') renderJoin(); }, 50));
-$('vxHOpen').addEventListener('click', () => {
-  sheet(`<div class="vx-kick">Open the Port</div><p>Every phone that has joined is given its Warehouse now, and the Decade is played with that many Warehouses (${(ST() || {}).vjoined || 0}). No one can join after this.</p><button class="vx-btn red" id="vxOk">Open the Port</button><button class="vx-btn ghost" id="vxShX">Not yet</button>`);
-  $('vxShX').onclick = closeSheet; $('vxOk').onclick = () => { closeSheet(); $('vxHOpen').disabled = true; sendOnce('hdeal', {}, 3); };
-});
+$('vxHOpen').addEventListener('click', () => { $('vxHOpen').disabled = true; sendOnce('hdeal', {}, 3); setTimeout(() => { $('vxHOpen').disabled = false; }, 8000); });
 let presented = false;
 function vStart(s){
   if (!J.vjoin || seat()) return;
@@ -800,7 +797,7 @@ function onMsg(m){
   if (waits[m.t.replace(/-r$/, '')] === m.nonce) delete waits[m.t.replace(/-r$/, '')];
   if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'Ten Initiates have joined: the Chamber is full.' : 'The Port clock refused.');
   if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald. Read the Welcome to the Chamber.' : m.why === 'notjoined' ? 'The Port is already open.' : 'That Herald’s code has expired: scan the one on the Port clock now.');
-  if (m.t === 'hdeal-r') { if (m.ok) toast('The Port is open.'); else { toast(m.why === 'few' ? 'At least six Initiates must join first.' : 'The Port clock refused.'); renderJoin(); } }
+  if (m.t === 'hdeal-r') { if (m.ok) toast('The game has begun.'); else { toast(m.why === 'few' ? 'At least six must scan in first.' : 'The Port clock refused.'); renderJoin(); } }
   if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you.' : 'No Assistance: you play on your own.'); J.heraldCue(); }
   if (scr === 'vxJoin') renderJoin();
 }

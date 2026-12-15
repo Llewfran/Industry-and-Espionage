@@ -251,7 +251,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .overlay.on{display:flex}
 .vhq{display:flex;gap:2vw;align-items:center;justify-content:center;margin:1.4vh auto 0;max-width:760px;padding:1.2vh 1.4vw;border:2px solid #d9b25f;border-radius:14px;background:rgba(90,54,16,.45)}
 .vhq[hidden]{display:none}
-.vhqr{width:min(22vh,190px);flex:0 0 auto;background:#f3e3bd;border-radius:10px;padding:8px}
+.vhqr{width:min(34vh,300px);flex:0 0 auto;background:#f3e3bd;border-radius:10px;padding:8px}
 .vhqr svg{width:100%;height:auto;display:block}
 .vhq .vhk{font:700 13px Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:#f2d48a}
 .vhq p{margin:.5vh 0 0;font:italic clamp(15px,1.8vw,20px)/1.35 'Crimson Text',Georgia,serif;color:#e8d6ae;text-align:left}
@@ -476,7 +476,8 @@ body.dial-gauge .steam{display:block}
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
-  <div class="vhq" id="vHq" hidden><div class="vhqr" id="vHqr"></div><div><div class="vhk">Herald only</div><p>Players: choose your Herald.<br><b>Herald: scan this code with your phone’s camera.</b></p><p class="vhs">To join, scan the other code above.</p></div></div>
+  <button class="brass" id="bVAll" hidden style="margin-top:1.2vh">Everyone is in: choose the Herald</button>
+  <div class="vhq" id="vHq" hidden><div class="vhqr" id="vHqr"></div><div><div class="vhk">The Herald</div><p>Players: choose your Herald.<br><b>Herald: scan this code with your phone’s camera.</b></p></div></div>
   <div class="vassist" id="vAssist" hidden></div>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
   <button class="ghost" id="bLines" type="button" hidden style="min-height:44px;font-size:15px">The Production Lines</button>
@@ -724,7 +725,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.47';
+const REV = '3.48';
 const REV_DATE = '14 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1062,16 +1063,21 @@ const heraldUrl = () => joinUrl() + '&hz=' + S.vhcode;
 function renderVStart(){
   const hd = heraldDev(), dealt = !!S.vdeal, n = vJoined();
   const asked = Object.keys(S.vassist || {}), on = asked.filter(k => S.vassist[k]).map(Number).sort((a, b) => a - b);
-  $('lCueT').textContent = !hd ? 'The Herald' : dealt ? 'The Port is open' : 'The Herald is ready';
-  $('lCueText').textContent = !hd ? (n ? 'Choose your Herald. The Herald scans the Herald’s code below with their phone’s camera.' : 'Scan the code with your phone’s camera to join. Then choose your Herald.')
-    : !dealt ? 'The Herald reads the Welcome from their phone, then opens the Port: every phone is given its Warehouse.' + (n < 6 ? ' At least six must join first.' : '')
-    : 'Assistance chosen by ' + asked.length + ' of ' + S.players + '. ' + (on.length ? 'The Assistant serves Warehouse' + (on.length > 1 ? 's ' : ' ') + on.join(', ') + '.' : 'No Assistant yet.') + ' Then the Herald starts Year One.';
+  // 1 everyone scans in · 2 the players choose their Herald, who scans the Herald's code · 3 the Herald reads and starts the game
+  const step = dealt ? 4 : hd ? 3 : S.vhstep ? 2 : 1;
+  $('lCueT').textContent = ['', 'Scan in', 'Choose your Herald', 'The Herald', 'The Port is open'][step];
+  $('lCueText').textContent = step === 1 ? 'Everyone scans the code with their phone’s camera. When all are in, tap Everyone is in.'
+    : step === 2 ? 'Players: choose your Herald. Herald: scan the code below with your phone’s camera.'
+    : step === 3 ? 'The Herald reads the Welcome from their phone, then starts the game.'
+    : (on.length ? 'The Assistant serves Warehouse' + (on.length > 1 ? 's ' : ' ') + on.join(', ') + '. ' : '') + 'The Herald starts Year One.';
   $('bAddHerald').hidden = true;
-  const showQ = !hd && !dealt && n > 0; $('vHq').hidden = !showQ;
+  $('bVAll').hidden = step !== 1; $('bVAll').disabled = n < 6; $('bVAll').textContent = n < 6 ? 'At least six must scan in (' + n + ')' : 'Everyone is in: choose the Herald';
+  const showQ = step === 2; $('vHq').hidden = !showQ;
   if (showQ) { if (!S.vhcode) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); }
     const u = heraldUrl(); if ($('vHqr').dataset.u !== u) { $('vHqr').innerHTML = IE.QR.svg(u, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('vHqr').dataset.u = u; } }
   const va = $('vAssist'); if (va) { va.hidden = !dealt; va.innerHTML = '<span>Assistant</span>' + (on.length ? on.map(k => `<b>${k}</b>`).join('') : '<i>none</i>'); }
 }
+$('bVAll').addEventListener('click', () => { audio(); if (vJoined() < 6) return; S.vhstep = true; save(); render(); });
 function vJoin(m){
   if (S.play !== 'virtual') return;
   const reply = (ok, why) => LINK.send({ t: 'vjoin-r', dev: m.dev, nonce: m.nonce, ok, why, n: vJoined() });
@@ -1553,7 +1559,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '') + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vassist = {}; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vhstep = false; S.vassist = {}; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
@@ -1805,7 +1811,7 @@ function studs(){ const c = Object.keys(S.seats).length;
   return Array.from({length:S.players}, (_,i) => `<span class="seat${i<c?' on':''}${fresh&&i===c-1?' new':''}"></span>`).join(''); }
 function renderSeats(){
   if (!S.game || !$('lJoin')) { if ($('lJoin')) $('lJoin').style.display = 'none'; return; }
-  $('lJoin').style.display = '';
+  $('lJoin').style.display = S.play === 'virtual' && (S.vhstep || S.vdeal) ? 'none' : '';   // virtual: the joining code goes once everyone is in
   const url = joinUrl();
   $('lJoinP').textContent = S.play === 'virtual' ? (S.vdeal ? 'The Port is open: every Warehouse has been given. No one can join now.' : 'Scan this with your phone’s camera to join. When the Herald opens the Port, your phone shows your Warehouse: your number is your first secret.') : 'Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.';
   $('jJoinP').textContent = S.play === 'virtual' ? 'Scan with your phone’s camera. Tell no one your number.' : 'Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.';
