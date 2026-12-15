@@ -8,6 +8,9 @@
 const BUILD = 'bb169ab77d';
 const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
+/* virtual play (P9): these pages have their own edition (join/codex/v_*.html, built by tools/virtual_aids/build.py) */
+const VPAGE = { 20: 'v_port', 21: 'v_fm1', 22: 'v_fm2', 23: 'v_decade', 24: 'v_pl', 25: 'v_ix', 26: 'v_start', 28: 'v_tb' };
+
 /* the chapters, in the order the tabs show them; `until` is what a sealed tab says */
 const GROUP = {"pre": [3], "p1": [5, 6, 7, 8], "p2": [9, 10, 11, 12], "p3": [13], "p4": [14], "p5": [15], "p6": [16], "p7": [17], "lands": [19], "port": [20], "fm": [21, 22], "decade": [23], "pl": [24], "inds": [25], "start": [26], "gazette": [27], "tb": [28]};
 const G = k => GROUP[k] || [];
@@ -226,11 +229,12 @@ const CSS = `
 const $e = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const cache = {};
 async function fragment(p) {
-  if (cache[p]) return cache[p];
-  const r = await fetch((R.base || '') + 'codex/' + PAGE[p] + '.html?v=' + BUILD, { cache: 'no-cache' });
+  const name = (R.virtual && VPAGE[p]) || PAGE[p], key = (R.virtual && VPAGE[p] ? 'v' : '') + p;
+  if (cache[key]) return cache[key];
+  const r = await fetch((R.base || '') + 'codex/' + name + '.html?v=' + BUILD, { cache: 'no-cache' });
   if (!r.ok) throw new Error('page ' + p);
   const html = (await r.text()).replace(/src="(codex\/img\/[^"]+)"/g, (m, u) => 'src="' + (R.base || '') + u + '?v=' + BUILD + '"');
-  return (cache[p] = html);
+  return (cache[key] = html);
 }
 
 

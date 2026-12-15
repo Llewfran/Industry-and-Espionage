@@ -4,6 +4,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Phones Rev 0.64 (15 Dec 2026): the Player Aids for virtual play
+- In virtual play the phone's Player Aids open a **virtual edition** of eight sheets (`join/codex/v_*.html`, built by `tools/virtual_aids/build.py`): Start Here, In the Chamber · In the Port, The Shape of the Decade, The Stranger Cards (both sheets), The Production Line, The Trade Blocks and The Industries. The Five Sources and What Each Source May Provide are the same in both.
+- What they say: no Chairman (the app keeps the cards, the Herald reads and does not rule, rules are settled together in the Chamber); join with the Port clock's QR code alone; scan the Order Pass at your own Warehouse; Calls 15 s longer, the Port locks in the last 15; **if time runs out the app lays a random legal card for you** (in three places, boxed); Theft not bound by Odd ↔ Even; Espionage looks inside one Warehouse for as long as you like and is left there; FIRE! goes in by itself; the In-Hand card on the phone, shown only truthfully; no Pins; the Clearing; Production Lines on the Chamber screen from the end of Year Five; the Procession round the screen; Iron Pacts on the phones; the Wonder's record and the Detective's names on the phone; the Insurance swap phone to phone; Advanced Industries 1 / 2 / 3 by table size; unchecked confessions, kept respectful.
+- Virtual Calls now show Odd and Even from Year One, since the Cardinal Rule is read in the Welcome (P7).
+
 ## Year Clock 3.45 · Phones Rev 0.63 (15 Dec 2026): Confessions on or off
 - **Confessions** is a choice on Game Setup (On / Off), for both kinds of play. Off: no Confess button on the phones.
 - **Virtual play:** confessions are not checked; each goes straight to the Decade in Review. **Physical play:** the Chairman still approves each one.

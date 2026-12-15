@@ -364,7 +364,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=bb169ab77d"></script>
+<script src="codex-reader.js?v=bb169ab77d-v1"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.63';
+const REV = '0.64';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -428,7 +428,8 @@ if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), k: h
 const joined = store.get('ie-join');
 const GAME = joined && Date.now() - joined.at < HOURS16 ? joined.g : null;
 const TOKEN = (joined && joined.k) || '';
-const VJOIN = !!(GAME && joined && joined.v);   // virtual play: no Order Pass to join; the Port clock deals this phone its Warehouse   // the relay account token, carried in the Port clock's code
+const VJOIN = !!(GAME && joined && joined.v);
+if (VJOIN && window.CodexReader) CodexReader.virtual = true;   // virtual play: no Order Pass to join; the Port clock deals this phone its Warehouse   // the relay account token, carried in the Port clock's code
 // the Pass: its secret code (#t=…); never a readable number
 const PASSTOKEN = hash.get('t') || '';
 const PASS = IE.passOf(PASSTOKEN);
@@ -838,6 +839,7 @@ function onState(m){
   }
   heraldCue();
   const virt = m.play === 'virtual';   // virtual play: the phone's own Call screens take over (join/virtual.js)
+  if (window.CodexReader && !!CodexReader.virtual !== virt) { CodexReader.virtual = virt; keepPages(); }   // and the Player Aids' virtual edition
   if (fresh && prevST && !virt) {
     if (k.inPort && !before.inPort) alarm('enter');
     else if (before.inPort && !k.inPort) alarm('out');

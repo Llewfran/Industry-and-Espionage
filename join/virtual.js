@@ -448,7 +448,7 @@ function renderPort(){
   $('vxPh').textContent = wh ? (VW.year >= 10 ? 'Year Ten · your Warehouse' : 'Dispatch · your Warehouse') : 'Ship Through · the Landsides';
   if (wh) renderWh(); else renderLand();
 }
-const yearOne = () => VW && VW.year === 1;   // the Cardinal Rule is a secret in Year One: nothing on screen shows Odd or Even
+const yearOne = () => false;   // the Cardinal Rule is read in the Welcome (P7): Odd and Even show from Year One
 function targets(cb, label, ok){
   const me = seat(), n = VW.n;
   const fine = t => t !== me && (yearOne() || odd(t) !== odd(me)) && (!ok || ok(t));
