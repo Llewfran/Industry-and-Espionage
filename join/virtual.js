@@ -29,7 +29,7 @@ const esc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;',
 
 /* ---------- styles: all under #vx / #vxPanel ---------- */
 const css = `
-#vx{position:fixed;inset:0;z-index:40;display:none;background:#120a05;color:#f2d48a;font:17px/1.4 "Crimson Text",Georgia,serif}
+#vx{position:fixed;inset:0;z-index:40;display:none;background:var(--leather,#10241a);color:#f2d48a;font:17px/1.4 "Crimson Text",Georgia,serif}
 #vx.on{display:block}
 #vx *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #vx button{font:inherit;color:inherit;cursor:pointer}
@@ -47,7 +47,7 @@ const css = `
 #vx .vx-pad{padding:0 14px}
 #vx .vx-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 18px}
 #vx .vx-hint{font-style:italic;color:#b89a6a;font-size:15px;margin:4px 0}
-#vx .vx-panel{border:1px solid #4a2c10;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(74,42,12,.25)}
+#vx .vx-panel{border:1px solid #2f5a40;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(8,24,16,.55)}
 #vx .vx-warn{border:2px solid #e0533f;background:#5a120b;color:#ffd9cf;border-radius:12px;padding:10px 12px;margin:8px 0;font:600 16px/1.35 "Crimson Text",serif}
 #vx .vx-warn b{color:#fff;font-family:Cinzel,serif;font-size:15px}
 .vx-card{position:relative;width:var(--w,96px);aspect-ratio:3/4;border-radius:8px;flex:0 0 auto;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
@@ -66,23 +66,23 @@ const css = `
 #vx .vx-tgl{display:flex;flex-direction:column;gap:8px}
 #vx .vx-tg{border:2px solid #6b4517;border-radius:10px;background:transparent;color:#cdb37e;padding:8px 10px;font:700 13px Cinzel,serif;text-align:left;min-width:150px}
 #vx .vx-tg.on{background:#4a2a0c;color:#f2d48a;border-color:#d9b25f}
-#vx .vx-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#1d1007;border-bottom:1px solid #4a2c10}
+#vx .vx-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#0c1c14;border-bottom:1px solid #4a2c10}
 #vx .vx-bar .ph{flex:1;font:700 14px Cinzel,serif;letter-spacing:.08em}
 #vx .vx-bar .tm{font:900 26px Cinzel,serif;color:#f2d48a;min-width:72px;text-align:right}
 #vx .vx-bar .tm.late{color:#e88a6a}
 #vx .vx-prog{height:4px;background:#3a2410}#vx .vx-prog i{display:block;height:100%;background:#d9b25f;transition:width .9s linear}
-#vx .vx-wh{border:1px solid #4a2c10;border-radius:12px;padding:8px 10px 10px;margin:10px 0;background:rgba(40,22,8,.6)}
+#vx .vx-wh{border:1px solid #2f5a40;border-radius:12px;padding:8px 10px 10px;margin:10px 0;background:rgba(8,24,16,.6)}
 #vx .vx-wh h3{margin:0 0 6px;font:700 15px Cinzel,serif;display:flex;align-items:center;gap:8px}
 #vx .vx-par{font-size:11px;padding:2px 7px;border-radius:8px;border:1px solid}
 #vx .vx-par.odd{color:#e3c27a;border-color:#8a6326}#vx .vx-par.even{color:#c9d0d8;border-color:#7d8794}
-#vx .vx-wh.me{border-color:#d9b25f;background:rgba(90,54,16,.45)}
+#vx .vx-wh.me{border-color:#d9b25f;background:rgba(20,50,34,.65)}
 #vx .vx-wh.no{opacity:.55}
 #vx .vx-cards{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;min-height:40px}
 #vx .vx-none{font-style:italic;color:#8a6a3a;padding:8px 0}
-#vx .vx-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#170c05;border-bottom:1px solid #3a2410}
+#vx .vx-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#0a1710;border-bottom:1px solid #3a2410}
 #vx .vx-nav button{flex:0 0 auto;border:1px solid #6b4517;background:transparent;border-radius:8px;padding:4px 10px;font:700 13px Cinzel,serif;color:#cdb37e}
 #vx .vx-nav button.me{border-color:#d9b25f;color:#f2d48a}
-#vx .vx-foot{padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:#1d1007;border-top:1px solid #4a2c10}
+#vx .vx-foot{padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:#0c1c14;border-top:1px solid #4a2c10}
 #vx .vx-pline{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}
 #vx .vx-ihrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 #vx .vx-cam{position:relative;margin:10px 0;border-radius:14px;overflow:hidden;border:2px solid #8a6326;background:#000}
@@ -93,9 +93,9 @@ const css = `
 #vx .vx-tgts button:disabled{opacity:.25}
 #vx .vx-sheet{position:absolute;inset:0;z-index:60;background:rgba(10,5,2,.72);display:none;align-items:flex-end}
 #vx .vx-sheet.on{display:flex}
-#vx .vx-sheet .in{width:100%;max-height:88vh;overflow-y:auto;background:#24140a;border-top:2px solid #8a6326;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}
+#vx .vx-sheet .in{width:100%;max-height:88vh;overflow-y:auto;background:#0f2118;border-top:2px solid #8a6326;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}
 #vx .vx-sheet .in .vx-btn{margin-top:8px}
-#vx .vx-full{position:absolute;inset:0;z-index:70;background:#0b0603;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;overflow-y:auto}
+#vx .vx-full{position:absolute;inset:0;z-index:70;background:var(--leather,#0b1a12);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;overflow-y:auto}
 #vx .vx-full.on{display:flex}
 #vx .vx-spin{perspective:1100px}
 #vx .vx-flip{position:relative;width:min(70vw,300px);aspect-ratio:3/4;transform-style:preserve-3d;animation:vxspin 7s ease-in-out forwards}
@@ -108,7 +108,7 @@ const css = `
 #vx .vx-note .tx{flex:1;word-break:break-word}
 #vx .vx-note small{color:#8a6a3a;font-size:12px;margin-right:6px}
 #vx .vx-note .del{flex:0 0 auto;border:1px solid #6b4517;background:transparent;color:#c98a6a;border-radius:8px;width:34px;height:30px;font:700 16px serif}
-#vx .vx-codes{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;background:#170c05;border-top:1px solid #3a2410;max-height:32vh;overflow-y:auto}
+#vx .vx-codes{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;background:#0a1710;border-top:1px solid #3a2410;max-height:32vh;overflow-y:auto}
 #vx .vx-codes button{border:1px solid #6b4517;background:#2a1808;color:#f2d48a;border-radius:7px;padding:5px 8px;font:700 13px ui-monospace,Menlo,monospace}
 #vx .vx-codes button[data-c$="TO-"]{background:#4a2a0c;border-color:#d9b25f;font-family:Cinzel,serif}
 #vx .vx-codes .sep{flex-basis:100%;height:0}
@@ -129,10 +129,10 @@ const css = `
   #vx #vxNotes > .vx-pad:last-child{grid-column:2;grid-row:4}
 }
 #hMsg,#notice{z-index:95 !important}   /* the Herald's message and notices sit above these screens */
-#vx .vx-adv{border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid #6b4517;background:rgba(74,42,12,.35);font:600 17px/1.4 "Crimson Text",Georgia,serif;color:#efe0bd}
+#vx .vx-adv{border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid #2f5a40;background:rgba(8,24,16,.6);font:600 17px/1.4 "Crimson Text",Georgia,serif;color:#efe0bd}
 #vx .vx-adv b{display:block;font:700 11px Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;margin-bottom:3px}
 #vx .vx-adv.urgent{border:2px solid #e0533f;background:#5a120b;color:#ffe0d6}#vx .vx-adv.urgent b{color:#ff9a86}
-#vx .vx-adv.warn{border-color:#d9b25f;background:rgba(120,80,20,.45)}#vx .vx-adv.warn b{color:#f2d48a}
+#vx .vx-adv.warn{border-color:#d9b25f;background:rgba(70,60,20,.5)}#vx .vx-adv.warn b{color:#f2d48a}
 #vx .vx-adv.good{border-color:#6f9a5a;background:rgba(40,80,30,.45)}#vx .vx-adv.good b{color:#b8e0a0}
 #vx .vx-adv.tip b,#vx .vx-adv.info b{color:#cdb37e}
 #vx .vx-ic{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:38px;height:38px;margin:2px 2px;cursor:pointer;font-style:normal}
@@ -144,7 +144,7 @@ const css = `
 #vx .vx-ic.s img{width:100%;height:100%;object-fit:cover}
 #vx .vx-ic.i,#vx .vx-ic.f{width:34px;height:46px}
 #vx .vx-ic.i img,#vx .vx-ic.f img{border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.6)}
-#vx .vx-hold{position:absolute;left:0;right:0;bottom:0;z-index:75;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,#120a05 30%)}
+#vx .vx-hold{position:absolute;left:0;right:0;bottom:0;z-index:75;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,#0b1a12 30%)}
 #vx .vx-hold[hidden]{display:none}
 #vx .vx-hold button{display:block;width:100%;min-height:74px;border-radius:16px;border:3px solid #8a6326;background:linear-gradient(#e8c477,#b78a3c);color:#2a1606;font:900 24px Cinzel,serif;letter-spacing:.14em;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -152,7 +152,7 @@ const css = `
 #vx #vxCh .vx-scroll{padding-bottom:110px}
 #vx .vx-tip{position:fixed;z-index:99;transform:translate(-50%,-100%);background:#2a1606;color:#f2d48a;border:1px solid #8a6326;border-radius:8px;padding:4px 10px;font:600 15px "Crimson Text",serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 #vx .vx-tip.on{opacity:1}
-#vxPanel{width:min(100%,420px);margin:6px auto 2px;border:1px solid #6b4517;border-radius:14px;padding:10px 12px;background:rgba(74,42,12,.3);display:flex;gap:12px;align-items:center}
+#vxPanel{width:min(100%,420px);margin:6px auto 2px;border:1px solid #2f5a40;border-radius:14px;padding:10px 12px;background:rgba(8,24,16,.55);display:flex;gap:12px;align-items:center}
 #vxPanel[hidden]{display:none}
 #vxPanel .vx-pbtns{flex:1;display:flex;flex-direction:column;gap:6px}
 #vxPanel .btn{margin:0;min-height:40px;font-size:14px}`;
@@ -229,7 +229,7 @@ root.innerHTML = `
     </div>
   </div>
 </section>
-<section class="vx-scr" id="vxNotes" style="z-index:80;background:#120a05">
+<section class="vx-scr" id="vxNotes" style="z-index:80;background:var(--leather,#0b1a12)">
   <div class="vx-top"><div class="vx-kick">Private</div><div class="vx-t">Note Pad</div></div>
   <div class="vx-notes" id="vxNoteList"></div>
   <div class="vx-codes" id="vxCodes"></div>

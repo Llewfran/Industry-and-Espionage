@@ -14,9 +14,9 @@
    PICTURE: brass gates that swing open; then a real 3D fly-over of the folded warehouses, ending above the player's own roof.
    COLOUR and TYPE: mahogany night, brass, lamplight amber, steam white. Cinzel and Crimson Text.
    LAYOUT: full-screen phone stages; text at the bottom so the scene owns the screen. */
-:root{--bg:#120a05;--brass:#c9973f;--brass-l:#f2d48a;--ink:#f3e3bd;color-scheme:dark}
+:root{--leather:radial-gradient(ellipse at 50% 32%,rgba(90,140,105,.16),rgba(0,0,0,.55) 80%),url(../shared/leather.jpg) center/512px #10241a;--bg:#0b1a12;--brass:#c9973f;--brass-l:#f2d48a;--ink:#f3e3bd;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:18px/1.45 "Crimson Text",Georgia,serif;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:var(--leather);color:var(--ink);overflow:hidden;font:18px/1.45 "Crimson Text",Georgia,serif;user-select:none;-webkit-user-select:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .stage{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 28px)}
@@ -29,7 +29,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:rgba(201,151,63,.12);color:var(--brass-l);border-color:#6b4517;box-shadow:none}
 /* ---------- intro: the gates ---------- */
-#sIntro{background:radial-gradient(ellipse at 50% 40%,#3a2210,#0d0703 75%);perspective:1400px;overflow:hidden}
+#sIntro{background:var(--leather);perspective:1400px;overflow:hidden}
 .reveal{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transform:scale(.92);transition:opacity 1.2s .9s,transform 1.6s .9s cubic-bezier(.2,1,.3,1)}
 .opened .reveal{opacity:1;transform:none}
 .reveal h1{font:900 clamp(34px,10vw,64px)/1.02 "Cinzel Decorative",serif;color:var(--brass-l);text-shadow:0 0 26px rgba(255,200,110,.45),0 3px 0 #3b210b}
@@ -63,7 +63,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .next-ui{position:relative;z-index:1;margin-top:26px;opacity:0;transition:opacity 1s 3s}
 .opened .next-ui{opacity:1}
 /* ---------- scan ---------- */
-#sScan{background:radial-gradient(ellipse at 50% 35%,#2e1b0c,#0d0703 75%);gap:18px}
+#sScan{background:var(--leather);gap:18px}
 .glass{position:relative;width:min(78vw,340px);aspect-ratio:1;border-radius:22px;overflow:hidden;
   background:radial-gradient(circle at 50% 45%,#1c120a,#060302);border:6px solid #8d5e1f;box-shadow:inset 0 0 0 3px #f2d48a,0 0 0 4px #3b210b,0 16px 40px #000}
 .glass::before{content:"";position:absolute;inset:16%;border:3px dashed rgba(242,212,138,.45);border-radius:12px}
@@ -102,7 +102,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 [hidden]{display:none!important}
 body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
-#sGate{background:radial-gradient(ellipse at 50% 35%,#2e1b0c,#0d0703 75%);gap:16px}
+#sGate{background:var(--leather);gap:16px}
 .token{position:relative;width:min(52vw,210px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
 .token .cog{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 18px #000)}
 .token span{position:relative;font:900 clamp(46px,15vw,78px)/1 "Cinzel Decorative",serif;color:#2a1606;text-shadow:0 1px 0 #f7e3ad}
@@ -118,7 +118,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   color:#2a1606;background:linear-gradient(#f6dc96,#c99a45 45%,#8d5e1f);border:2px solid #3b210b;box-shadow:0 4px 14px #000}
 .confess{position:fixed;inset:0;z-index:38;background:rgba(10,5,2,.94);display:flex;align-items:center;justify-content:center;padding:20px}
 .confess[hidden]{display:none}
-.hmsg{position:fixed;inset:0;z-index:39;background:#120a05;display:flex;flex-direction:column}
+.hmsg{position:fixed;inset:0;z-index:39;background:var(--leather);display:flex;flex-direction:column}
 .hmsg[hidden]{display:none}
 .hmtop{padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;text-align:center}
 .hmtop .t{font:700 24px "Cinzel",serif;color:#f2d48a}
@@ -140,7 +140,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .confess .cnt{font-size:13px;color:#a88452;text-align:right}
 .notice{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.9);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 .notice>div{display:flex;flex-direction:column;align-items:center;gap:14px}
-#sWatch{background:radial-gradient(ellipse at 50% 35%,#2e1b0c,#0d0703 75%);gap:10px;justify-content:safe center;overflow-y:auto}
+#sWatch{background:var(--leather);gap:10px;justify-content:safe center;overflow-y:auto}
 #sWatch .token{width:min(44vw,180px)}
 #sWatch.armed:not(.inport) .token .cog{animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{filter:drop-shadow(0 0 16px rgba(255,200,110,.75)) drop-shadow(0 8px 18px #000)}}
@@ -162,7 +162,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 .alarm.title{background:radial-gradient(circle at 50% 40%,#fff1c4,#d9a957 45%,#4d300c 100%)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);transform:translateX(-50%);z-index:45;padding:12px 18px;border-radius:12px;
   background:linear-gradient(#f6dc96,#c99a45 45%,#8d5e1f);color:#2a1606;border:2px solid #3b210b;font:700 15px "Cinzel",serif;box-shadow:0 8px 24px #000;text-align:center;max-width:88vw}
-.ledger{position:fixed;inset:0;z-index:37;background:#120a05;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+.ledger{position:fixed;inset:0;z-index:37;background:var(--leather);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 .addcard{width:100%;margin-bottom:12px}
 .cardgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .cardgrid .cd{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 4px 12px #000;animation:cin .35s ease-out}
@@ -414,7 +414,7 @@ function taDa(){
 }
 
 /* ---------- stages ---------- */
-const REV = '0.72';
+const REV = '0.73';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -1378,6 +1378,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=10"></script>
+<script src="virtual.js?v=11"></script>
 </body>
 </html>

@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
 /* The Chairman's device: a private ledger and remote, carried into Ironreach. Mahogany, brass, steel. */
-:root{--bg:#120a05;--brass:#c9973f;--brass-l:#f2d48a;--brass-d:#6b4517;--ink:#f3e3bd;--seal:#b5372e;color-scheme:dark}
+:root{--leather:radial-gradient(ellipse at 50% 32%,rgba(90,140,105,.16),rgba(0,0,0,.55) 80%),url(../shared/leather.jpg) center/512px #10241a;--bg:#0b1a12;--brass:#c9973f;--brass-l:#f2d48a;--brass-d:#6b4517;--ink:#f3e3bd;--seal:#b5372e;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:radial-gradient(ellipse at 50% 0%,#3a2210,var(--bg) 70%) fixed;color:var(--ink);font:17px/1.45 "Crimson Text",Georgia,serif}
+html,body{min-height:100%;background:var(--leather);background-attachment:fixed;color:var(--ink);font:17px/1.45 "Crimson Text",Georgia,serif}
 .t{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.05em;color:var(--brass-l)}
 .kick{font:700 12px "Cinzel",serif;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
 .btn{font:700 16px "Cinzel",serif;letter-spacing:.06em;min-height:50px;padding:0 18px;border-radius:12px;cursor:pointer;color:#2a1606;
@@ -31,7 +31,7 @@ html,body{min-height:100%;background:radial-gradient(ellipse at 50% 0%,#3a2210,v
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7a5a2c;margin-right:6px}
 .dot.live{background:#7fc27a;box-shadow:0 0 8px #7fc27a}
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#1a0f07;border-top:1px solid #6b4517;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#0c1c14;border-top:1px solid #6b4517;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs button{flex:1;min-width:0;min-height:52px;border:0;background:none;color:#b48a45;font:700 11px "Cinzel",serif;letter-spacing:.04em;cursor:pointer;border-radius:10px;padding:0 2px}
 .chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #3b250d;cursor:pointer}
 .chk:last-child{border:0}
@@ -135,7 +135,7 @@ details p{padding:0 14px 12px}
 .procdial{position:relative;width:220px;height:220px;margin:6px auto}.procdial svg{width:100%;height:100%}
 #procT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 54px Cinzel,serif;color:#f2d48a}
 .procban{border-color:#e9c46a;box-shadow:0 0 16px rgba(233,196,106,.25)}
-.prompt{position:fixed;inset:0;z-index:25;background:radial-gradient(ellipse at 50% 30%,#3a2210,#0b0603 80%);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.prompt{position:fixed;inset:0;z-index:25;background:var(--leather);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .prompt .pbar{position:sticky;top:0;width:100%;height:6px;border-radius:3px;background:rgba(201,151,63,.2);overflow:hidden;flex:none}
 .prompt .pbar i{display:block;height:100%;background:var(--brass-l);transform-origin:left;transition:transform .25s linear}
 .prompt .pw{font:900 clamp(40px,12vw,64px)/1 "Cinzel Decorative",serif;color:var(--brass-l)}
@@ -157,7 +157,7 @@ details p{padding:0 14px 12px}
 .tslot{width:74px;height:98px;border-radius:8px;border:2px dashed #8a6a3a;background:#1e140b;color:#c9a15a;font:700 22px "Cinzel",serif;padding:0;overflow:hidden}
 .tslot.on{border-style:solid;border-color:#c9973f}.tslot.at{box-shadow:0 0 0 3px #f2d48a}
 .tslot img{width:100%;height:100%;object-fit:cover;display:block}
-#pick>.row:first-child{position:sticky;top:calc(-12px - env(safe-area-inset-top));margin:-12px -14px 6px;padding:12px 14px 8px;background:#0d0703;z-index:3;border-bottom:1px solid #3b250d}
+#pick>.row:first-child{position:sticky;top:calc(-12px - env(safe-area-inset-top));margin:-12px -14px 6px;padding:12px 14px 8px;background:#0c1c14;z-index:3;border-bottom:1px solid #3b250d}
 .lstrip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
 .lstrip img{width:46px;height:62px;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px #c9973f}
 .lstrip .more{color:#c9a15a;font:700 20px "Cinzel",serif}.lstrip .btn{margin-left:auto;padding:8px 12px;min-height:0}
@@ -284,7 +284,7 @@ details p{padding:0 14px 12px}
 </div>
 
 <!-- card picker for the draw and the ledger -->
-<div class="pair" id="pick" hidden style="position:fixed;inset:0;z-index:20;background:#0d0703;display:block;overflow-y:auto;text-align:left;padding:calc(env(safe-area-inset-top) + 12px) 14px 30px">
+<div class="pair" id="pick" hidden style="position:fixed;inset:0;z-index:20;background:var(--leather);display:block;overflow-y:auto;text-align:left;padding:calc(env(safe-area-inset-top) + 12px) 14px 30px">
   <div class="row" style="justify-content:space-between"><div><div class="kick">Record the card</div><div class="t" id="pkT">Warehouse</div></div><button class="btn ghost" id="pkX">Cancel</button></div>
   <div id="pkB"></div>
 </div>

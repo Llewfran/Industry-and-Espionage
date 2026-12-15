@@ -4,6 +4,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+## Year Clock 3.52 · Phones Rev 0.73 · Chairman's device (15 Dec 2026): green leather
+- The backgrounds of the Port clock, the phones (virtual screens included) and the Chairman's device are now **dark green leather, like an Edwardian writing desk**, in place of dark brown: a seamless pebbled-leather texture (`shared/leather.jpg`, made in code, 23 KB, kept offline on the phones) under a soft vignette. Panels and bars that were brown are now deep green; the brass buttons, lettering and parchment cards are unchanged.
+
 ## Year Clock 3.51 · Phones Rev 0.72 · Test Bench (15 Dec 2026): testing virtual play on one PC, with real phones too
 - **Test bench** (`/test/`) runs virtual play: *Join all phones* scans every test phone in; *Everyone is in* on the Port clock; a **Herald** button on each test phone stands for scanning the Herald's code. At a Call the test phone uses its "tap your Warehouse" buttons in place of the camera.
 - **With real phones** (tick box on the bench): the Port clock and the test phones talk over the internet relay, so your own phone or iPad can scan the Port clock on the bench and join the same game beside the test phones (`&net=1` in `shared/bench.js`).
