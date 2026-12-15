@@ -4,6 +4,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 **To release an update:** raise `REV` and `REV_DATE` near the top of the script in `app/index.html`, update the `?rev=` number in the root `index.html`, and add an entry here. A Chamber Device running an older revision will offer "Rev x.y is ready · reload" on its setup screen.
 
+
+## 3.55 · 15 Dec 2026: the Register to Da Vinci
+
+- **Formal Register:** now played to *Da Vinci* (0:59). The scores roll up until 0:41, the Brass Torch is lit at 0:43 on the music's section change, and the farewell comes at 0:51.
+
 ## 3.54 · Phones 0.75 · 15 Dec 2026: recorded sounds
 
 The designer's picks from the new sound library (sources in `shared/sfx/CREDITS.md`):

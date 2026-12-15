@@ -676,7 +676,7 @@ body.dial-gauge .steam{display:block}
   <div id="rvTap"><button class="brass" id="bRvTap" style="font-size:22px;padding:18px 34px">Tap to start the music</button></div>
 </div></div>
 <audio id="mFin" src="music/review-industrial.mp3" preload="auto"></audio>
-<audio id="mFan" src="music/register-fanfare.mp3" preload="auto"></audio>
+<audio id="mFan" src="music/register-davinci.mp3" preload="auto"></audio>
 
 <!-- CHAIRMAN'S DEVICE -->
 <div class="overlay" id="oChair">
@@ -727,7 +727,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.54';
+const REV = '3.55';
 const REV_DATE = '15 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -2042,7 +2042,7 @@ let rgRolls = [];
 function startRegister(){
   if (!RVD) return; keepAwake(); $('oRv').hidden = false; rvFit(); $('rvHold').hidden = true; $('rvTap').hidden = true;
   // the Register: every name at nought from the first note; then, in a random order, each score rolls up to its
-  // total and the board re-ranks; after the last roll the winner and the Brass Torch at 0:40; farewell at 0:48
+  // total and the board re-ranks; after the last roll the winner and the Brass Torch at 0:43 (Da Vinci's section change); farewell at 0:51
   const reg = RVD.reg || [], torch = reg.find(e => e.k === 'torch'), second = reg.find(e => e.k === 'second');
   const E = reg.filter(e => e.k === 'entry').concat(second ? [second] : [], torch ? [torch] : []), k = E.length;
   const eh = Math.min(52, Math.floor(560 / Math.max(1, k)) - 10), gap = eh + 10;
@@ -2056,7 +2056,7 @@ function startRegister(){
   const R = [], at = (t, f) => R.push({ t, f });
   at(0.2, () => E.forEach((e, i) => rvOn('rge' + i)));
   const order = E.map((e, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  const T0 = 1.5, T1 = 38, span = (T1 - T0) / Math.max(1, k), done = new Set();
+  const T0 = 1.5, T1 = 41, span = (T1 - T0) / Math.max(1, k), done = new Set();
   const rerank = () => {   // counted by score (the Torch wins a tie: it is last in E), then the uncounted in name order
     const counted = [...done].sort((a, b) => E[b].score - E[a].score || b - a), rest = alpha.filter(i => !done.has(i));
     counted.concat(rest).forEach((i, p) => $('rge' + i).style.top = (86 + p * gap) + 'px');
@@ -2069,8 +2069,8 @@ function startRegister(){
     rgRolls.push({ i, t0, t1, to: E[i].score });
     at(t1 + 0.05, () => { $('rge' + i).classList.remove('roll'); $('rgs' + i).textContent = E[i].score; done.add(i); rerank(); });
   });
-  if (torch) at(40, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
-  at(48, () => rvOn('rgBye'));
+  if (torch) at(43, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
+  at(51, () => rvOn('rgBye'));
   rvEv = R.sort((a, b) => a.t - b.t); rvI = 0; rvMode = 'register';
   $('mFin').pause(); rvPlay($('mFan')); rvLoop();
 }
