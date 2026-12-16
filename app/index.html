@@ -727,7 +727,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.58';
+const REV = '3.59';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1419,8 +1419,11 @@ function vLinesIn(id){
   const L = VG.lines(S.vg);
   el.innerHTML = Object.keys(L).map(w => `<div class="vl"><b>${w}</b><span>${L[w].length ? L[w].map(s => `<i style="background-image:url(../join/codex/img/l_${s}.jpg)"></i>`).join('') : '<em>no line laid</em>'}</span></div>`).join('');
 }
-function vShowLines(kick){ if (!S.vg) return; vLinesIn('olLines'); $('olKick').textContent = kick || 'The Production Lines'; $('oLines').classList.add('on'); }
-$('oLines').addEventListener('click', () => $('oLines').classList.remove('on'));
+/* the Production Lines fill the screen; they close by themselves after 20 s (a TV may have no touch or mouse), or on a tap */
+let linesT = 0;
+function vShowLines(kick){ if (!S.vg) return; vLinesIn('olLines'); $('olKick').textContent = kick || 'The Production Lines'; $('oLines').classList.add('on');
+  clearTimeout(linesT); linesT = setTimeout(() => $('oLines').classList.remove('on'), 20000); }
+$('oLines').addEventListener('click', () => { clearTimeout(linesT); $('oLines').classList.remove('on'); });
 $('bLines').addEventListener('click', e => { e.stopPropagation(); vShowLines(); });
 
 /* ---------- PIN code keypad ---------- */

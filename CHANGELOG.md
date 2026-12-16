@@ -9,6 +9,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.59 · 16 Dec 2026: the Production Lines close by themselves
+
+- The full-screen Production Lines now close by themselves after 20 seconds. This covers the end of Years Five to Ten and the button between years. A tap still closes them sooner. After Year Ten, the "begin the Great Reveal" button is therefore never left covered on a TV with no touch or mouse.
+
 ## 3.58 · 16 Dec 2026: a reloaded clock tells the phones at once
 
 - When the clock (the TV) reloads, it now sends every phone where the game stands as soon as it reconnects. Before, the phones could show the old year until something changed. Found while filming a bot game.
