@@ -8,6 +8,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.58 · 16 Dec 2026: a reloaded clock tells the phones at once
+
+- When the clock (the TV) reloads, it now sends every phone where the game stands as soon as it reconnects. Before, the phones could show the old year until something changed. Found while filming a bot game.
+
 ## 3.57 · Phones 0.78 · 16 Dec 2026: never the Herald's own Call
 
 - **The Herald cannot restart their own Call** (designer: it would be unfair). This covers the Call in the Port and the last Call of a year. The clock refuses it, and during that Call the Herald's button reads "Your own Call: no restart". The Herald can still restart the settling minute.

@@ -727,7 +727,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.57';
+const REV = '3.58';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1631,7 +1631,9 @@ async function startLink(){
   if (!S.game || !window.IE || !window.crypto || !crypto.subtle) return;
   const key = S.game;
   try { const l = await IE.Link.open(key, onLink, { since: '15m', token: relayToken(), onStatus: st => { linkState = st; renderSeats(); } });
-    if (S.game !== key) { l.close(); return; } l.key = key; LINK = l; } catch(e){ linkState = 'off'; renderSeats(); }
+    if (S.game !== key) { l.close(); return; } l.key = key; LINK = l;
+    setTimeout(() => stateSoon(true), 800);   // after a reload of the clock, tell every phone at once where the game stands
+  } catch(e){ linkState = 'off'; renderSeats(); }
   startChairLink();
 }
 /* ---------- the Formal Register, stepped by the Chairman's device ---------- */
