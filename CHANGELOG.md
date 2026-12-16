@@ -14,6 +14,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.63 · 16 Dec 2026: Weapons Manufacture in the Basic set
+
+- **The Basic set now holds nine Industries:** Weapons Manufacture is added, so Politics has its Trade Block partner (designer). Basic is still for 6 to 8 Initiates, so one or more of the nine are left out at random each game.
+
 ## 3.62 · Devices 0.82 · 16 Dec 2026: the Wonder's line when time runs out
 
 - **The Industrial Wonder must set its Production Line before its Year Ten Call ends.** If time runs out first, the clock turns every place not set as a Source face up, and it counts by its face. A record from Year Nine still stands if it was not changed. This is said on the Wonder's Device, in the Herald's Year Ten message (virtual) and on the virtual Industries sheet, and logged for the Review.

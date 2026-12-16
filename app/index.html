@@ -734,7 +734,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.62';
+const REV = '3.63';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -979,8 +979,9 @@ const IND = {
   fashion: ['Fashion', 'fashion'], politics: ['Politics', 'politics'], oil: ['Oil & Gas', 'oil'], property: ['Property Development', 'property'],
   news: ['Newspapers', 'news'], weapons: ['Weapons Manufacture', 'weapons'], trade: ['International Trade', 'trade'], wonder: ['Industrial Wonder', 'wonder'],
   phil: ['Philanthropist', 'phil'], insurance: ['Insurance', 'insurance'], pawn: ['Pawnbroker', 'pawn'], det: ['Detective Agency', 'det'] };
-const BASIC = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics', 'oil', 'property'];
-const STANDARD = BASIC.concat(['news', 'weapons']), SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
+const BASIC = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics', 'oil', 'property', 'weapons'];   // Weapons Manufacture added 16 Dec 2026, so Politics has its partner
+const BASIC_MAX = 8;   // Basic is for 6 to 8 Initiates
+const STANDARD = BASIC.concat(['news']), SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
 const advCount = n => n >= 9 ? 3 : n >= 7 ? 2 : 1;   // 1 at 6, 2 at 7–8, 3 at 9–10
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function drawInds(){
@@ -997,13 +998,13 @@ function drawInds(){
 function renderInds(){
   const n = S.players, mode = S.indMode || 'advanced';
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
-  document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
+  document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC_MAX; });
   renderConf();
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; Devices join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
-  $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. 6 to 8 Initiates'
+  $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development, with Weapons Manufacture as Politics’ partner. 6 to 8 Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
     : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
-  if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC.length) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
+  if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
   const d = $('indDeal');
   if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
   d.innerHTML = '<p class="how">Tonight’s Industry cards: shuffle these ' + n + ' face down and deal one into each Warehouse. Return the rest to the box unseen.</p>'
@@ -1121,7 +1122,7 @@ function vDeal(m){
   const devs = Object.keys(S.vjoin || {});
   if (devs.length < 6) return reply(false, 'few');
   S.players = Math.min(10, devs.length);
-  if ((S.indMode || 'advanced') === 'basic' && S.players > BASIC.length) S.indMode = 'balanced';   // Basic is for 6 to 8
+  if ((S.indMode || 'advanced') === 'basic' && S.players > BASIC_MAX) S.indMode = 'balanced';   // Basic is for 6 to 8
   drawInds(); S.callSec = presetCall(1);
   const seats = shuffle(Array.from({ length: S.players }, (_, i) => i + 1));
   S.vdeal = {}; devs.slice(0, S.players).forEach((d, i) => S.vdeal[d] = seats[i]);
