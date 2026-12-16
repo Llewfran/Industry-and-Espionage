@@ -15,6 +15,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.64 · 16 Dec 2026: Basic is every Industry but the Advanced
+
+- **Basic** now deals from the ten Standard Industries (Newspapers and Weapons Manufacture included), with International Trade and the Industrial Wonder at 7 or more Initiates: every Industry but the four Advanced. It is open to 6 to 10 Initiates. **Advanced** is Basic with the Advanced Industries added (1 at 6, 2 at 7–8, 3 at 9–10).
+
 ## 3.63 · 16 Dec 2026: Weapons Manufacture in the Basic set
 
 - **The Basic set now holds nine Industries:** Weapons Manufacture is added, so Politics has its Trade Block partner (designer). Basic is still for 6 to 8 Initiates, so one or more of the nine are left out at random each game.

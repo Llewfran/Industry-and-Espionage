@@ -734,7 +734,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.63';
+const REV = '3.64';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -979,15 +979,18 @@ const IND = {
   fashion: ['Fashion', 'fashion'], politics: ['Politics', 'politics'], oil: ['Oil & Gas', 'oil'], property: ['Property Development', 'property'],
   news: ['Newspapers', 'news'], weapons: ['Weapons Manufacture', 'weapons'], trade: ['International Trade', 'trade'], wonder: ['Industrial Wonder', 'wonder'],
   phil: ['Philanthropist', 'phil'], insurance: ['Insurance', 'insurance'], pawn: ['Pawnbroker', 'pawn'], det: ['Detective Agency', 'det'] };
-const BASIC = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics', 'oil', 'property', 'weapons'];   // Weapons Manufacture added 16 Dec 2026, so Politics has its partner
-const BASIC_MAX = 8;   // Basic is for 6 to 8 Initiates
-const STANDARD = BASIC.concat(['news']), SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
+/* Basic (designer, 16 Dec 2026): every Industry but the four Advanced: the ten Standard, with International Trade and the Industrial Wonder at 7 or more.
+   Advanced: Basic with the Advanced Industries added. */
+const STANDARD = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics', 'oil', 'property', 'news', 'weapons'];
+const BASIC = STANDARD;
+const BASIC_MAX = 10;
+const SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
 const advCount = n => n >= 9 ? 3 : n >= 7 ? 2 : 1;   // 1 at 6, 2 at 7–8, 3 at 9–10
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function drawInds(){
   const n = S.players, mode = S.indMode || 'advanced';
   let pick;
-  if (mode === 'basic') pick = shuffle(BASIC).slice(0, Math.min(n, BASIC.length));
+  if (mode === 'basic') pick = shuffle(BASIC.concat(n >= 7 ? SEVEN : [])).slice(0, n);
   else {
     const base = STANDARD.concat(n >= 7 ? SEVEN : []);
     const adv = mode === 'advanced' ? shuffle(ADV).slice(0, advCount(n)) : [];
@@ -1001,7 +1004,7 @@ function renderInds(){
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC_MAX; });
   renderConf();
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; Devices join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
-  $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development, with Weapons Manufacture as Politics’ partner. 6 to 8 Initiates'
+  $('indNote').textContent = mode === 'basic' ? 'Every Industry but the four Advanced: the ten Standard, with International Trade and the Industrial Wonder at 7 or more Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
     : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
   if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
