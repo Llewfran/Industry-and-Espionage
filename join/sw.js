@@ -2,8 +2,8 @@
    Keeps a copy of the phone app after the first visit, so that without a connection the Codex chapters a player
    has earned and their private notes still open. Calls, alerts and the link to the Port clock need a connection.
    Sealed Codex chapters are never fetched ahead: only the pages the phone has earned are kept. */
-const VERSION = 'ie-phone-v63';
-const SHELL = ['./', './index.html', './codex-reader.js', './herald-text.js?v=4', '../shared/link.js', '../shared/bench.js', '../shared/awake.js', '../shared/jsQR.js', '../shared/sfx.js?v=1', '../shared/gate-sound.js?v=2', '../shared/sfx/iron-gate.mp3', '../shared/sfx/flyover.mp3', '../shared/sfx/ship-clank.mp3', '../shared/sfx/call-next.mp3', '../shared/sfx/thirty.mp3', '../shared/sfx/leave.mp3', '../shared/sfx/title.mp3', '../shared/iron-gate.js', '../shared/awake.mp4', '../shared/leather.jpg', '../shared/vgame.js?v=3', './virtual.js?v=14'];
+const VERSION = 'ie-phone-v65';
+const SHELL = ['./', './index.html', './codex-reader.js', './herald-text.js?v=5', '../shared/link.js', '../shared/bench.js', '../shared/awake.js', '../shared/jsQR.js', '../shared/sfx.js?v=1', '../shared/gate-sound.js?v=2', '../shared/sfx/iron-gate.mp3', '../shared/sfx/flyover.mp3', '../shared/sfx/ship-clank.mp3', '../shared/sfx/call-next.mp3', '../shared/sfx/thirty.mp3', '../shared/sfx/leave.mp3', '../shared/sfx/title.mp3', '../shared/iron-gate.js', '../shared/awake.mp4', '../shared/leather.jpg', '../shared/vgame.js?v=3', './virtual.js?v=16'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

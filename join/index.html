@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
 /* VOICE: ceremonial arrival — a fanfare, then a quiet, awed flight over the Port at dusk.
-   IDEA: the player's phone becomes a spyglass over the Port of Ironreach.
+   IDEA: the player's Device becomes a spyglass over the Port of Ironreach.
    PICTURE: brass gates that swing open; then a real 3D fly-over of the folded warehouses, ending above the player's own roof.
    COLOUR and TYPE: mahogany night, brass, lamplight amber, steam white. Cinzel and Crimson Text.
-   LAYOUT: full-screen phone stages; text at the bottom so the scene owns the screen. */
+   LAYOUT: full-screen Device stages; text at the bottom so the scene owns the screen. */
 :root{--leather:radial-gradient(ellipse at 50% 32%,rgba(90,140,105,.16),rgba(0,0,0,.55) 80%),url(../shared/leather.jpg) center/512px #10241a;--bg:#0b1a12;--brass:#c9973f;--brass-l:#f2d48a;--ink:#f3e3bd;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--leather);color:var(--ink);overflow:hidden;font:18px/1.45 "Crimson Text",Georgia,serif;user-select:none;-webkit-user-select:none}
@@ -282,7 +282,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="htimes" id="hTimes" hidden><div class="hth" id="htHead">Times for the year</div>
     <div class="htr"><span>Each Call</span><button class="btn ghost" data-ht="c" data-d="-15" aria-label="Shorter Calls">−</button><b id="htC">2:00</b><button class="btn ghost" data-ht="c" data-d="15" aria-label="Longer Calls">+</button></div>
     <div class="htr"><span>Settling</span><button class="btn ghost" data-ht="s" data-d="-15" aria-label="Shorter settling">−</button><b id="htS">1:00</b><button class="btn ghost" data-ht="s" data-d="15" aria-label="Longer settling">+</button></div>
-    <button class="btn" id="bHTimes" disabled>Tell everyone the new times</button><p class="hint" id="htHint">Only before the year starts. Every phone is told.</p></div>
+    <button class="btn" id="bHTimes" disabled>Tell everyone the new times</button><p class="hint" id="htHint">Only before the year starts. Every Device is told.</p></div>
   <div class="row"><button class="btn ghost" id="bRemind">Hold to remind me</button></div>
   <div class="aidhead">Player Aids</div><div class="aidgrid" id="aidGrid"></div>
   <div class="lgrow" id="lgRow"><button class="btn ghost" id="bStock">In Stock</button><button class="btn ghost" id="bOrder">On Order</button><button class="btn ghost" id="bTrade">Trade Register</button></div>
@@ -321,9 +321,9 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 
 <!-- 3. THE FLY-OVER -->
 <section class="stage" id="sDemoAids" style="overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 28px)">
-  <div class="kick">Demo · on every phone from the start</div>
+  <div class="kick">Demo · on every Device from the start</div>
   <div class="t" style="font-size:24px">Player Aids</div>
-  <p class="how">Every sheet of the printed Player Aids, on the phone. Try The Industries: swipe from one to the next, and tap any picture for its name.</p>
+  <p class="how">Every sheet of the printed Player Aids, on the Device. Try The Industries: swipe from one to the next, and tap any picture for its name.</p>
   <div class="aidgrid" id="demoGrid"></div>
   <div class="row"><button class="btn ghost" id="bDemoBack">Back to your Warehouse</button><button class="btn ghost" id="bDemoRestart">Start over</button></div>
 </section>
@@ -336,7 +336,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
     <div class="line2 demo-only" id="fLine2">Guard your Order Pass. When your number is first called, surrender it at the Iron Gate.</div>
     <div class="secret live-only" id="fSecret"></div>
     <div class="row"><button class="btn live-only" id="bWatch">Keep watch</button><button class="btn ghost" id="bReplay">Fly again</button><button class="btn demo-only" id="bDemoAids">Player Aids</button><button class="btn demo-only" id="bRestart">Start over</button></div>
-    <div class="fallback small" id="fallback">This phone can’t show the 3D Port, but your Warehouse is ready.</div>
+    <div class="fallback small" id="fallback">This Device can’t show the 3D Port, but your Warehouse is ready.</div>
   </div>
 </section>
 <div class="demo-note" id="revNote">Rev 0.4</div>
@@ -366,15 +366,15 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="row"><button class="btn ghost" id="cfCancel">Not now</button><button class="btn" id="cfSend">Send to the Chairman</button></div>
 </div></div>
 <div class="notice" id="rcBox" hidden style="z-index:120"><div><div class="t" style="font-size:22px">Take back your Warehouse</div>
-  <p class="how">Your old phone has died? Tap your Warehouse number. The Herald is asked to approve, and never sees your number.</p>
+  <p class="how">Your old Device has died? Tap your Warehouse number. The Herald is asked to approve, and never sees your number.</p>
   <div id="rcKeys" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0"></div>
   <p class="how" id="rcMsg" style="min-height:1.4em"></p>
   <button class="btn ghost" id="rcCancel">Cancel</button></div></div>
-<div class="notice" id="rqBox" hidden style="z-index:120"><div><div class="t" style="font-size:22px">Herald: a phone has died</div>
-  <p class="how">A new phone asks to take back a Warehouse whose phone has gone quiet. Approve only if a player at the table has lost their phone.</p>
+<div class="notice" id="rqBox" hidden style="z-index:120"><div><div class="t" style="font-size:22px">Herald: a Device has died</div>
+  <p class="how">A new Device asks to take back a Warehouse whose Device has gone quiet. Approve only if a player at the table has lost their Device.</p>
   <div style="display:flex;gap:10px"><button class="btn ghost" id="rqNo">Refuse</button><button class="btn" id="rqOk">Approve</button></div></div></div>
 <div class="notice" id="notice" hidden><div><div class="t" style="font-size:22px">Your Pass was taken</div>
-  <p class="how">Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.</p>
+  <p class="how">Another Device presented the Order Pass you scanned. Scan your own Order Pass with your camera again.</p>
   <button class="btn" id="bNotice">Understood</button></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -382,12 +382,12 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=20346eaa7c"></script>
+<script src="codex-reader.js?v=a9dd1829fc"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
 <script src="../shared/sfx.js?v=1"></script><script src="../shared/gate-sound.js?v=2"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
-<script src="herald-text.js?v=4"></script>
+<script src="herald-text.js?v=5"></script>
 <script src="../shared/vgame.js?v=3"></script>
 <script>
 {
@@ -437,14 +437,14 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.80';
+const REV = '0.81';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const HOURS16 = 16*3600e3;
 const hash = new URLSearchParams(location.hash.slice(1));
 const HSCAN = !!hash.get('h') && hash.get('h') === IE.HERALD;
-const HZ = hash.get('hz') || '';   // virtual play: the Herald's code on the Port clock was scanned with this phone's camera      // the Herald's card was just scanned
+const HZ = hash.get('hz') || '';   // virtual play: the Herald's code on the Port clock was scanned with this Device's camera      // the Herald's card was just scanned
 // the Chairman's own device checking a Pass with its camera app: hand the Pass to the Chairman's page, which shows its number
 { const ch = store.get('ie-chair'), t = hash.get('t');
   if (t && ch && ch.dev && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
@@ -453,7 +453,7 @@ const joined = store.get('ie-join');
 const GAME = joined && Date.now() - joined.at < HOURS16 ? joined.g : null;
 const TOKEN = (joined && joined.k) || '';
 const VJOIN = !!(GAME && joined && joined.v);
-if (VJOIN && window.CodexReader) CodexReader.virtual = true;   // virtual play: no Order Pass to join; the Port clock deals this phone its Warehouse   // the relay account token, carried in the Port clock's code
+if (VJOIN && window.CodexReader) CodexReader.virtual = true;   // virtual play: no Order Pass to join; the Port clock deals this Device its Warehouse   // the relay account token, carried in the Port clock's code
 // the Pass: its secret code (#t=…); never a readable number
 const PASSTOKEN = hash.get('t') || '';
 const PASS = IE.passOf(PASSTOKEN);
@@ -467,13 +467,13 @@ $('revNote').textContent = 'Rev ' + REV + (DEMO ? ' · demo' : '') + (IE.Link.lo
 // does not reload by itself, so reload it to read the new code
 addEventListener('hashchange', () => { if (/[#&](t|g|h)=/.test(location.hash)) location.reload(); });
 // keep the code out of the address bar once read
-/* one tab per phone: a newer tab of this game (opened by scanning a code with the camera) takes over, and this one stands down */
+/* one tab per Device: a newer tab of this game (opened by scanning a code with the camera) takes over, and this one stands down */
 try { const tabs = new BroadcastChannel('ie-phone-' + dev), me0 = Date.now();
   tabs.onmessage = e => { if (e.data && e.data.at > me0) { try { LINK && LINK.close(); } catch(x){} location.replace('other-tab.html'); } };
   tabs.postMessage({ at: me0 }); } catch(e){}
 if (hash.get('t') || hash.get('g') || hash.get('h')) history.replaceState(null, '', location.pathname + location.search);
 
-/* sound needs one touch on phones; the page may have been opened by the camera */
+/* sound needs one touch on Devices; the page may have been opened by the camera */
 const soundOn = () => { const a = ac(); return !!a && a.state === 'running'; };
 const wake = () => { ac(); setTimeout(() => { if (soundOn()) $('bSound').hidden = true; }, 60); };
 document.addEventListener('pointerdown', wake, { passive: true });
@@ -497,15 +497,15 @@ function onLink(m){
   if (m.t === 'hproc-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hctl-r' && m.dev === dev) hCtlReply(m);
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
-  if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another phone.'); }
+  if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another Device.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast(ST && ST.play === 'virtual' ? 'Your confession is kept for the Decade in Review.' : 'Your confession is with the Chairman.'); }
   if (m.t === 'release' && m.dev === dev && m.why === 'moved') { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null); try { document.getElementById('vx').classList.remove('on'); } catch (e) {}
-    info('Your Warehouse has moved', 'The Herald approved a new phone for your Warehouse. This phone is no longer in the game.', 'Understood'); } return; }
+    info('Your Warehouse has moved', 'The Herald approved a new Device for your Warehouse. This Device is no longer in the game.', 'Understood'); } return; }
   if (m.t === 'vreclaim-r' && m.dev === dev) reclaimReply(m);
   if (m.t === 'vreclaimq' && m.dev === dev) { $('rqBox').hidden = false; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} softChime(false); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
-    $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
+    $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another Device presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
 $('bNotice').addEventListener('click', () => { $('notice').hidden = true;
   if ($('notice').dataset.k === 'info') { $('notice').dataset.k = ''; if (held()) { toWatch(); heraldCue(); } return; }
@@ -513,12 +513,12 @@ $('bNotice').addEventListener('click', () => { $('notice').hidden = true;
 /* a plain message that leaves the player where they were */
 function info(title, text, btn){ const n = $('notice'); n.dataset.k = 'info'; n.querySelector('.t').textContent = title; n.querySelector('.how').innerHTML = text; $('bNotice').textContent = btn || 'Understood'; n.hidden = false; }
 
-/* ---------- the Herald's phone ----------
-   The players choose their Herald; the Herald gives their Warehouse number on the Port clock, and the phone holding that
-   Warehouse becomes the Herald's (the clock names it in its state, as hdev). Before every year, and after Year Ten, this phone
+/* ---------- the Herald's Device ----------
+   The players choose their Herald; the Herald gives their Warehouse number on the Port clock, and the Device holding that
+   Warehouse becomes the Herald's (the clock names it in its state, as hdev). Before every year, and after Year Ten, this Device
    alone opens the Herald's message (join/herald-text.js) to read aloud, at the Herald's own pace: Start again, or Finish.
    Then one button starts the year (Year One included), or first the Silent Procession (before Year Six, and after Year Ten).
-   No PIN code: the phone is the Herald's. Once the year is started the button goes, and this phone is like every other. */
+   No PIN code: the Device is the Herald's. Once the year is started the button goes, and this Device is like every other. */
 const isHerald = () => !!ST && !!ST.hdev && ST.hdev === dev && !!held();
 const H_TEXT = () => Object.assign({}, window.HERALD_TEXT || {}, (ST ? ST.play === 'virtual' : VJOIN) ? window.HERALD_TEXT_V || {} : {});   // virtual play: its own drafts where they differ
 const hKey = () => !ST ? null : ST.phase === 'locked' && ST.year >= 1 && ST.year <= 10 ? ST.year : ST.phase === 'done' ? 'reveal' : null;
@@ -528,25 +528,28 @@ function becameHerald(){
   if (store.get(gkey('ie-washerald'))) return;
   store.set(gkey('ie-washerald'), true);
   if (!ST || hKey() != null || !$('hMsg').hidden) return;   // between years the message itself says enough
-  info('You are the Herald', 'Before every year this phone will show you a message to read aloud to the Chamber, at your own pace. When you finish, a button here starts the year.', 'Very good');
+  info('You are the Herald', 'Before every year this Device will show you a message to read aloud to the Chamber, at your own pace. When you finish, a button here starts the year.', 'Very good');
 }
 function heraldMsg(key){
-  const t = H_TEXT()[key]; if (!t) return;
-  $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : key === 'welcome' ? 'Herald · the Welcome' : 'Herald · before Year ' + WORDS[key];
+  let t = H_TEXT()[key]; if (!t) return;
+  // a message read first (the Legend, before the Welcome): shown in its place until it has been read, then the message itself follows
+  if (t.before && H_TEXT()[t.before] && !hRead().includes(t.before)) { $('hMsg').dataset.after = String(key); $('hMsg').dataset.key = t.before; key = t.before; t = H_TEXT()[key]; }
+  $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : key === 'welcome' ? 'Herald · the Welcome' : key === 'legend' ? 'Herald · first, the Legend' : 'Herald · before Year ' + WORDS[key];
   $('hmTitle').textContent = t.title; $('hmBody').innerHTML = t.html
-    + (key === 2 && ST && ST.conf !== false ? '<p><b>Confessions are open.</b> From this year each of you may send one line from your phone, to be told in the Decade in Review after the Great Reveal. Keep them respectful: nothing vulgar, nothing cruel.</p>' : '');
+    + (key === 2 && ST && ST.conf !== false ? '<p><b>Confessions are open.</b> From this year each of you may send one line from your Device, to be told in the Decade in Review after the Great Reveal. Keep them respectful: nothing vulgar, nothing cruel.</p>' : '');
   $('hmBody').scrollTop = 0; $('hMsg').hidden = false;
 }
 $('hmAgain').addEventListener('click', () => $('hmBody').scrollTo({ top: 0, behavior: 'smooth' }));
 $('hmDone').addEventListener('click', () => {
   const k = $('hMsg').dataset.key; $('hMsg').hidden = true;
   const r = hRead(); if (k && !r.includes(k)) { r.push(k); store.set(gkey('ie-hread'), r); }
+  const after = $('hMsg').dataset.after; if (after && k === 'legend') { $('hMsg').dataset.after = ''; const a = /^\d+$/.test(after) ? +after : after; $('hMsg').dataset.key = after; heraldMsg(a); return; }   // the Legend read: now the Welcome
   if (!$('sWatch').classList.contains('on') && held()) toWatch();   // the Start button lives on the watch screen
   heraldCue();
 });
 $('bHAgain').addEventListener('click', () => { const k = hKey(); if (k != null) { $('hMsg').dataset.key = String(k); heraldMsg(k); } });
 function heraldCue(){
-  // the Silent Procession, on every phone
+  // the Silent Procession, on every Device
   if (ST && ST.procLeft > 0 && ST.procKey != null) procEnd = (stAt || Date.now()) + ST.procLeft * 1000; else procEnd = 0;
   procBar();
   const k = hKey(), mine = isHerald();
@@ -563,7 +566,7 @@ function heraldCue(){
   if (VJOIN && k === 1 && !store.get(gkey('ie-vassist'))) { $('bHStart').hidden = true; $('bHAgain').hidden = true; return; }   // virtual: after the fly-over and the Assistant choice
   const ks = String(k), t = H_TEXT()[k] || {}, read = hRead().includes(ks);
   if (!read) {
-    if ($('hMsg').hidden || $('hMsg').dataset.key !== ks) { $('hMsg').dataset.key = ks; heraldMsg(k); softChime(false); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+    if ($('hMsg').hidden || ($('hMsg').dataset.key !== ks && $('hMsg').dataset.after !== ks)) { $('hMsg').dataset.key = ks; heraldMsg(k); softChime(false); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
     $('bHStart').hidden = true; $('bHAgain').hidden = true; return;
   }
   const procKey = t.proc ? (k === 'reveal' ? 'reveal' : k) : null, procDone = !!(ST.procDone || {})[procKey];
@@ -585,7 +588,7 @@ $('bHStart').addEventListener('click', async () => {
 function heraldReply(m){
   if (m.nonce !== hWait) return; $('bHStart').disabled = false;
   if (m.ok) { toast(m.t === 'hproc-r' ? 'The Silent Procession has begun' : 'The year has begun'); return; }
-  toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: 'Not now: the Port clock is not waiting for that.', proc: 'First the Silent Procession.', done: 'The Procession has already been walked.' }[m.why] || 'The Port clock refused.');
+  toast({ notherald: 'The Port clock does not know this Device as the Herald’s.', notnow: 'Not now: the Port clock is not waiting for that.', proc: 'First the Silent Procession.', done: 'The Procession has already been walked.' }[m.why] || 'The Port clock refused.');
 }
 /* the Herald pauses the Port clock, or restarts the Call now in the Port (a second tap within 5 s confirms) */
 let hCtlWait = null, resetArm = 0;
@@ -604,7 +607,7 @@ $('bHReset').addEventListener('click', () => {
   }
   resetArm = 0; hCtl('restart'); heraldCue();
 });
-/* before a year starts, the Herald may change its Call and settling times (as the Chairman can); every phone is told */
+/* before a year starts, the Herald may change its Call and settling times (as the Chairman can); every Device is told */
 let hT = null;
 function renderTimes(mine){
   const on = mine && ST && ST.phase === 'locked' && ST.year >= 1 && ST.year <= 10;
@@ -624,9 +627,9 @@ document.querySelectorAll('[data-ht]').forEach(b => b.addEventListener('click', 
 $('bHTimes').addEventListener('click', () => { if (!hT || !ST) return; hCtl('times', { year: ST.year, callSec: hT.c, settleSec: hT.s }); hT.sent = true; $('bHTimes').disabled = true; });
 function hCtlReply(m){
   if (m.nonce !== hCtlWait) return;
-  if (!m.ok) { if (m.op === 'times' && hT) hT.sent = false; toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: m.op === 'times' ? 'Too late: the year has started.' : 'No Call is running.', own: 'The Herald cannot restart their own Call.' }[m.why] || 'The Port clock refused.'); heraldCue(); return; }
+  if (!m.ok) { if (m.op === 'times' && hT) hT.sent = false; toast({ notherald: 'The Port clock does not know this Device as the Herald’s.', notnow: m.op === 'times' ? 'Too late: the year has started.' : 'No Call is running.', own: 'The Herald cannot restart their own Call.' }[m.why] || 'The Port clock refused.'); heraldCue(); return; }
   if (m.op === 'restart' || m.op === 'times') return;
-  if (m.op === 'reclaim') { toast(m.ok ? 'Done: the Warehouse has moved.' : 'The request had already closed.'); return; }   // the Herald's notice reaches every phone, this one too
+  if (m.op === 'reclaim') { toast(m.ok ? 'Done: the Warehouse has moved.' : 'The request had already closed.'); return; }   // the Herald's notice reaches every Device, this one too
   toast(m.paused ? 'The Port clock is paused' : 'The Port clock runs again');
 }
 function procBar(){
@@ -688,7 +691,7 @@ $('cfSend').addEventListener('click', async () => {
   confWait = IE.Link.newId(); LINK.send({ t: 'confess', seat: h.seat, dev, nonce: confWait, text: text.slice(0, 70) });
   $('cfSend').disabled = true; setTimeout(() => { $('cfSend').disabled = false; if (confWait) { confWait = null; toast('The Port clock did not answer. Try again.'); } }, 12000);
 });
-/* the Chairman closed the Port on the clock: the Decade is over for this phone */
+/* the Chairman closed the Port on the clock: the Decade is over for this Device */
 function portClosed(){
   if (!held()) return;
   store.set('ie-seat', null);
@@ -713,7 +716,7 @@ $('bEnter').addEventListener('click', () => { ac(); fanfare(); $('sIntro').class
 if (VJOIN) $('bToPass').textContent = 'Join the Decade';
 $('bToPass').addEventListener('click', () => { if (VJOIN) { wake(); if (window.IEV) IEV.joinScreen(); return; } show('sScan'); renderPicker(); });
 
-/* the Pass: the phone's camera (live), or the demo picker */
+/* the Pass: the Device's camera (live), or the demo picker */
 function renderPicker(){
   $('pn').textContent = 'Initiates tonight: ' + players;
   $('picker').innerHTML = Array.from({length:10}, (_,i) => `<button data-n="${i+1}" ${i+1>players?'disabled':''}>${i+1}</button>`).join('');
@@ -725,7 +728,7 @@ $('pp').addEventListener('click', () => { players = Math.min(10, players+1); ren
 $('bHeld').addEventListener('click', () => { const h = held(); players = h.players; mine = h.seat; ac(); clunk(); startFly(); });
 $('picker').addEventListener('click', e => { const n = +e.target.dataset.n; if (!n) return; mine = n; ac(); clunk(); startFly(); });
 
-/* scanning inside the page, on every phone: the browser's own reader where it has one (Chrome on Android),
+/* scanning inside the page, on every Device: the browser's own reader where it has one (Chrome on Android),
    otherwise jsQR (iPhones: Safari, Chrome and Firefox on iOS all use Safari's engine). The game never leaves this tab.
    It reads an Order Pass (#t=…) or the Port clock's code (#g=…). */
 let stream = null, camTick = 0;
@@ -796,20 +799,20 @@ async function present(n){
   const h = held(), mineAlt = h ? { label: 'Fly to my Warehouse', go(){ flyTo(h.seat, h.players); } } : null;
   if (r.why === 'hold' && r.held) store.set('ie-seat', { g: GAME, seat: r.held, players: r.players, at: Date.now() });
   const why = {
-    sealed: VJOIN ? 'The Decade has begun: no new Warehouse can be taken.' : 'This Order Pass is already sealed to another phone. Show it to the Chairman.',
+    sealed: VJOIN ? 'The Decade has begun: no new Warehouse can be taken.' : 'This Order Pass is already sealed to another Device. Show it to the Chairman.',
     range: 'This Order Pass is not in play tonight. Hand it back to the Chairman.',
-    hold: 'This phone is already sealed to its own Order Pass. The Passes were sealed when the Chairman opened the year.',
+    hold: 'This Device is already sealed to its own Order Pass. The Passes were sealed when the Chairman opened the year.',
     full: 'Every Warehouse is taken tonight.',
     timeout: relayProblem || 'The Port clock did not answer. Make sure the Chamber Device is showing the Port clock, then try again.',
-    nolink: 'This phone could not reach the Port. Check its connection, then try again.'
+    nolink: 'This Device could not reach the Port. Check its connection, then try again.'
   }[r.why] || 'The Iron Gate stays shut.';
-  const reclaimAlt = VJOIN && (r.why === 'sealed' || r.why === 'full') && !held() ? { label: 'My phone died: take back my Warehouse', go: reclaimPick } : null;
+  const reclaimAlt = VJOIN && (r.why === 'sealed' || r.why === 'full') && !held() ? { label: 'My Device died: take back my Warehouse', go: reclaimPick } : null;
   gateView('no', why, r.why === 'hold' ? { label: 'Fly to my Warehouse', go(){ const k = held(); if (k) flyTo(k.seat, k.players); } } : reclaimAlt || mineAlt);
   if (r.why === 'sealed' || r.why === 'range' || r.why === 'hold') $('bPresent').hidden = true;
 }
 $('bPresent').addEventListener('click', () => { wake(); present(gateN); });
 
-/* ---------- a dead phone: take back your Warehouse on this one (the Herald approves, without seeing the number) ---------- */
+/* ---------- a dead Device: take back your Warehouse on this one (the Herald approves, without seeing the number) ---------- */
 let rcNonce = '', rcSeat = 0;
 function reclaimPick(){
   const n = (ST && ST.players) || 10;
@@ -823,7 +826,7 @@ $('rcKeys').addEventListener('click', async e => { const b = e.target.closest('b
 $('rcCancel').addEventListener('click', () => { $('rcBox').hidden = true; rcNonce = ''; });
 function reclaimReply(m){
   if (!rcNonce || m.nonce !== rcNonce) return;
-  if (!m.ok) { $('rcMsg').textContent = { asked: 'Waiting for approval (the Herald, or the host on the Port clock)…', busy: 'That Warehouse’s phone is still connected. If it has just died, wait two minutes and try again.', wait: 'Another phone is already asking. Try again in a moment.', refused: 'The Herald did not approve.', nowh: 'That Warehouse is not in play.' }[m.why] || 'The Port clock refused.'; return; }
+  if (!m.ok) { $('rcMsg').textContent = { asked: 'Waiting for approval (the Herald, or the host on the Port clock)…', busy: 'That Warehouse’s Device is still connected. If it has just died, wait two minutes and try again.', wait: 'Another Device is already asking. Try again in a moment.', refused: 'The Herald did not approve.', nowh: 'That Warehouse is not in play.' }[m.why] || 'The Port clock refused.'; return; }
   rcNonce = ''; $('rcBox').hidden = true;
   if (Array.isArray(m.notes)) store.set('ie-vnotes-' + GAME, m.notes);
   store.set('ie-vjoined-' + GAME, true); if (m.assist) store.set('ie-vassist-' + GAME, m.assist);
@@ -833,7 +836,7 @@ function reclaimReply(m){
 $('rqOk').addEventListener('click', () => { $('rqBox').hidden = true; hCtl('reclaim', { ok: true }); });
 $('rqNo').addEventListener('click', () => { $('rqBox').hidden = true; hCtl('reclaim', { ok: false }); });
 
-/* every minute a quiet word to the clock, so it can tell a dead phone from a quiet player */
+/* every minute a quiet word to the clock, so it can tell a dead Device from a quiet player */
 setInterval(() => { if (LINK && held() && ST && ST.play === 'virtual') LINK.send({ t: 'alive', dev }); }, 60000);
 
 /* a low battery (Android: iPhones do not tell a web page): warn at 20% and again at 10% */
@@ -842,7 +845,7 @@ if (navigator.getBattery) navigator.getBattery().then(bt => {
   let warned = 100;
   const check = () => { const pct = Math.round(bt.level * 100); if (bt.charging) { warned = 100; return; }
     const step = pct <= 10 ? 10 : pct <= 20 ? 20 : 100; if (step >= warned || step === 100 || !held()) return; warned = step;
-    info('Your phone is low', `Battery ${pct}%. Charge it before your next Call. If it dies, take your Warehouse back on another phone: scan the Port clock’s code and tap <b>My phone died</b>. The Herald approves.`, 'I will charge it'); };
+    info('Your Device is low', `Battery ${pct}%. Charge it before your next Call. If it dies, take your Warehouse back on another Device: scan the Port clock’s code and tap <b>My Device died</b>. The Herald approves.`, 'I will charge it'); };
   batteryCheck = check; bt.addEventListener('levelchange', check); bt.addEventListener('chargingchange', check); setTimeout(check, 5000); setInterval(check, 120000);
 }).catch(() => {});
 $('bAlt').addEventListener('click', () => { wake(); gateAlt && gateAlt.go(); });
@@ -871,7 +874,7 @@ function me(){
 }
 function pagesFor(k){ return window.CodexReader ? CodexReader.pagesAt(Object.assign({ aids: !!ST && !!ST.aids }, k)) : []; }
 const myPages = () => store.get(gkey('ie-pages')) || [];
-/* offline: keep the app and the earned Code pages on the phone (sw.js) */
+/* offline: keep the app and the earned Code pages on the Device (sw.js) */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 const keepPages = () => { if (navigator.onLine && window.CodexReader && GAME) CodexReader.prefetch(myPages()); };
 const offBar = () => { $('offBar').hidden = navigator.onLine; };
@@ -888,7 +891,7 @@ function renderWatch(){
   $('sWatch').classList.toggle('inport', inPort);
   $('wTimer').hidden = !inPort;
   let msg = '';
-  if (!armed) msg = 'Tap below once so your phone may chime and stay awake. Keep this page open, phone unlocked.';
+  if (!armed) msg = 'Tap below once so your Device may chime and stay awake. Keep this page open, Device unlocked.';
   else if (!ST) msg = 'On watch. Waiting for the Port clock.';
   else if (k.done) msg = 'The Decade is over. Go to the Port for the Great Reveal.';
   else if (ST.paused) msg = 'Clock Paused.';
@@ -896,7 +899,7 @@ function renderWatch(){
   else if (inPort) msg = 'You are In Port. Your time in Ironreach is running.';
   else if (k.before === 0) msg = ST.phase === 'settle' ? 'You are first this year. Go and stand at the Iron Gate.' : 'Your Call is next.';
   else if (k.doneThisYear) msg = 'Your Call this year is done.';
-  else msg = 'On watch. Thirty seconds before your Call, this phone will chime, glow and stir.';
+  else msg = 'On watch. Thirty seconds before your Call, this Device will chime, glow and stir.';
   $('wMsg').textContent = msg;
   if (inPort) {
     const t = Math.max(0, k.left), frac = ST.callSec ? Math.min(1, t / ST.callSec) : 0, C = 2*Math.PI*47;
@@ -930,14 +933,14 @@ function onState(m){
   store.set('ie-seat', Object.assign({}, h, { year: m.year, players: m.players || h.players }));
   // the Code: pages earned so far
   const had = myPages(), now = pagesFor(k), add = now.filter(p => !had.includes(p));
-  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page is on your phone' : 'The Player Aids are on your phone'); }
+  if (add.length) { store.set(gkey('ie-pages'), Array.from(new Set(had.concat(add))).sort((a, b) => a - b)); setTimeout(keepPages, 1500); if (had.length || fresh) toast(add.length === 1 ? 'A new page is on your Device' : 'The Player Aids are on your Device'); }
   // leaving the Port after Year One: the title is earned
   if (k.yearOneDone && !store.get(gkey('ie-titled'))) {
     store.set(gkey('ie-titled'), true);
     if (fresh && prevST) { alarm('title'); renderWatch(); heraldCue(); if (window.IEV) try { IEV.onState(m, k); } catch(e){ console.error(e); } return; }
   }
   heraldCue();
-  const virt = m.play === 'virtual';   // virtual play: the phone's own Call screens take over (join/virtual.js)
+  const virt = m.play === 'virtual';   // virtual play: the Device's own Call screens take over (join/virtual.js)
   if (window.CodexReader && !!CodexReader.virtual !== virt) { CodexReader.virtual = virt; keepPages(); }   // and the Player Aids' virtual edition
   if (fresh && prevST && !virt) {
     if (k.inPort && !before.inPort) alarm('enter');
@@ -964,7 +967,7 @@ const ALARMS = {
   out:    { kick: 'The Port is open', title: 'Leave<br>Ironreach', text: 'Your time is up. The next to be called enters.', btn: 'Leaving', auto: 10 },
   title:  { kick: 'The Port is open · Year One is behind you', title: 'Industrialist<br>of Brasshaven', text: 'You entered as an Initiate. You leave with the title earned.', btn: 'Very good', auto: 0, cls: 'title' }
 };
-/* the start of your Call: the Iron Gate opens on the phone (key, bolt, the door dragging on stone), then the Enter Ironreach card */
+/* the start of your Call: the Iron Gate opens on the Device (key, bolt, the door dragging on stone), then the Enter Ironreach card */
 let gating = false;
 function alarm(kind){
   if (kind === 'enter' && window.IronGate && !gating) {
@@ -1005,7 +1008,7 @@ function softChime(quiet){
   const a = ac(); if (!a) return; const v = quiet ? .05 : .16;
   [[196, 0], [293.7, .45], [392, .9]].forEach(([f, at]) => { tone('sine', f, at, 2.2, v, 1.5); tone('sine', f/2, at, 2.4, v*.6, 1.5); });
 }
-/* the 30-second warning for the next player (sent by the clock to the phone holding that number) */
+/* the 30-second warning for the next player (sent by the clock to the Device holding that number) */
 function callMe(m){
   const h = held(); if (!h || m.seat !== h.seat) return;
   if (m._at && Date.now() - m._at > 45000) return;          // an old reminder replayed after a reconnect
@@ -1013,7 +1016,7 @@ function callMe(m){
 }
 
 /* the Code: only the pages this player has earned, as chapters with tabs and large type (join/codex-reader.js) */
-/* The Code opens where the player last read (new pages first, if any), and keeps that place when closed or the phone is switched off */
+/* The Code opens where the player last read (new pages first, if any), and keeps that place when closed or the Device is switched off */
 function openCodex(start, scroll){
   const pages = myPages(); if (!pages.length || !window.CodexReader) return;
   const seen = store.get(gkey('ie-seen')) || [], last = store.get(gkey('ie-lastch')), unseen = pages.some(p => !seen.includes(p));
@@ -1040,7 +1043,7 @@ function renderAids(){
 }
 
 /* ---------- the player's private register: In Stock, On Order, and the Trade Register ----------
-   Kept only on this phone, cleared with a new Decade. Nothing is checked or worked out: it holds what the player puts in. */
+   Kept only on this Device, cleared with a new Decade. Nothing is checked or worked out: it holds what the player puts in. */
 const LANDS = [
   ['Sapphire Coast', ['trade-agriculture','trade-medicine','influence-agriculture','influence-medicine']],
   ['Argent Peaks', ['ore-weaponry','ore-currency','gold-weaponry','gold-currency']],
@@ -1097,8 +1100,8 @@ $('bLgClose').addEventListener('click', () => { $('ledger').hidden = true; store
 $('bStock').addEventListener('click', () => openLedger('stock'));
 $('bOrder').addEventListener('click', () => openLedger('order'));
 $('bTrade').addEventListener('click', () => openLedger('trade'));
-/* Rev 0.45 (after Beta 1): switching the phone off no longer closes The Code or the register. The open view and how far it was
-   scrolled are kept, so it is still there when the phone is switched on, and reopened there if the phone unloaded the page meanwhile. */
+/* Rev 0.45 (after Beta 1): switching the Device off no longer closes The Code or the register. The open view and how far it was
+   scrolled are kept, so it is still there when the Device is switched on, and reopened there if the Device unloaded the page meanwhile. */
 function saveView(){
   if (!held()) return;
   let v = null;
@@ -1472,6 +1475,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=14"></script>
+<script src="virtual.js?v=16"></script>
 </body>
 </html>

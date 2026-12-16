@@ -221,13 +221,13 @@ details p{padding:0 14px 12px}
       <p class="muted">Between Year Five and Year Six. Everyone enters the Port and stands in silence for two minutes, looking at the Production Lines. Notes may be taken; nothing is touched. A whistle starts it and a whistle ends it.</p>
       <button class="btn wide" id="procOpen2">The Procession timer</button></div>
     <div class="box"><h3>Port gossip</h3>
-      <p class="muted">Shown in the Chamber on the Port clock and on every phone. Set the theme, the pace, the excitement. Never a secret: no numbers, no names, no Industries.</p>
+      <p class="muted">Shown in the Chamber on the Port clock and on every Device. Set the theme, the pace, the excitement. Never a secret: no numbers, no names, no Industries.</p>
       <div class="gpre" id="gPre"></div>
       <textarea id="gText" maxlength="140" placeholder="Rumour has it…"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" style="flex:1" id="gPost">Post to the Chamber</button></div>
       <div id="gList"></div></div>
     <div class="box"><h3>Confessions</h3>
-      <p class="muted">Sent privately from the phones. Approve the ones to be told in the Decade in Review, after the Reveal. Nothing is shown until then.</p>
+      <p class="muted">Sent privately from the Devices. Approve the ones to be told in the Decade in Review, after the Reveal. Nothing is shown until then.</p>
       <div id="cfList"></div></div>
   </section>
 
@@ -376,7 +376,7 @@ function backupSoon(){ clearTimeout(bakT); bakT = setTimeout(async () => { if (!
 async function proof(pin){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ie-chair|' + C.ckey + '|' + pin)); return Array.from(new Uint8Array(d), x => x.toString(16).padStart(2,'0')).join(''); }
 function onLink(m){
   if (m.t === 'paired' && waitPair && m.nonce === waitPair.nonce) { const w = waitPair; waitPair = null; w.done(m); }
-  if (m.t === 'names' && m.names) { const d = D(); d.NM = d.NM || {}; d.NMc = d.NMc || {}; let ch = false;      // names the players gave on their phones; a name the Chairman typed wins
+  if (m.t === 'names' && m.names) { const d = D(); d.NM = d.NM || {}; d.NMc = d.NMc || {}; let ch = false;      // names the players gave on their Devices; a name the Chairman typed wins
     Object.entries(m.names).forEach(([s, v]) => { v = String(v).slice(0, 40); if (!d.NMc[s] && d.NM[s] !== v) { d.NM[s] = v; ch = true; } }); if (ch) saveD(d); }
   if (m.t === 'conf' && m.c && m.c.id) { const d = D(); d.CF = d.CF || {}; if (!d.CF[m.c.id]) { d.CF[m.c.id] = Object.assign({ ok: null }, m.c); saveD(d); renderChamber(); } }
   if (m.t === 'rvhave') { rvHave = { id: m.id, got: m.got, of: m.of }; sendState(); }
@@ -477,7 +477,7 @@ function renderPort(){
   // the In-Hand check: the card handed at the Iron Gate at their last Call
   let h = '';
   const prev = y > 1 ? handed(d, seat, y - 1) : undefined, chk = checkOf(d, seat, y);
-  if (y === 1) h = '<p class="muted">Year One: they arrive empty-handed. Take their Order Pass; fix the Pin in silence.</p>';
+  if (y === 1) h = '<p class="muted">Year One: they arrive empty-handed. Take their Order Pass in silence.</p>';
   else if (prev === undefined || prev === null) h = '<p class="muted">No card was recorded at their last Call.</p>';
   else if (prev === 'P' && !(d.PEN && d.PEN[seat] === y)) h = '<p class="muted">No In-Hand card: last year was a penalty year, and no card was given.</p>';
   else h = checkBlock(d, seat, y, chk);
@@ -493,7 +493,7 @@ function renderPort(){
       + (y === 9 ? '<p style="margin-top:6px"><b>Last year of shipping.</b> In Year Ten nothing can be shipped.</p>' : '')
       + (y === 1 ? '<p class="muted" style="margin-top:6px">The Welcome taught the Cardinal Rule. Refuse an illegal shipment with only, “The conveyors will not carry that.”</p>' : '');
   // this year's duties
-  const duty = y === 1 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), the draw. Take the Order Pass and fix the Pin in silence.'
+  const duty = y === 1 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), the draw. Take the Order Pass in silence.'
     : y < 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), the draw.'
     : y === 5 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then the <b>Production Line: place up to 5 cards</b> (all they have, if fewer), face down, landscape, in a column straight back from the Warehouse. Then the draw.'
     : y < 10 ? 'Ship Through, open the Warehouse (<b>up to 2</b> shipped from it), then <b>place exactly 1 card</b> in the Production Line. Then the draw.' + (y === 9 ? ' <b>The last draw of the Decade.</b>' : '')
@@ -563,7 +563,7 @@ function renderClock(){
   $('kSkip').textContent = ST && ST.phase === 'settle' ? 'Begin Call 1 now' : 'Next Call';
   const o = (ST && run) ? ST.order : [];
   $('cOrder').innerHTML = o.length ? o.map((n, i) => `<span class="${ST.phase === 'call' && i < ST.idx ? 'done' : ''} ${ST.phase === 'call' && i === ST.idx ? 'cur' : ''} ${(ST.phase === 'settle' ? i === 0 : i === ST.idx + 1) ? 'nxt' : ''}">${n}</span>`).join('') : '<span class="muted" style="width:auto;border:0">Drawn when the year opens</span>';
-  $('cInfo').textContent = ST ? 'Calls last ' + fmt(ST.callSec) + ' · ' + ST.players + ' players · ' + (ST.joined || 0) + ' phones reported' : '';
+  $('cInfo').textContent = ST ? 'Calls last ' + fmt(ST.callSec) + ' · ' + ST.players + ' players · ' + (ST.joined || 0) + ' Devices reported' : '';
   $('kNote').textContent = 'You open Year One. From Year Two the Herald opens each year with the Herald\'s PIN code; use “Open the year” only if the Herald is absent.';
 }
 
@@ -628,7 +628,7 @@ $('prompt').addEventListener('click', e => {
 let AC = null, soundOn = true;
 try { soundOn = localStorage.getItem('ie-chair-sound') !== 'off'; } catch (e) {}
 function audio(){ try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
-document.addEventListener('pointerdown', audio, { capture: true });   // phones only allow sound after a touch
+document.addEventListener('pointerdown', audio, { capture: true });   // Devices only allow sound after a touch
 function tone(f, t0, dur, vol, type){
   const a = AC, o = a.createOscillator(), g = a.createGain();
   o.type = type || 'sine'; o.frequency.value = f;
@@ -703,7 +703,6 @@ soundLabel();
 const SETUP = p => [
   ['In Ironreach, alone', [
     ['wh', `Place <b>${p} Warehouses</b>, numbered 1 to ${p}, in a row. Keep each Landside clear in front and room behind for a column of 10 or more cards laid landscape (the Production Line).`],
-    ['pins', `Keep the <b>Port Access Pins 1 to ${p}</b> in the velvet case. They do not go in the Warehouses.`],
     ['lands', `Shuffle each of the five Source decks and draw <b>${2*p} from each</b>: the Sapphire Coast, the Argent Peaks, the Verdant Expanse, the Umberwild and the Ember Wastes (<b>${10*p} cards</b>). Shuffle them together. The rest go back unseen.`],
     ['deal', `Deal <b>3 cards into each Warehouse</b> (${3*p} cards). <b>${7*p}</b> remain.`],
     ['boom', `Add <b>${p} Boom Time</b>.`],
@@ -713,7 +712,7 @@ const SETUP = p => [
     ['rec', 'Record each Warehouse below: its <b>Industry</b> and its <b>three starting cards</b>. This device then knows every Industry (Insurance\'s swap, the Detective, the scoring). It can wait until the Herald gives the Welcome.'],
     ['seal', 'Seal every Warehouse. Lock the Iron Gate behind you.']]],
   ['In the Chamber', [
-    ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their phone shows each proclamation, privately, when its cue comes.'],
+    ['herald', 'Keep the <b>Herald\'s card</b> for the Herald. Once the Herald has joined (the Port clock, then their Order Pass), they scan the Herald\'s card with their camera: from then on their Device shows each proclamation, privately, when its cue comes.'],
     ['passes', `Shuffle the <b>Order Passes 1 to ${p}</b> and give one to each guest privately. Put out every Player Aid, Start Here · How to Play on top. Not even you know which is which (unless you kept one aside for a skilled player).`],
     ['fmsheet', 'Every Player Aid is on the table from the start; nothing is covered.'],
     ['scan', 'Before the Welcome: every Initiate scans the Port clock, then their Order Pass.'],
@@ -957,7 +956,7 @@ function renderScores(r){
       : `<div class="box"><h3>The Brass Torch</h3><p class="t" style="font-size:20px">Warehouse ${A.torch.seats.join(' & ')}</p>${r.torchPick ? '<p class="muted">Chosen by a show of hands.</p>' : ''}${Object.values(A.S).some(x => x.outright) ? '<p class="muted">The Detective named every Industry: it wins outright.</p>' : ''}</div>
       <div class="box"><h3>5 · The Decade in Review and the Register</h3>
         <details style="margin-top:4px"${Object.keys(d.NM || {}).length ? '' : ' open'}><summary>The Industrialists' names</summary>
-          <p class="muted" style="margin:6px 0">Shown in the Review and the Register. Names the players gave on their phones are filled in already; change any you like.</p>
+          <p class="muted" style="margin:6px 0">Shown in the Review and the Register. Names the players gave on their Devices are filled in already; change any you like.</p>
           ${Object.keys(r.W).map(Number).sort((a, b) => a - b).map(s => `<div class="row" style="margin-top:6px;align-items:center"><span class="t" style="width:34px;text-align:center">${s}</span><input class="nmIn" data-nm="${s}" maxlength="40" value="${esc((d.NM || {})[s] || '')}" placeholder="${IND[r.W[s].ind] ? IND[r.W[s].ind].name : ''}" style="flex:1;min-height:42px;border-radius:8px;border:1px solid #6b4517;background:#1d1208;color:#f3e3bd;font:17px 'Crimson Text',serif;padding:0 10px"></div>`).join('')}
         </details>
         <p class="muted" style="margin-top:10px">1. Send the Review to the Chamber Device (it plays only once it has every part). 2. Start it: it runs with the music to the end, then holds. 3. When the room has taken it in, begin the Register.</p>
@@ -1018,7 +1017,7 @@ const RULES = [
   ['The In-Hand check', 'Missing or wrong makes no difference. The wrong card is confiscated and removed from the game. That year: no Ship Through, no Dispatch; production only; no new In-Hand card.'],
   ['The Cardinal Rule', 'Odd ships only to Even, Even only to Odd, never to its own Warehouse. Taught in the Welcome and printed on In the Chamber · In the Port; public law from the first shipment. Refuse an illegal shipment with only, “The conveyors will not carry that.”'],
   ['Ship Through and Dispatch', 'Ship Through (Landside and the In-Hand card) comes first, with no limit, and is finished before the Warehouse opens. Dispatch (from the Warehouse): up to 2 cards in a Call; a third is refused. A shipment is final: a card placed on a Landside is never taken back. A Landside card never goes into its own Warehouse or Production Line: you move it at the Sweep. Year Nine is the last year of shipping.'],
-  ['The Player Aids', 'Every Player Aid is on the table from the start, printed and on every phone, beginning with Start Here · How to Play. No partial reveals: every rule is public from the first moment.'],
+  ['The Player Aids', 'Every Player Aid is on the table from the start, printed and on every Device, beginning with Start Here · How to Play. No partial reveals: every rule is public from the first moment.'],
   ['The Philanthropist', 'Target minus every card in its Warehouse and Production Line (Boom Time, Force Majeure cards and a played Espionage all count as cards), minus the Force Majeure penalties as well (P6: Theft −1, War −2, Depression −3). Target: 4p 19, 5p 21, 6p 24, 7p 24, 8p 25, 9p 26, 10p 28. The Production Line is no safety net.'],
   ['Which Industries are in play', 'Standard: the ten Industries, always. Seven players or more: International Trade and the Industrial Wonder join. Advanced (your choice): the Philanthropist, Insurance, the Pawnbroker, the Detective Agency; at most one at six players or fewer, at most two at seven or more. Add them to the deck and deal at random, or place one with a skilled player; then record every Warehouse\'s Industry and three starting cards. The Herald never says which are in play: the players work it out.'],
   ['Essentials', 'An Industry\'s Essentials are Resources and Developments, not cards: one card can fill two, and a card can fill an Essential and score. They may lie anywhere in its Production Line, in any order. All present: +1. Any missing: the Industry scores 0 and its Iron Pact fails.'],

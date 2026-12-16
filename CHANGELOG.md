@@ -12,6 +12,17 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.61 · Phones 0.81 · 16 Dec 2026: the designer's Herald texts, no Pins, Devices
+
+- **The Herald's messages are the designer's own text** (the Word document of 16 Dec), with the agreed fixes. **The Legend of the Brass Torch** now opens the evening on the Herald's Device, before the Welcome (both kinds of play), and the Welcome follows when it is read. In virtual play the Herald starts **the Challenge** (was "the game").
+- **No Pins, in either kind of play.** Numbers are deduced and remembered. Proclamation II is now **Of Honour and Deceit**. The Pins are gone from the Code, the Player Aids and the Chairman's device (setup checklist and Year One prompts).
+- **Phones are now "Devices"** in every text a player reads: the screens, the clock, the Chairman's device and the Player Aids.
+- **The Silent Procession** is two minutes in physical play (the Code and the aids now agree) and one minute in virtual play.
+- **Your own Production Line:** on your Call you may turn it face up to study it, and face down again before you leave. It is now stated in the physical aids; the virtual app already allowed it.
+- **The Industrial Wonder in virtual Year Ten** is prompted to set its Production Line: a highlighted panel, a reminder as the Port opens, and Leave the Warehouse refused until it is set.
+- **The Iron Pacts** are declared in the Chamber. In virtual play the Herald now says the Devices must record them.
+
 ## Phones 0.80 · 16 Dec 2026: the legend of the Torch
 
 - The Code's closing page: the Brass Torch has been *bestowed only eleven times in three hundred years* (it said twelve), and the new Master's house rules Brasshaven, and keeps its Torch lit, for as long as its Master rules. This follows the designer's legend of Thornhold, Aldric the Last and House Hollowell. Tonight's Torch is the twelfth.

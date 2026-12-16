@@ -28,7 +28,7 @@ function symbols(cards, line){
 const add = (a, b) => { const r = Object.assign({}, a); Object.keys(b).forEach(k => r[k] = (r[k] || 0) + b[k]); return r; };
 
 /* pictures, not words: [[d:currency]] a Development, [[r:oil]] a Resource, [[s:mountain]] a Source, [[i:banking]] an Industry card,
-   [[f:war]] a Stranger Card; the phone draws each as its picture, and a tap shows its name. A count is drawn as that many pictures. */
+   [[f:war]] a Stranger Card; the Device draws each as its picture, and a tap shows its name. A count is drawn as that many pictures. */
 const DEVS = ['agriculture', 'currency', 'literacy', 'medicine', 'weaponry'];
 const ic = (sym, n) => Array(Math.max(1, n || 1)).fill('[[' + (DEVS.includes(sym) ? 'd' : 'r') + ':' + sym + ']]').join('');
 const src = s => '[[s:' + s + ']]';
@@ -120,7 +120,7 @@ function advise(G, w, S){
   else if (y >= 6 && y <= 8) say('tip', 'Lay one card each year. Watch the Production Lines on the Chamber screen.');
   else if (y === 9) say('warn', 'Year Nine: the last year the conveyors run. Ship, trade and settle your deals now.');
   else if (y === 10) say('warn', 'Year Ten: no shipping. Lay your Year Ten card and every scoring card you hold.' + (blk ? ' Then find your Iron Pact partner.' : ''));
-  else if (y > 10 && blk) say('tip', 'Make your Iron Pact now, on your phones. One handshake only.');
+  else if (y > 10 && blk) say('tip', 'Make your Iron Pact now, on your Devices. One handshake only.');
   const rank = { urgent: 0, warn: 1, good: 2, tip: 3, info: 4 };
   return out.sort((a, b) => rank[a.k] - rank[b.k]);
 }

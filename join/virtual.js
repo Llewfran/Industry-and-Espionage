@@ -1,5 +1,5 @@
-/* Industry & Espionage — the phone in VIRTUAL play (P9, from Phones Rev 0.61).
-   The Port clock keeps every card (shared/vgame.js); this phone shows what its Warehouse may see and sends actions.
+/* Industry & Espionage — the Device in VIRTUAL play (P9, from Devices Rev 0.61).
+   The Port clock keeps every card (shared/vgame.js); this Device shows what its Warehouse may see and sends actions.
    Built from the test bed (proto/call), which the designer tried and corrected on 14 Dec 2026.
    Everything here is namespaced (#vx, .vx-*) so it cannot disturb the physical game's screens. */
 (function(){
@@ -167,12 +167,12 @@ root.innerHTML = `
     <div class="vx-panel" style="text-align:center"><div style="font:900 44px Cinzel,serif" id="vxJoinN">–</div><div class="vx-kick">Initiates in the Chamber</div></div>
     <div class="vx-panel" id="vxHPanel" hidden>
       <div class="vx-kick">You are the Herald</div>
-      <p class="vx-hint" id="vxHHint">Read the Welcome aloud, then start the game.</p>
-      <button class="vx-btn" id="vxHOpen">Start the game</button>
+      <p class="vx-hint" id="vxHHint">Read the Legend and the Welcome aloud, then start the Challenge.</p>
+      <button class="vx-btn" id="vxHOpen">Start the Challenge</button>
       <button class="vx-btn ghost" id="vxHRead" style="margin-top:10px">Read the Welcome again</button>
     </div>
     <button class="vx-btn ghost" id="vxHScan" hidden>Scan the Herald’s code</button>
-    <p class="vx-hint" style="text-align:center" id="vxJoinHint">Wait in the Chamber. Your phone will fly you over the Port and show you your number.</p>
+    <p class="vx-hint" style="text-align:center" id="vxJoinHint">Wait in the Chamber. Your Device will fly you over the Port and show you your number.</p>
   </div>
 </section>
 <section class="vx-scr" id="vxCh">
@@ -195,7 +195,7 @@ root.innerHTML = `
   </div>
 </section>
 <section class="vx-scr" id="vxScan">
-  <div class="vx-top"><div class="vx-kick" id="vxScanKick">Your Call</div><div class="vx-t" id="vxScanT">Go to the Port</div><p class="vx-sub" id="vxScanSub">Alone in the Port, scan the pass at your own Warehouse. The Port opens only for your phone, your Call and your Warehouse.</p></div>
+  <div class="vx-top"><div class="vx-kick" id="vxScanKick">Your Call</div><div class="vx-t" id="vxScanT">Go to the Port</div><p class="vx-sub" id="vxScanSub">Alone in the Port, scan the pass at your own Warehouse. The Port opens only for your Device, your Call and your Warehouse.</p></div>
   <div class="vx-scroll">
     <div class="vx-row"><div id="vxScanTime" style="text-align:center;font:900 30px Cinzel,serif"></div></div>
     <button class="vx-btn" id="vxCam">Scan the pass</button>
@@ -309,7 +309,7 @@ const callKey = () => { const s = ST(); return s ? s.year + '-' + s.idx : ''; };
 const store = J.store, gk = k => J.gkey(k);
 const notes = () => store.get(gk('ie-vnotes')) || [];
 function setNotes(a){ store.set(gk('ie-vnotes'), a); backupNotes(); }
-/* the Note Pad is kept on the Port clock too (never shown there), so it comes back if this phone dies */
+/* the Note Pad is kept on the Port clock too (never shown there), so it comes back if this Device dies */
 let notesT = 0;
 function backupNotes(){ clearTimeout(notesT); notesT = setTimeout(() => { const s = seat(); if (!s) return; let a = notes().slice();
   while (a.length && JSON.stringify(a).length > 2800) a.shift();
@@ -354,7 +354,7 @@ const WHY = {
   self: 'That is your own swap code.', taken: 'Someone else is already answering that swap.', notfm: 'Insurance may take only a Force Majeure. No swap.',
   own: 'Insurance cannot take back a card it gave.', inport: 'Swap in the Chamber, not during your Call.', notins: 'Only Insurance may offer a swap.',
   nooffer: 'There is nothing open to accept.', pacted: 'You have already made your Iron Pact: one handshake each.', notwonder: 'Only the Industrial Wonder records this.',
-  notdet: 'Only the Detective Agency names the Industries.', notnow: 'Not now.', gone: 'The swap could not be made.', over: 'The Decade is over.', seat: 'This phone holds no Warehouse.', op: 'The Port clock did not understand.'
+  notdet: 'Only the Detective Agency names the Industries.', notnow: 'Not now.', gone: 'The swap could not be made.', over: 'The Decade is over.', seat: 'This Device holds no Warehouse.', op: 'The Port clock did not understand.'
 };
 const why = w => { const m = /^laymore:(\d+)$/.exec(w || ''); return m ? 'Lay ' + m[1] + ' more card' + (+m[1] === 1 ? '' : 's') + ' in your Production Line first.' : WHY[w] || 'Not allowed.'; };
 
@@ -497,7 +497,7 @@ function myCall(){
   camMode = 'pass'; $('vxScanBad').hidden = true; $('vxTypeBox').hidden = true;
   $('vxScanKick').textContent = 'Your Call · Year ' + WORDS[Math.min(10, (ST() || {}).year || 1)];
   $('vxScanT').textContent = 'Go to the Port'; $('vxCam').textContent = 'Scan the pass';
-  $('vxScanSub').textContent = 'Alone in the Port, scan the pass at your own Warehouse. The Port opens only for your phone, your Call and your Warehouse.';
+  $('vxScanSub').textContent = 'Alone in the Port, scan the pass at your own Warehouse. The Port opens only for your Device, your Call and your Warehouse.';
   $('vxScanKeys').hidden = false;
   $('vxScanRow').innerHTML = Array.from({ length: (ST() || {}).players || 10 }, (_, i) => `<button data-w="${i + 1}">${i + 1}</button>`).join('');
   setStep('scan'); show('vxScan');
@@ -655,7 +655,11 @@ function renderWh(){
   $('vxWhHint').textContent = hints.join(' ');
   let extra = $('vxExtra'); if (!extra) { extra = document.createElement('div'); extra.id = 'vxExtra'; $('vxPlBox').after(extra); }
   extra.innerHTML = '';
-  if (VW.ind === 'wonder' && (y === 9 || y === 10)) extra.innerHTML = `<div class="vx-panel"><div class="vx-kick">The Industrial Wonder · Land or Resource?</div><p class="vx-hint">For each of the first ten places in your line, record now whether it counts as its Source or its face.${VW.wrec ? ' Recorded.' : ''}</p><button class="vx-btn" id="vxWrec">${VW.wrec ? 'Change your record' : 'Record your line'}</button></div>`;
+  if (VW.ind === 'wonder' && (y === 9 || y === 10)) {   // designer, 16 Dec: in Year Ten the Wonder must set its Production Line during its Call
+    const must = y === 10 && !VW.wrec;
+    extra.innerHTML = `<div class="vx-panel"${must ? ' style="border-color:#e0a040;box-shadow:0 0 0 2px rgba(224,160,64,.5)"' : ''}><div class="vx-kick">The Industrial Wonder · ${y === 10 ? 'set your Production Line' : 'Land or Resource?'}</div><p class="vx-hint">${y === 10 ? 'Before your Call ends, lay what you will, then set your line: for each of the first ten places, its Source or its face.' : 'For each of the first ten places in your line, record now whether it counts as its Source or its face. You may change it at your Year Ten Call.'}${VW.wrec ? ' Recorded.' : ''}</p><button class="vx-btn" id="vxWrec">${VW.wrec ? 'Change your line' : 'Set your Production Line'}</button></div>`;
+    if (must && !renderWh.wonderTold) { renderWh.wonderTold = true; toast('Industrial Wonder: set your Production Line before your Call ends.'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  }
   if (VW.ind === 'det' && y === 10) { const k = Object.keys(VW.dguess || {}).length; extra.innerHTML = `<div class="vx-panel"><div class="vx-kick">The Detective Agency · your names</div><p class="vx-hint">Name the Industry of every other Warehouse, in private. ${k ? k + ' named.' : 'None named yet.'} A Warehouse left unnamed neither scores nor costs.</p><button class="vx-btn" id="vxDet">${k ? 'Change your names' : 'Name the Industries'}</button></div>`; }
   if ($('vxWrec')) $('vxWrec').onclick = wonderSheet;
   if ($('vxDet')) $('vxDet').onclick = detSheet;
@@ -708,6 +712,7 @@ function whCard(c){
 }
 $('vxLeaveWh').addEventListener('click', () => {
   const last = VW && VW.year >= 10;
+  if (last && VW.ind === 'wonder' && !VW.wrec) { toast('Set your Production Line first: Source or face, for each place.'); wonderSheet(); return; }
   sheet(`<div class="vx-kick">Leave the Warehouse</div><p>Your Call ends for you now: you cannot come back to the Warehouse.${last ? '' : ' Your In-Hand card is drawn at once.'}</p><p class="vx-hint">The next Industrialist still waits for the clock.</p><button class="vx-btn red" id="vxOk">Leave the Warehouse</button><button class="vx-btn ghost" id="vxShX">Stay</button>`);
   $('vxShX').onclick = closeSheet;
   $('vxOk').onclick = () => { closeSheet(); act('leave', {}); };
@@ -744,7 +749,7 @@ function leavePort(){
   setStep('left'); renderWh.up = false; hideAll(); renderPanel();
 }
 
-/* ---------- the Insurance swap, phone to phone through the clock ---------- */
+/* ---------- the Insurance swap, Device to Device through the clock ---------- */
 $('vxSwapOffer').addEventListener('click', () => {
   if (!VW || !VW.hand) { toast('You hold no In-Hand card to swap.'); return; }
   const c = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -775,7 +780,7 @@ function renderSwap(){
     // Insurance sees the Force Majeure it would take
     b.innerHTML = `<div class="vx-kick">Their Force Majeure</div><div id="vxSwC"></div>
       <p class="vx-sub" style="text-align:center;max-width:340px">You take <b>${title(s.offer)}</b> for your In-Hand card. You cannot swap it again.</p>
-      <p class="vx-hint" style="text-align:center">${s.ok ? 'You have accepted. Waiting for the other phone…' : s.theyOk ? 'They have accepted.' : 'Both phones must accept.'}</p>
+      <p class="vx-hint" style="text-align:center">${s.ok ? 'You have accepted. Waiting for the other Device…' : s.theyOk ? 'They have accepted.' : 'Both Devices must accept.'}</p>
       <button class="vx-btn" id="vxSwOk" style="max-width:340px" ${s.ok ? 'disabled' : ''}>Accept the swap</button><button class="vx-btn ghost" id="vxSwNo" style="max-width:340px">Refuse</button>`;
     $('vxSwC').appendChild(cardEl(s.offer, { w: 150 }));
   } else {
@@ -783,7 +788,7 @@ function renderSwap(){
     b.innerHTML = `<div class="vx-kick">Insurance offers a swap</div><div class="vx-t" style="text-align:center">Your Force Majeure for Insurance’s card</div>
       <div id="vxSwC" style="display:flex;gap:16px;align-items:center;justify-content:center"></div>
       <p class="vx-sub" style="text-align:center;max-width:340px">Insurance’s card stays hidden unless they have shown it to you. You see it only once the swap is made. Your call.</p>
-      <p class="vx-hint" style="text-align:center">${s.ok ? 'You have accepted. Waiting for Insurance…' : s.theyOk ? 'Insurance has accepted.' : 'Both phones must accept.'}</p>
+      <p class="vx-hint" style="text-align:center">${s.ok ? 'You have accepted. Waiting for Insurance…' : s.theyOk ? 'Insurance has accepted.' : 'Both Devices must accept.'}</p>
       <button class="vx-btn" id="vxSwOk" style="max-width:340px" ${s.ok ? 'disabled' : ''}>Accept the swap</button><button class="vx-btn ghost" id="vxSwNo" style="max-width:340px">Refuse</button>`;
     $('vxSwC').appendChild(cardEl(s.mine, { w: 96 }));
     $('vxSwC').insertAdjacentHTML('beforeend', '<div style="font:900 30px Cinzel,serif">⇄</div>');
@@ -793,7 +798,7 @@ function renderSwap(){
   if ($('vxSwNo')) $('vxSwNo').onclick = () => act('swapRefuse', {}, () => { renderSwap.done = true; $('vxSwapBox').classList.remove('on'); toast('No swap.'); });
   b.classList.add('on'); show('vxCh'); $('vxHold').hidden = true;
 }
-/* the swap is made: each phone sees its new card whole, once, as it spins in; then it is hidden like any In-Hand card */
+/* the swap is made: each Device sees its new card whole, once, as it spins in; then it is hidden like any In-Hand card */
 function swapGot(){
   const c = VW && VW.hand; if (!c) return;
   $('vxSwapBox').classList.remove('on');
@@ -804,12 +809,12 @@ function swapGot(){
   $('vxGot').classList.add('on'); root.classList.add('on'); on = true; $('vxHold').hidden = true;
 }
 $('vxGotDone').addEventListener('click', () => { $('vxGot').classList.remove('on'); renderChamber(); show('vxCh'); });
-/* ---------- the Iron Pacts, after Year Ten: phone to phone ---------- */
+/* ---------- the Iron Pacts, after Year Ten: Device to Device ---------- */
 $('vxPactOffer').addEventListener('click', () => { J.wake(); const c = Math.random().toString(36).slice(2, 8).toUpperCase(); act('pactOffer', { code: c }, r => { if (r.ok) renderPact(); }); });
 $('vxPactScan').addEventListener('click', () => {
   J.wake(); camMode = 'pact'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true; $('vxTypeBox').hidden = false;
   $('vxScanKick').textContent = 'The Iron Pact'; $('vxScanT').textContent = 'Scan the pact code'; $('vxCam').textContent = 'Scan the pact code';
-  $('vxScanSub').textContent = 'Your partner shows the pact code on their phone. One handshake each, and it binds.';
+  $('vxScanSub').textContent = 'Your partner shows the pact code on their Device. One handshake each, and it binds.';
   show('vxScan'); startCam();
 });
 function renderPact(){
@@ -825,7 +830,7 @@ function renderPact(){
   } else {
     b.innerHTML = `<div class="vx-kick">The Iron Pact</div><div class="vx-t" style="text-align:center">Shake hands</div>
       <p class="vx-sub" style="text-align:center;max-width:340px">You and the Industrialist beside you bind your fortunes: both receive your combined score, or both score nothing. Only the Trade Blocks count; any other pair is ignored and each scores alone.</p>
-      <p class="vx-hint" style="text-align:center">${p.ok ? 'You have accepted. Waiting for your partner…' : p.theyOk ? 'Your partner has accepted.' : 'Both phones must accept.'}</p>
+      <p class="vx-hint" style="text-align:center">${p.ok ? 'You have accepted. Waiting for your partner…' : p.theyOk ? 'Your partner has accepted.' : 'Both Devices must accept.'}</p>
       <button class="vx-btn" id="vxPcOk" style="max-width:340px" ${p.ok ? 'disabled' : ''}>Accept the Iron Pact</button><button class="vx-btn ghost" id="vxPcNo" style="max-width:340px">Refuse</button>`;
     $('vxPcOk').onclick = () => act('pactAccept', {}, r => { if (r.done) { renderPact.done = true; toast('Your Iron Pact is made. It binds you both.'); } });
     $('vxPcNo').onclick = () => act('pactRefuse', {}, () => { renderPact.done = true; b.classList.remove('on'); hideAll(); toast('No pact.'); });
@@ -850,11 +855,11 @@ function joinScreen(){
 function renderJoin(){
   const s = ST() || {}, h = isHeraldPre(), read = J.hRead().includes('welcome'), n = s.vjoined || 0;
   $('vxJoinN').textContent = n || '–';
-  $('vxHPanel').hidden = !h; $('vxHScan').hidden = true;   // the Herald scans the code on the Port clock with the phone's own camera
+  $('vxHPanel').hidden = !h; $('vxHScan').hidden = true;   // the Herald scans the code on the Port clock with the Device's own camera
   $('vxHOpen').hidden = !read; $('vxHRead').hidden = !read;
-  $('vxHHint').textContent = read ? 'When the Chamber is ready, start the game: every phone flies over the Port and shows its number.' : 'Read the Welcome aloud to the Chamber.';
+  $('vxHHint').textContent = read ? 'When the Chamber is ready, start the Challenge: every Device flies over the Port and shows its number.' : 'Read the Legend and the Welcome aloud to the Chamber.';
   if (h && !read && !renderJoin.shown && document.getElementById('hMsg').hidden) { renderJoin.shown = true; J.readHerald('welcome'); }   // the Welcome opens by itself
-  $('vxJoinHint').textContent = s.vopen ? 'The game has begun. Your Warehouse is on its way…' : 'Wait in the Chamber. When the Herald starts the game, your phone flies you over the Port and shows you your number.';
+  $('vxJoinHint').textContent = s.vopen ? 'The Challenge has begun. Your Warehouse is on its way…' : 'Wait in the Chamber. When the Herald starts the Challenge, your Device flies you over the Port and shows you your number.';
 }
 $('vxHScan').addEventListener('click', () => {
   J.wake(); camMode = 'herald'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true;
@@ -875,7 +880,7 @@ function onMsg(m){
   if (waits[m.t.replace(/-r$/, '')] === m.nonce) delete waits[m.t.replace(/-r$/, '')];
   if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'Ten Initiates have joined: the Chamber is full.' : 'The Port clock refused.');
   if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald. Read the Welcome to the Chamber.' : m.why === 'notjoined' ? 'The Port is already open.' : 'That Herald’s code has expired: scan the one on the Port clock now.');
-  if (m.t === 'hdeal-r') { if (m.ok) toast('The game has begun.'); else { toast(m.why === 'few' ? 'At least six must scan in first.' : 'The Port clock refused.'); renderJoin(); } }
+  if (m.t === 'hdeal-r') { if (m.ok) toast('The Challenge has begun.'); else { toast(m.why === 'few' ? 'At least six must scan in first.' : 'The Port clock refused.'); renderJoin(); } }
   if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you: tap Assistant whenever you want guidance.' : 'No Assistance: you play on your own.'); renderPanel(); J.heraldCue(); }
   if (scr === 'vxJoin') renderJoin();
 }

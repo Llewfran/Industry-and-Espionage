@@ -1,11 +1,11 @@
-/* Industry & Espionage — The Code on a phone (formerly the Herald’s Code; P6, 13 Dec 2026).
+/* Industry & Espionage — The Code on a Device (formerly the Herald’s Code; P6, 13 Dec 2026).
    The printed Code, rebuilt as chapters with tabs, large type and scrolling. Each printed page is a fragment
-   with a hashed name (join/codex/<hash>.html), fetched only once the phone has earned it.
-   Used by the player's phone (join/index.html) and by the PC test bench (join/preview.html → codex-test.html).
+   with a hashed name (join/codex/<hash>.html), fetched only once the Device has earned it.
+   Used by the player's Device (join/index.html) and by the PC test bench (join/preview.html → codex-test.html).
    Built by tools/build_codex_phone.py, which rewrites the PAGE map below. */
 (function () {
 'use strict';
-const BUILD = '20346eaa7c';
+const BUILD = 'a9dd1829fc';
 const PAGE = {"3": "7fa1ef284232c6af", "5": "b2abb1bf7a8d042e", "6": "cad922f02bf0baa1", "7": "2531cf0322eb6224", "8": "05751ca26cf5f16b", "9": "e3233406e1d142cf", "10": "5d841c751ad10d77", "11": "67c8d975a259257d", "12": "2a77760d954086fd", "13": "471fff65793ec35d", "14": "5dd496415a3bdb81", "15": "45c8fbd63b27cae2", "16": "45b8d7f3d8b23ef7", "17": "71ac494897ea7de9", "19": "4b9e342b728aac77", "20": "aac7de82fa5bfa8a", "21": "64602b6edf9bf904", "22": "55fc7ab0d908598f", "23": "93bd225d012b3b6b", "24": "7ac64eb9fed4bd5a", "25": "c9d6392b23ce5186", "26": "f3442d381288876e", "27": "4fa0ce0ba2e7b986", "28": "df3bd352029e8ca2"};
 
 /* virtual play (P9): these pages have their own edition (join/codex/v_*.html, built by tools/virtual_aids/build.py) */
@@ -37,7 +37,7 @@ const CHAPTERS = [
    Chamber & Port, Scoring and Lands when the Herald sends them at the end of the Welcome (or when Year One opens, if not sent); the Welcome itself once Year One opens;
    the Honour of the Pin and the Stranger Cards from Year Two; the Warning and the Decade from Year Three; and so on */
 function pagesAt(k) {          // P7 (13 Dec 2026): no partial reveals; the whole Code at the end of the Welcome
-  // 14 Dec 2026: every Player Aid from the start of the game. The Code is retired: its proclamations reach the Herald's phone only, at their cue
+  // 14 Dec 2026: every Player Aid from the start of the game. The Code is retired: its proclamations reach the Herald's Device only, at their cue
   const p = []; CHAPTERS.filter(c => c.aid).forEach(c => p.push(...c.pages));
   return Array.from(new Set(p)).sort((a, b) => a - b);
 }
@@ -297,7 +297,7 @@ function tabs() {
 async function show(id) {
   if (id === 'score') { id = 'inds'; try { localStorage.setItem('ie-ind', 0); } catch (e) {} }   // the Scoring Reference now opens The Industries
   const ch = CHAPTERS.find(c => c.id === id) || CHAPTERS[0]; cur = ch.id;
-  if (held(ch).length && opts.onShow) opts.onShow(ch.id);   // the phone remembers the last chapter read
+  if (held(ch).length && opts.onShow) opts.onShow(ch.id);   // the Device remembers the last chapter read
   W.querySelector('#cxTitle').textContent = ch.title; tabs();
   const body = W.querySelector('#cxBody'); body.scrollTop = 0;
   const pages = held(ch);
@@ -317,7 +317,7 @@ async function show(id) {
     body.querySelectorAll('.detT').forEach(b => { if (DT) b.textContent = DT; });
     if (opts.players) body.querySelectorAll('.ixtab [data-p="' + opts.players + '"]').forEach(c => c.classList.add('on'));
     wireIx(body);
-  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this phone yet</b>This chapter will be kept for use offline as soon as the phone is back online.</div>' : '<div class="cxseal">The Player Aids could not be opened. Check your connection and try again.</div>'; return; }
+  } catch (e) { body.innerHTML = navigator.onLine === false ? '<div class="cxseal"><b>Not kept on this Device yet</b>This chapter will be kept for use offline as soon as the Device is back online.</div>' : '<div class="cxseal">The Player Aids could not be opened. Check your connection and try again.</div>'; return; }
   const i = CHAPTERS.indexOf(ch), open = CHAPTERS.filter(c => held(c).length && !c.aid);
   const k = open.indexOf(ch), prev = open[k - 1], nx = ch.next && CHAPTERS.find(c => c.id === ch.next), next = nx && held(nx).length ? nx : open[k + 1];
   const nav = $e('div', 'cxnext', (prev ? `<button class="cxb" data-go="${prev.id}">‹ ${prev.tab}</button>` : '') + (next ? `<button class="cxb" data-go="${next.id}">${next.tab} ›</button>` : ''));
@@ -340,10 +340,10 @@ const R = {
   close() { if (!W || W.hidden) return; lastY = W.querySelector('#cxBody').scrollTop; W.hidden = true; opts && opts.onClose && opts.onClose(); },
   get isOpen() { return !!W && !W.hidden; },
   AIDS: CHAPTERS.filter(c => c.aid).map(c => ({ id: c.id, label: c.aid, pages: c.pages, until: c.until })),
-  /* where the reader is, so the phone can reopen it there after the screen has been off */
+  /* where the reader is, so the Device can reopen it there after the screen has been off */
   get chapter() { return cur; },
   get scrollTop() { return !W ? 0 : W.hidden ? lastY : W.querySelector('#cxBody').scrollTop; },
-  /* fetch the earned pages and their pictures now, so the phone keeps them for use without a connection */
+  /* fetch the earned pages and their pictures now, so the Device keeps them for use without a connection */
   async prefetch(pages) {
     for (const p of pages) { if (!PAGE[p]) continue;
       try { const h = await fragment(p); (h.match(/src="([^"]+)"/g) || []).forEach(m => { const u = m.slice(5, -1); fetch(u).catch(() => {}); }); } catch (e) {} }

@@ -472,12 +472,12 @@ body.dial-gauge .steam{display:block}
   <div class="joinrow" id="lJoin">
     <div class="qr" id="lQr" role="button" aria-label="Show the joining QR code full screen"></div>
     <div class="jtext"><div class="t" id="lJoinT">Initiates, report to the Port</div>
-      <p id="lJoinP">Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.</p>
+      <p id="lJoinP">Scan this with your Device’s camera, then scan your Order Pass. Your number is your first secret.</p>
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
   <button class="brass" id="bVAll" hidden style="margin-top:1.2vh">Everyone is in: choose the Herald</button>
-  <div class="vhq" id="vHq" hidden><div class="vhqr" id="vHqr"></div><div><div class="vhk">The Herald</div><p>Players: choose your Herald.<br><b>Herald: scan this code with your phone’s camera.</b></p></div></div>
+  <div class="vhq" id="vHq" hidden><div class="vhqr" id="vHqr"></div><div><div class="vhk">The Herald</div><p>Players: choose your Herald.<br><b>Herald: scan this code with your Device’s camera.</b></p></div></div>
   <div class="vassist" id="vAssist" hidden></div>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
   <button class="ghost" id="bLines" type="button" hidden style="min-height:44px;font-size:15px">The Production Lines</button>
@@ -563,12 +563,12 @@ body.dial-gauge .steam{display:block}
   <div class="kick">The Decade is over</div>
   <h1 style="font-size:clamp(34px,6vw,64px)">The Great Reveal</h1>
   <div class="plaque brass"><div class="t">The Great Reveal</div><p>The Chairman counts alone in the Port; everyone waits here. Then the Iron Pacts, here in the Chamber; the second Silent Procession; and, back in the Chamber, Proclamation VII, the Herald’s address.</p></div>
-  <p style="margin-top:2vh;font:italic 17px 'Crimson Text',serif;color:#e8d6ae" id="endHerald">Herald: when everyone is ready to walk into the Port, start the Silent Procession from your phone. Two minutes.</p>
+  <p style="margin-top:2vh;font:italic 17px 'Crimson Text',serif;color:#e8d6ae" id="endHerald">Herald: when everyone is ready to walk into the Port, start the Silent Procession from your Device. Two minutes.</p>
   <button class="hreload" id="bHReload2" type="button">Reload the Herald</button>
   <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN code) for the farewell, or a new Decade.</p>
   <div id="vEnd" hidden style="margin-top:2vh;text-align:center">
     <p style="font:italic 18px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 6px" id="vEndPacts"></p>
-    <p style="font:italic 16px 'Crimson Text',serif;color:#cdb37e;margin:0 0 12px">Iron Pacts: one phone taps <b>Offer an Iron Pact</b>, the partner taps <b>Scan a pact code</b>, both accept. One handshake each, and it binds.</p>
+    <p style="font:italic 16px 'Crimson Text',serif;color:#cdb37e;margin:0 0 12px">Iron Pacts: one Device taps <b>Offer an Iron Pact</b>, the partner taps <b>Scan a pact code</b>, both accept. One handshake each, and it binds.</p>
     <button class="brass" id="bVReveal">Close the Pacts · begin the Great Reveal</button>
     <div id="vHands" hidden style="margin-top:2vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 8px">A tie for the Brass Torch. Herald: call a show of hands by the other Industrialists, then choose:</p><div id="vHandsB" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div></div>
   </div>
@@ -600,26 +600,26 @@ body.dial-gauge .steam{display:block}
   </div>
 </div>
 
-<!-- THE HERALD: the Herald gives their Warehouse number in private; that Warehouse's phone carries the Herald's messages -->
+<!-- THE HERALD: the Herald gives their Warehouse number in private; that Warehouse's Device carries the Herald's messages -->
 <div class="overlay" id="oReclaim">
   <div class="pad">
-    <div class="t" style="font-size:22px">A phone has died</div>
-    <div class="pinsub">A new phone asks to take back a Warehouse whose phone has gone quiet. The Herald’s own phone is the quiet one, so the host approves here. Approve only if a player at the table has lost their phone.</div>
+    <div class="t" style="font-size:22px">A Device has died</div>
+    <div class="pinsub">A new Device asks to take back a Warehouse whose Device has gone quiet. The Herald’s own Device is the quiet one, so the host approves here. Approve only if a player at the table has lost their Device.</div>
     <div class="row"><button class="ghost" id="rcNo">Refuse</button><button class="brass" id="rcOk">Approve</button></div>
   </div>
 </div>
 <div class="overlay" id="oHerald">
   <div class="pad">
     <div class="t" style="font-size:22px">Herald: your Warehouse number</div>
-    <div class="pinsub">Everyone else, look away. Your phone becomes the Herald’s for the whole Decade.</div>
+    <div class="pinsub">Everyone else, look away. Your Device becomes the Herald’s for the whole Decade.</div>
     <div class="keys hkeys" id="hKeys"></div>
     <div id="hQrBox" hidden style="text-align:center"><div id="hQr" style="width:min(46vh,320px);margin:10px auto;background:#f3e3bd;border-radius:10px;padding:10px"></div>
-      <div class="pinsub">Herald: scan this code with your phone’s camera.</div></div>
+      <div class="pinsub">Herald: scan this code with your Device’s camera.</div></div>
     <div class="pinsub" id="hErr" style="min-height:1.4em;color:#e8a080"></div>
     <div class="row"><button class="ghost" id="hCancel">Cancel</button></div>
   </div>
 </div>
-<!-- THE SILENT PROCESSION: started from the Herald's phone; two minutes -->
+<!-- THE SILENT PROCESSION: started from the Herald's Device; two minutes -->
 <div class="overlay" id="oProcC">
   <div class="pad" style="width:min(640px,92vw)">
     <div class="kick" id="pcKick">The Silent Procession</div>
@@ -645,7 +645,7 @@ body.dial-gauge .steam{display:block}
     <div class="kick">Tonight’s Decade</div>
     <div class="t" style="font-size:28px">Enter the Port of Ironreach</div>
     <div class="qr big" id="jQr"></div>
-    <p class="sub" id="jJoinP">Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.</p>
+    <p class="sub" id="jJoinP">Scan with your Device’s camera, then scan your Order Pass. Tell no one your number.</p>
     <div class="seats" id="jSeats"></div>
     <div class="lnk" id="jCount"></div>
     <div class="row"><button class="ghost" id="jUnseal">Let the Passes be scanned again</button><button class="brass" id="jClose">Close</button></div>
@@ -656,7 +656,7 @@ body.dial-gauge .steam{display:block}
 
 <!-- THE FORMAL REGISTER: shown in the Chamber at the end of the Decade, stepped by the Chairman's device -->
 <div class="gossip" id="gossip" hidden><div class="gk">Port gossip</div><div class="gt" id="gossipT"></div></div>
-<!-- What Each Source May Provide: called up by the Herald's phone during the Welcome (landscape, no frame) -->
+<!-- What Each Source May Provide: called up by the Herald's Device during the Welcome (landscape, no frame) -->
 <div id="lands" hidden><div class="lw">
   <div class="lk">Industry &amp; Espionage · The Welcome</div>
   <h2 class="lh2">What Each Source May Provide</h2>
@@ -734,7 +734,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.60';
+const REV = '3.61';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -999,7 +999,7 @@ function renderInds(){
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC.length; });
   renderConf();
-  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; phones join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
+  $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; Devices join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Short Essentials, scoring from one Resource: Banking, Cruise Lines, Food Retail, Hotels, Fashion, Politics, Oil & Gas, Property Development. 6 to 8 Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
     : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
@@ -1062,20 +1062,20 @@ function renderLock(){
 function renderHeraldCue(){
   if (S.phase !== 'locked' || !$('lCue')) return; const y = S.year;
   if (S.play === 'virtual' && y === 1) { renderVStart(); return; }
-  const hd = heraldDev(), all = Object.keys(S.seats || {}).length > 0;   // the Herald's own phone must have reported; nobody else need have
+  const hd = heraldDev(), all = Object.keys(S.seats || {}).length > 0;   // the Herald's own Device must have reported; nobody else need have
   $('lCueT').textContent = hd ? 'The Herald is ready' : 'The Herald';
-  $('lCueText').textContent = !hd ? (all ? 'Choose your Herald. Once the Herald’s phone has scanned its Order Pass, the Herald taps Add the Herald and gives their Warehouse number, in private.' : 'Choose your Herald. The Herald scans their Order Pass first; then Add the Herald appears here.')
-    : y === 6 && !(S.procDone || {})[6] ? (S.proc ? 'The Silent Procession is under way.' : 'The Herald reads this year’s message from their phone, then starts the Silent Procession (' + (S.play === 'virtual' ? 'one minute, round this screen' : 'two minutes') + '), then Year Six.')
-    : 'The Herald reads this year’s message from their phone, then starts Year ' + WORDS[y] + '.';
+  $('lCueText').textContent = !hd ? (all ? 'Choose your Herald. Once the Herald’s Device has scanned its Order Pass, the Herald taps Add the Herald and gives their Warehouse number, in private.' : 'Choose your Herald. The Herald scans their Order Pass first; then Add the Herald appears here.')
+    : y === 6 && !(S.procDone || {})[6] ? (S.proc ? 'The Silent Procession is under way.' : 'The Herald reads this year’s message from their Device, then starts the Silent Procession (' + (S.play === 'virtual' ? 'one minute, round this screen' : 'two minutes') + '), then Year Six.')
+    : 'The Herald reads this year’s message from their Device, then starts Year ' + WORDS[y] + '.';
   $('bAddHerald').hidden = !!hd || y !== 1 || !all;
 }
 /* ---------- VIRTUAL PLAY: the start of the evening ----------
-   Phones join with the Port clock's QR code (no number yet). The players choose a Herald, who scans the Herald's code shown here.
-   The Herald reads the Welcome, then opens the Port from their phone: the clock deals every joined phone a random Warehouse
-   (the number of Warehouses is the number joined, 6 to 10), and every phone flies over the Port at once. Each player then chooses,
+   Devices join with the Port clock's QR code (no number yet). The players choose a Herald, who scans the Herald's code shown here.
+   The Herald reads the Welcome, then opens the Port from their Device: the clock deals every joined Device a random Warehouse
+   (the number of Warehouses is the number joined, 6 to 10), and every Device flies over the Port at once. Each player then chooses,
    once, Activate Assistant or No Assistance; this screen shows the numbers that chose the Assistant. Then the Herald starts Year One. */
 const vJoined = () => Object.keys(S.vjoin || {}).length;
-/* the Herald's code is a link: scanned with the phone's own camera, it opens the game on that phone, which becomes the Herald's */
+/* the Herald's code is a link: scanned with the Device's own camera, it opens the game on that Device, which becomes the Herald's */
 const heraldUrl = () => joinUrl() + '&hz=' + S.vhcode;
 function renderVStart(){
   const hd = heraldDev(), dealt = !!S.vdeal, n = vJoined();
@@ -1083,9 +1083,9 @@ function renderVStart(){
   // 1 everyone scans in · 2 the players choose their Herald, who scans the Herald's code · 3 the Herald reads and starts the game
   const step = dealt ? 4 : hd ? 3 : S.vhstep ? 2 : 1;
   $('lCueT').textContent = ['', 'Scan in', 'Choose your Herald', 'The Herald', 'The Port is open'][step];
-  $('lCueText').textContent = step === 1 ? 'Everyone scans the code with their phone’s camera. When all are in, tap Everyone is in.'
-    : step === 2 ? 'Players: choose your Herald. Herald: scan the code below with your phone’s camera.'
-    : step === 3 ? 'The Herald reads the Welcome from their phone, then starts the game.'
+  $('lCueText').textContent = step === 1 ? 'Everyone scans the code with their Device’s camera. When all are in, tap Everyone is in.'
+    : step === 2 ? 'Players: choose your Herald. Herald: scan the code below with your Device’s camera.'
+    : step === 3 ? 'The Herald reads the Welcome from their Device, then starts the game.'
     : (on.length ? (on.length > 1 ? 'Warehouses ' + on.join(', ') + ' have' : 'Warehouse ' + on[0] + ' has') + ' requested assistance. ' : '') + 'The Herald starts Year One.';
   $('bAddHerald').hidden = true;
   $('bVAll').hidden = step !== 1; $('bVAll').disabled = n < 6; $('bVAll').textContent = n < 6 ? 'At least six must scan in (' + n + ')' : 'Everyone is in: choose the Herald';
@@ -1134,7 +1134,7 @@ function vAssist(m){
   LINK.send({ t: 'vassist-r', dev: m.dev, nonce: m.nonce, ok: true, on: !!S.vassist[m.seat] });
 }
 
-/* ---------- the Herald: chosen by the players, added here by Warehouse number; their phone starts every year ---------- */
+/* ---------- the Herald: chosen by the players, added here by Warehouse number; their Device starts every year ---------- */
 /* the Herald's own Warehouse: the Herald never restarts their own Call (designer, 16 Dec: it would be unfair) */
 const heraldSeat = () => { const d = heraldDev(); return d ? +(Object.keys(S.seats || {}).find(k => S.seats[k].dev === d) || 0) : 0; };
 const heraldDev = () => { if (S.play === 'virtual' && S.vhdev) return S.vhdev; const h = S.herald, st = h && S.seats && S.seats[h.seat]; return st ? st.dev : ''; };
@@ -1143,7 +1143,7 @@ function heraldPad(){
   const v = S.play === 'virtual';   // virtual play: the Herald is chosen before any number is dealt, by scanning this code
   $('hKeys').hidden = v; $('hQrBox').hidden = !v;
   $('oHerald').querySelector('.t').textContent = v ? 'Herald: scan this code' : 'Herald: your Warehouse number';
-  $('oHerald').querySelector('.pinsub').textContent = v ? 'The players have chosen their Herald. Their phone becomes the Herald’s for the whole Decade.' : 'Everyone else, look away. Your phone becomes the Herald’s for the whole Decade.';
+  $('oHerald').querySelector('.pinsub').textContent = v ? 'The players have chosen their Herald. Their Device becomes the Herald’s for the whole Decade.' : 'Everyone else, look away. Your Device becomes the Herald’s for the whole Decade.';
   if (v) { S.vhcode = Math.random().toString(36).slice(2, 10); save(); $('hQr').innerHTML = IE.QR.svg(heraldUrl(), { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('oHerald').classList.add('on'); return; }
   $('hKeys').innerHTML = Array.from({ length: S.players }, (_, i) => `<button class="brass" data-s="${i + 1}">${i + 1}</button>`).join('');
   $('oHerald').classList.add('on');
@@ -1163,7 +1163,7 @@ function setHerald(seat){
 }
 $('bAddHerald').addEventListener('click', heraldPad);
 $('bHReload').addEventListener('click', heraldPad); $('bHReload2').addEventListener('click', heraldPad);
-/* the Silent Procession: two minutes, started from the Herald's phone (before Year Six, and after Year Ten) */
+/* the Silent Procession: two minutes, started from the Herald's Device (before Year Six, and after Year Ten) */
 const PROC_SEC = 120;
 const procSec = () => S.play === 'virtual' ? 60 : PROC_SEC;   // P9: one minute round the screen
 function startProc(key){
@@ -1182,7 +1182,7 @@ function procTick(){
 }
 setInterval(procTick, 250);
 
-/* What each Land may hide: the Herald calls it up from the Herald's phone while reading the Welcome; tap the screen, or the Herald, to put it away */
+/* What each Land may hide: the Herald calls it up from the Herald's Device while reading the Welcome; tap the screen, or the Herald, to put it away */
 const LANDS_SHOW = [['ocean','Sapphire Coast',['trade','influence']],['mountain','Argent Peaks',['ore','gold']],['fields','Verdant Expanse',['food','citizens']],['forest','Umberwild',['timber','textile']],['desert','Ember Wastes',['oil','exotics']]];
 const DEVS_SHOW = [['agriculture','Agriculture','Sapphire Coast · Verdant Expanse'],['currency','Currency','Argent Peaks · Ember Wastes'],['literacy','Literacy','Verdant Expanse · Umberwild'],['medicine','Medicine','Sapphire Coast · Ember Wastes'],['weaponry','Weaponry','Argent Peaks · Umberwild']];
 function showLands(on){
@@ -1204,7 +1204,7 @@ function openYear(){
   else { S.phase='call'; S.endAt = Date.now() + S.callSec*1000; vSnap(); }
   save(); yearTone(); keepAwake(); callPhone(S.order[0]);
   render(true);
-  if (S.year === 9) setTimeout(() => showGossip('Year Nine: the last year the conveyors run. In Year Ten there is no Ship Through and no Dispatch.'), 4000);   // P6: the Year Nine warning, on the clock and every phone
+  if (S.year === 9) setTimeout(() => showGossip('Year Nine: the last year the conveyors run. In Year Ten there is no Ship Through and no Dispatch.'), 4000);   // P6: the Year Nine warning, on the clock and every Device
 }
 
 /* ---------- running ---------- */
@@ -1319,9 +1319,9 @@ function tick(){
 }
 setInterval(tick, 200);
 
-/* ---------- VIRTUAL PLAY (P9): the clock keeps every card (shared/vgame.js); phones send actions and receive what they may see ----------
-   Messages: phone -> clock {t:'vq'} (what may I see?) and {t:'va', op, a, nonce} (an action); clock -> phone {t:'vv', seat, dev, v, r, nonce}.
-   A phone's requests count only from the phone holding that Warehouse. */
+/* ---------- VIRTUAL PLAY (P9): the clock keeps every card (shared/vgame.js); Devices send actions and receive what they may see ----------
+   Messages: Device -> clock {t:'vq'} (what may I see?) and {t:'va', op, a, nonce} (an action); clock -> Device {t:'vv', seat, dev, v, r, nonce}.
+   A Device's requests count only from the Device holding that Warehouse. */
 const VG = window.IEVGame;
 function vStart(){
   if (S.play !== 'virtual' || !VG) return;
@@ -1387,12 +1387,12 @@ function redoLast(){
 }
 function vReopen(seat){ if (!S.vg || !seat || S.vg.year !== S.year) return; VG.reopen(S.vg, seat); save(); setTimeout(() => vSend(seat), 400); }
 function vClearing(){ if (!S.vg || S.vg.year !== S.year) return; if (S.swapLast) S.swapLast = null; VG.clearing(S.vg); save(); }
-/* the end of a virtual Decade: the Iron Pacts on the phones, then the Great Reveal from what the clock holds (the same Review and Register as physical play) */
+/* the end of a virtual Decade: the Iron Pacts on the Devices, then the Great Reveal from what the clock holds (the same Review and Register as physical play) */
 function renderVEnd(){
   const on = !!S.vg && S.phase === 'done'; $('vEnd').hidden = !on;
   document.querySelectorAll('#sEnd .plaque, #sEnd > p').forEach(e => e.style.display = on ? 'none' : '');
   if (!on) return;
-  $('endHerald').style.display = ''; $('endHerald').textContent = 'Herald: when the Iron Pacts are made and everyone is round this screen, start the Silent Procession from your phone (one minute). Then close the Pacts here.';
+  $('endHerald').style.display = ''; $('endHerald').textContent = 'Herald: when the Iron Pacts are made and everyone is round this screen, start the Silent Procession from your Device (one minute). Then close the Pacts here.';
   const k = (S.vg.pacts || []).length; $('vEndPacts').textContent = k ? k + ' Iron Pact' + (k === 1 ? ' has' : 's have') + ' been made.' : 'No Iron Pacts yet.';
   const e = $('endLocal'); if (e) e.hidden = true;
 }
@@ -1515,7 +1515,7 @@ $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!is
 function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[], play:S.play, indMode:S.indMode, confOn:S.confOn }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
-/* a notice from the Herald (restarts, the year's times): in the Chamber and on every phone */
+/* a notice from the Herald (restarts, the year's times): in the Chamber and on every Device */
 function heraldNote(text){
   $('gossip').querySelector('.gk').textContent = 'From the Herald'; $('gossipT').textContent = text;
   const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
@@ -1523,7 +1523,7 @@ function heraldNote(text){
   clearTimeout(gossipT); gossipT = setTimeout(() => { g.hidden = true; g.querySelector('.gk').textContent = 'Port gossip'; }, 12000);
   if (LINK) LINK.send({ t: 'hnote', text });
 }
-/* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the phones */
+/* Port gossip: posted only by the Chairman (from the Chairman's device), shown in the Chamber and on the Devices */
 let gossipT = null;
 function showGossip(text){
   S.gossip = S.gossip || []; S.gossip.push({ y: S.year, text, at: Date.now() }); save();
@@ -1532,7 +1532,7 @@ function showGossip(text){
   clearTimeout(gossipT); gossipT = setTimeout(() => g.hidden = true, 16000);
   if (LINK) LINK.send({ t: 'gossip', text });
 }
-/* confessions: one line from a seated phone, kept here and passed to the Chairman's device for approval */
+/* confessions: one line from a seated Device, kept here and passed to the Chairman's device for approval */
 function takeConfession(m){
   if (S.seen.includes(m._id)) return; S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
   const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev || !m.text) return;
@@ -1551,11 +1551,11 @@ function heraldOpens(m){
   if (S.proc || (S.year === 6 && !(S.procDone || {})[6])) return reply(false, 'proc');
   reply(true); openYear();
 }
-/* the Herald's two controls, from their phone, at any time in a running year: pause (or resume) the clock, and restart the
+/* the Herald's two controls, from their Device, at any time in a running year: pause (or resume) the clock, and restart the
    Call now in the Port (or the settling minute) from its full time, when a player is confused or a mistake was made */
-/* ---------- a dead phone (designer, 16 Dec): its Warehouse moves to a new phone, approved by the Herald, who never sees the number ----------
-   Phones check in every minute; a Warehouse may be taken back only if its phone has been quiet for 2½ minutes.
-   The Note Pad is kept on the clock (never shown) and goes to the new phone with the Warehouse. */
+/* ---------- a dead Device (designer, 16 Dec): its Warehouse moves to a new Device, approved by the Herald, who never sees the number ----------
+   Devices check in every minute; a Warehouse may be taken back only if its Device has been quiet for 2½ minutes.
+   The Note Pad is kept on the clock (never shown) and goes to the new Device with the Warehouse. */
 const ALIVE = {};
 const QUIET_MS = 150000;
 function vReclaim(m){
@@ -1567,7 +1567,7 @@ function vReclaim(m){
   if (S.vreq && S.vreq.dev !== m.dev && Date.now() - S.vreq.at < 180000) return reply(false, 'wait');
   S.vreq = { dev: m.dev, seat: n, nonce: m.nonce, at: Date.now() }; save();
   const hd = heraldDev();
-  if (!hd || hd === cur.dev || Date.now() - (ALIVE[hd] || 0) >= QUIET_MS) $('oReclaim').classList.add('on');   // the Herald's phone is the dead one: the host approves on the screen
+  if (!hd || hd === cur.dev || Date.now() - (ALIVE[hd] || 0) >= QUIET_MS) $('oReclaim').classList.add('on');   // the Herald's Device is the dead one: the host approves on the screen
   else LINK.send({ t: 'vreclaimq', dev: hd });
   bell(392, 0, 1.4, .2);
   reply(false, 'asked');
@@ -1586,7 +1586,7 @@ function reclaimDecide(ok){
   ALIVE[r.dev] = Date.now(); save(); renderSeats();
   LINK.send({ t: 'vreclaim-r', dev: r.dev, nonce: r.nonce, ok: true, why: '', ...reclaimGift(n) });
   stateSoon(true); setTimeout(() => vSend(n), 1500);
-  heraldNote('A phone has died and its Warehouse has moved to a new phone. Play on.');
+  heraldNote('A Device has died and its Warehouse has moved to a new Device. Play on.');
   return true;
 }
 $('rcOk').addEventListener('click', () => reclaimDecide(true));
@@ -1624,7 +1624,7 @@ function heraldProc(m){
   if ((S.procDone || {})[key]) return reply(false, 'done');
   reply(true); startProc(key);
 }
-/* a player's name, given on their phone (their own or their persona): for the Chairman and the Decade in Review, never shown in the Chamber before */
+/* a player's name, given on their Device (their own or their persona): for the Chairman and the Decade in Review, never shown in the Chamber before */
 function takeName(m){
   const seat = S.seats[+m.seat]; if (!seat || seat.dev !== m.dev) return;
   S.names = S.names || {}; const v = String(m.name || '').trim().slice(0, 40);
@@ -1634,7 +1634,7 @@ function takeName(m){
 }
 /* the Chairman's word before Year Two, posted by itself as Port gossip */
 const LIE_GOSSIP = 'An Industrialist need not tell the truth at all times. But a lie found out may cost you dearly. Take care, and weigh the risk.';
-/* closing the Port: every phone and the Chairman's device is told, then this Chamber Device forgets the Decade (its settings stay) */
+/* closing the Port: every Device and the Chairman's device is told, then this Chamber Device forgets the Decade (its settings stay) */
 function closePort(){
   const m = { t: 'closed', game: S.game };
   try { if (LINK) LINK.send(m); } catch(e){}
@@ -1649,7 +1649,7 @@ const relayToken = () => { try { return localStorage.getItem(TOKK) || ''; } catc
 function fmtReset(ms){ if (!ms) return ''; const d = new Date(ms); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (d.toDateString() !== new Date().toDateString() ? ' tomorrow' : ''); }
 async function checkRelay(){
   const tk = $('iTok').value.trim(), st = $('tokSt');
-  if (IE.Link.local()) { st.textContent = 'Test bench: the clock and the phones talk inside this browser; no relay is used.'; st.className = 'tokst'; return; }
+  if (IE.Link.local()) { st.textContent = 'Test bench: the clock and the Devices talk inside this browser; no relay is used.'; st.className = 'tokst'; return; }
   if (tk && !/^tk_[A-Za-z0-9]{10,}$/.test(tk)) { st.textContent = 'That does not look like an ntfy token: it starts with tk_ and has no spaces.'; st.className = 'tokst bad'; return; }
   st.textContent = 'Asking the relay…'; st.className = 'tokst';
   const a = await IE.Link.account(tk);
@@ -1667,10 +1667,10 @@ setTimeout(checkRelay, 400);
 /* the warning strip: shown whenever the relay refuses a message, cleared by the next message that goes through */
 IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.hidden = true; return; } w.textContent = '⚠ ' + IE.Link.problemText(kind, detail); w.hidden = false; });
 
-/* ---------- joining: the phones ----------
-   Each phone claims a seat with its Order Pass. No screen here ever shows which number a phone holds:
+/* ---------- joining: the Devices ----------
+   Each Device claims a seat with its Order Pass. No screen here ever shows which number a Device holds:
    the numbers stay secret until each is called. Until the Chairman opens a year, a Pass may be scanned
-   again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
+   again (a Device may change Pass, and the latest Device to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '') + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
 function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vhstep = false; S.vassist = {}; S.vnotes = {}; S.vreq = null; startLink(); }
@@ -1683,7 +1683,7 @@ async function startLink(){
   const key = S.game;
   try { const l = await IE.Link.open(key, onLink, { since: '15m', token: relayToken(), onStatus: st => { linkState = st; renderSeats(); } });
     if (S.game !== key) { l.close(); return; } l.key = key; LINK = l;
-    setTimeout(() => stateSoon(true), 800);   // after a reload of the clock, tell every phone at once where the game stands
+    setTimeout(() => stateSoon(true), 800);   // after a reload of the clock, tell every Device at once where the game stands
   } catch(e){ linkState = 'off'; renderSeats(); }
   startChairLink();
 }
@@ -1781,7 +1781,7 @@ function regShow(i, st){
     return; }
   if (i === -4) { o.hidden = false; o.classList.remove('torch');
     box.innerHTML = `<div class="rk">The Decade is closed</div><div class="rt" style="font-size:clamp(34px,4.6vw,64px)">The Port is closed</div>
-      <div class="rs2">This Chamber Device has let go of the Decade: ${S.play === 'virtual' ? 'every phone has been told' : 'the players’ phones and the Chairman’s device have been told'}, and nothing of this game is kept here. You may close this page now.</div>
+      <div class="rs2">This Chamber Device has let go of the Decade: ${S.play === 'virtual' ? 'every Device has been told' : 'the players’ Devices and the Chairman’s device have been told'}, and nothing of this game is kept here. You may close this page now.</div>
       <button class="ghost bye" id="bNewDecade">Set up a new Decade</button>`;
     $('bNewDecade').onclick = () => { o.hidden = true; render(); };
     return; }
@@ -1851,7 +1851,7 @@ function renderChair(){
   $('chKick').textContent = chSetup ? 'Setup · step 2 of 2 · for the Chairman\'s eyes only' : 'For the Chairman\'s eyes only';
   $('chOk').hidden = !S.cdev; $('chQr').classList.toggle('done', !!S.cdev);
   $('chTxt').textContent = S.cdev ? (chSetup ? 'The Chairman\'s device is ready. Continue to the Decade.' : 'To move to another device, release this one first.')
-                                  : 'Scan with the Chairman\'s phone or tablet camera, then enter the Chairman\'s PIN code on it. The first device to pair is locked to this Decade.';
+                                  : 'Scan with the Chairman\'s Device or tablet camera, then enter the Chairman\'s PIN code on it. The first device to pair is locked to this Decade.';
   $('chRelease').style.display = S.cdev && !chSetup ? '' : 'none';
   $('chClose').textContent = chSetup ? (S.cdev ? 'Continue' : 'Waiting for the Chairman\'s device…') : 'Close';
   $('chClose').disabled = chSetup && !S.cdev;
@@ -1865,7 +1865,7 @@ $('chClose').addEventListener('click', closeChair);
 $('chSkip').addEventListener('click', closeChair);
 $('chRelease').addEventListener('click', () => { S.cdev = ''; save(); renderChair(); });
 function onLink(m){
-  if (m.dev) ALIVE[m.dev] = Date.now();   // any word from a phone shows it is alive
+  if (m.dev) ALIVE[m.dev] = Date.now();   // any word from a Device shows it is alive
   if (m.t === 'alive') return;
   if (m.t === 'vreclaim' && LINK) { vReclaim(m); return; }
   if (m.t === 'vnotes' && LINK) { vNotes(m); return; }
@@ -1883,31 +1883,31 @@ function onLink(m){
   if (m.t !== 'claim' || !LINK) return;
   if (S.seen.includes(m._id)) return;           // replayed from the relay after a reload: already answered
   S.seen.push(m._id); if (S.seen.length > 200) S.seen.splice(0, S.seen.length - 200);
-  if (S.play === 'virtual' && !+m.seat) {   // virtual play: no Order Pass; this phone's Warehouse, or a random free one
+  if (S.play === 'virtual' && !+m.seat) {   // virtual play: no Order Pass; this Device's Warehouse, or a random free one
     const mine = Object.keys(S.seats).find(k => S.seats[k].dev === m.dev);
-    m.seat = mine ? +mine : (S.vdeal && S.vdeal[m.dev]) || 0;   // only the Warehouse the Herald's opening dealt to this phone
+    m.seat = mine ? +mine : (S.vdeal && S.vdeal[m.dev]) || 0;   // only the Warehouse the Herald's opening dealt to this Device
     if (!m.seat) { LINK.send({ t: 'seat', seat: 0, dev: m.dev, nonce: m.nonce, ok: false, why: !S.vdeal ? 'notyet' : S.seatLock ? 'sealed' : 'full', players: S.players, year: S.year, sealed: !!S.seatLock }); return; }
   }
   const n = +m.seat, cur = S.seats[n], other = Object.keys(S.seats).find(k => S.seats[k].dev === m.dev && +k !== n);
   const before = Object.keys(S.seats).length;
   let ok = false, why = '';
   if (!(n >= 1 && n <= S.players)) why = 'range';
-  else if (cur && cur.dev === m.dev) ok = true;                       // the same phone again: fly again
+  else if (cur && cur.dev === m.dev) ok = true;                       // the same Device again: fly again
   else if (S.seatLock && cur) why = 'sealed';
   else if (S.seatLock && other) why = 'hold';
   else {
     ok = true;
-    if (other) delete S.seats[other];                                 // this phone changes its Pass
-    if (cur) LINK.send({ t: 'release', seat: n, dev: cur.dev, why: 'taken' });   // another phone presented this Pass
+    if (other) delete S.seats[other];                                 // this Device changes its Pass
+    if (cur) LINK.send({ t: 'release', seat: n, dev: cur.dev, why: 'taken' });   // another Device presented this Pass
     S.seats[n] = { dev: m.dev, at: Date.now() };
   }
   if (Object.keys(S.seats).length > before) { fresh = true; clank(0, .7); }
   save(); renderSeats();
   LINK.send({ t: 'seat', seat: n, dev: m.dev, nonce: m.nonce, ok, why, held: other && why === 'hold' ? +other : 0, players: S.players, year: S.year, sealed: !!S.seatLock });
 }
-// the private reminder: the phone holding this seat chimes, glows and vibrates (the Chamber Device still shows the number to all)
-/* the state of the year for the phones: sent whenever it changes (a Call starts, a pause, +30 s, a year opens or ends)
-   and to any phone that says hello. Each phone works out its own countdown, its place in the order and its Herald’s Code pages. */
+// the private reminder: the Device holding this seat chimes, glows and vibrates (the Chamber Device still shows the number to all)
+/* the state of the year for the Devices: sent whenever it changes (a Call starts, a pause, +30 s, a year opens or ends)
+   and to any Device that says hello. Each Device works out its own countdown, its place in the order and its Herald’s Code pages. */
 let lastSig = '', stateT = null, lastHello = 0, helloLate = null;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
@@ -1933,14 +1933,14 @@ function renderSeats(){
   if (!S.game || !$('lJoin')) { if ($('lJoin')) $('lJoin').style.display = 'none'; return; }
   $('lJoin').style.display = S.play === 'virtual' && (S.vhstep || S.vdeal) ? 'none' : '';   // virtual: the joining code goes once everyone is in
   const url = joinUrl();
-  $('lJoinP').textContent = S.play === 'virtual' ? (S.vdeal ? 'The Port is open: every Warehouse has been given. No one can join now.' : 'Scan this with your phone’s camera to join. When the Herald opens the Port, your phone shows your Warehouse: your number is your first secret.') : 'Scan this with your phone’s camera, then scan your Order Pass. Your number is your first secret.';
-  $('jJoinP').textContent = S.play === 'virtual' ? 'Scan with your phone’s camera. Tell no one your number.' : 'Scan with your phone’s camera, then scan your Order Pass. Tell no one your number.';
+  $('lJoinP').textContent = S.play === 'virtual' ? (S.vdeal ? 'The Port is open: every Warehouse has been given. No one can join now.' : 'Scan this with your Device’s camera to join. When the Herald opens the Port, your Device shows your Warehouse: your number is your first secret.') : 'Scan this with your Device’s camera, then scan your Order Pass. Your number is your first secret.';
+  $('jJoinP').textContent = S.play === 'virtual' ? 'Scan with your Device’s camera. Tell no one your number.' : 'Scan with your Device’s camera, then scan your Order Pass. Tell no one your number.';
   if ($('lQr').dataset.url !== url) { $('lQr').innerHTML = $('jQr').innerHTML = IE.QR.svg(url, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('lQr').dataset.url = url; }
   const c = Object.keys(S.seats).length, t = titleOf();
   $('lJoinT').textContent = t + ', report to the Port';
   $('lSeats').innerHTML = $('jSeats').innerHTML = studs();
   const vpre = S.play === 'virtual' && !S.vdeal;
-  const st = linkState === 'live' ? (vpre ? vJoined() + ' ' + t + ' have joined (6 to 10)' : c + ' of ' + S.players + ' ' + t + ' have reported') + (heraldDev() ? ' · the Herald is ready' : '') : linkState === 'off' ? 'Offline · phones cannot report' : 'Reaching the relay…';
+  const st = linkState === 'live' ? (vpre ? vJoined() + ' ' + t + ' have joined (6 to 10)' : c + ' of ' + S.players + ' ' + t + ' have reported') + (heraldDev() ? ' · the Herald is ready' : '') : linkState === 'off' ? 'Offline · Devices cannot report' : 'Reaching the relay…';
   $('lLink').textContent = st; $('lLink').classList.toggle('live', linkState === 'live');
   $('jCount').textContent = st + (S.seatLock ? ' · Passes sealed' : '');
   $('jUnseal').style.display = joinAdmin && S.seatLock ? '' : 'none';
