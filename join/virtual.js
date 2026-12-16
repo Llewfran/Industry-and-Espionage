@@ -308,7 +308,12 @@ const virtual = () => { const s = ST(); return !!s && s.play === 'virtual'; };
 const callKey = () => { const s = ST(); return s ? s.year + '-' + s.idx : ''; };
 const store = J.store, gk = k => J.gkey(k);
 const notes = () => store.get(gk('ie-vnotes')) || [];
-function setNotes(a){ store.set(gk('ie-vnotes'), a); }
+function setNotes(a){ store.set(gk('ie-vnotes'), a); backupNotes(); }
+/* the Note Pad is kept on the Port clock too (never shown there), so it comes back if this phone dies */
+let notesT = 0;
+function backupNotes(){ clearTimeout(notesT); notesT = setTimeout(() => { const s = seat(); if (!s) return; let a = notes().slice();
+  while (a.length && JSON.stringify(a).length > 2800) a.shift();
+  J.send({ t: 'vnotes', seat: s, dev: J.dev, notes: a }); }, 3000); }
 const step = () => { const s = store.get(gk('ie-vcall')); return s && s.key === callKey() ? s.step : ''; };
 const setStep = st => store.set(gk('ie-vcall'), { key: callKey(), step: st });
 try { const v = store.get(gk('ie-vview')); if (v) VW = V.unpack(v); } catch (e) {}

@@ -365,6 +365,14 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <div class="cnt" id="cfCnt">70 left</div>
   <div class="row"><button class="btn ghost" id="cfCancel">Not now</button><button class="btn" id="cfSend">Send to the Chairman</button></div>
 </div></div>
+<div class="notice" id="rcBox" hidden style="z-index:120"><div><div class="t" style="font-size:22px">Take back your Warehouse</div>
+  <p class="how">Your old phone has died? Tap your Warehouse number. The Herald is asked to approve, and never sees your number.</p>
+  <div id="rcKeys" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0"></div>
+  <p class="how" id="rcMsg" style="min-height:1.4em"></p>
+  <button class="btn ghost" id="rcCancel">Cancel</button></div></div>
+<div class="notice" id="rqBox" hidden style="z-index:120"><div><div class="t" style="font-size:22px">Herald: a phone has died</div>
+  <p class="how">A new phone asks to take back a Warehouse whose phone has gone quiet. Approve only if a player at the table has lost their phone.</p>
+  <div style="display:flex;gap:10px"><button class="btn ghost" id="rqNo">Refuse</button><button class="btn" id="rqOk">Approve</button></div></div></div>
 <div class="notice" id="notice" hidden><div><div class="t" style="font-size:22px">Your Pass was taken</div>
   <p class="how">Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.</p>
   <button class="btn" id="bNotice">Understood</button></div></div>
@@ -374,12 +382,12 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=bb169ab782"></script>
+<script src="codex-reader.js?v=900c72256b"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
 <script src="../shared/sfx.js?v=1"></script><script src="../shared/gate-sound.js?v=2"></script><script src="../shared/iron-gate.js"></script><!-- jsQR 1.4.0 · Apache License 2.0 · github.com/cozmo/jsQR · shared/jsQR-LICENSE.txt -->
-<script src="herald-text.js?v=3"></script>
+<script src="herald-text.js?v=4"></script>
 <script src="../shared/vgame.js?v=3"></script>
 <script>
 {
@@ -429,7 +437,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.78';
+const REV = '0.79';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -492,6 +500,10 @@ function onLink(m){
   if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another phone.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast(ST && ST.play === 'virtual' ? 'Your confession is kept for the Decade in Review.' : 'Your confession is with the Chairman.'); }
+  if (m.t === 'release' && m.dev === dev && m.why === 'moved') { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null); try { document.getElementById('vx').classList.remove('on'); } catch (e) {}
+    info('Your Warehouse has moved', 'The Herald approved a new phone for your Warehouse. This phone is no longer in the game.', 'Understood'); } return; }
+  if (m.t === 'vreclaim-r' && m.dev === dev) reclaimReply(m);
+  if (m.t === 'vreclaimq' && m.dev === dev) { $('rqBox').hidden = false; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} softChime(false); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
     $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another phone presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
@@ -613,7 +625,8 @@ $('bHTimes').addEventListener('click', () => { if (!hT || !ST) return; hCtl('tim
 function hCtlReply(m){
   if (m.nonce !== hCtlWait) return;
   if (!m.ok) { if (m.op === 'times' && hT) hT.sent = false; toast({ notherald: 'The Port clock does not know this phone as the Herald’s.', notnow: m.op === 'times' ? 'Too late: the year has started.' : 'No Call is running.', own: 'The Herald cannot restart their own Call.' }[m.why] || 'The Port clock refused.'); heraldCue(); return; }
-  if (m.op === 'restart' || m.op === 'times') return;   // the Herald's notice reaches every phone, this one too
+  if (m.op === 'restart' || m.op === 'times') return;
+  if (m.op === 'reclaim') { toast(m.ok ? 'Done: the Warehouse has moved.' : 'The request had already closed.'); return; }   // the Herald's notice reaches every phone, this one too
   toast(m.paused ? 'The Port clock is paused' : 'The Port clock runs again');
 }
 function procBar(){
@@ -790,10 +803,48 @@ async function present(n){
     timeout: relayProblem || 'The Port clock did not answer. Make sure the Chamber Device is showing the Port clock, then try again.',
     nolink: 'This phone could not reach the Port. Check its connection, then try again.'
   }[r.why] || 'The Iron Gate stays shut.';
-  gateView('no', why, r.why === 'hold' ? { label: 'Fly to my Warehouse', go(){ const k = held(); if (k) flyTo(k.seat, k.players); } } : mineAlt);
+  const reclaimAlt = VJOIN && (r.why === 'sealed' || r.why === 'full') && !held() ? { label: 'My phone died: take back my Warehouse', go: reclaimPick } : null;
+  gateView('no', why, r.why === 'hold' ? { label: 'Fly to my Warehouse', go(){ const k = held(); if (k) flyTo(k.seat, k.players); } } : reclaimAlt || mineAlt);
   if (r.why === 'sealed' || r.why === 'range' || r.why === 'hold') $('bPresent').hidden = true;
 }
 $('bPresent').addEventListener('click', () => { wake(); present(gateN); });
+
+/* ---------- a dead phone: take back your Warehouse on this one (the Herald approves, without seeing the number) ---------- */
+let rcNonce = '', rcSeat = 0;
+function reclaimPick(){
+  const n = (ST && ST.players) || 10;
+  $('rcKeys').innerHTML = Array.from({ length: n }, (_, i) => `<button class="btn ghost" data-w="${i + 1}" style="min-height:52px;font-size:22px;padding:0">${i + 1}</button>`).join('');
+  $('rcMsg').textContent = ''; $('rcBox').hidden = false;
+}
+$('rcKeys').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+  await linkReady; if (!LINK) { $('rcMsg').textContent = 'No connection to the Port clock.'; return; }
+  rcSeat = +b.dataset.w; rcNonce = IE.Link.newId(); LINK.send({ t: 'vreclaim', dev, seat: rcSeat, nonce: rcNonce });
+  $('rcMsg').textContent = 'Asking the Port clock…'; });
+$('rcCancel').addEventListener('click', () => { $('rcBox').hidden = true; rcNonce = ''; });
+function reclaimReply(m){
+  if (!rcNonce || m.nonce !== rcNonce) return;
+  if (!m.ok) { $('rcMsg').textContent = { asked: 'Waiting for approval (the Herald, or the host on the Port clock)…', busy: 'That Warehouse’s phone is still connected. If it has just died, wait two minutes and try again.', wait: 'Another phone is already asking. Try again in a moment.', refused: 'The Herald did not approve.', nowh: 'That Warehouse is not in play.' }[m.why] || 'The Port clock refused.'; return; }
+  rcNonce = ''; $('rcBox').hidden = true;
+  if (Array.isArray(m.notes)) store.set('ie-vnotes-' + GAME, m.notes);
+  store.set('ie-vjoined-' + GAME, true); if (m.assist) store.set('ie-vassist-' + GAME, m.assist);
+  store.set('ie-seat', { g: GAME, seat: m.seat, players: m.players, at: Date.now() });
+  gateView('ok', 'Your Warehouse is yours again.'); setTimeout(() => flyTo(m.seat, m.players), 900); setTimeout(() => batteryCheck(), 3000);
+}
+$('rqOk').addEventListener('click', () => { $('rqBox').hidden = true; hCtl('reclaim', { ok: true }); });
+$('rqNo').addEventListener('click', () => { $('rqBox').hidden = true; hCtl('reclaim', { ok: false }); });
+
+/* every minute a quiet word to the clock, so it can tell a dead phone from a quiet player */
+setInterval(() => { if (LINK && held() && ST && ST.play === 'virtual') LINK.send({ t: 'alive', dev }); }, 60000);
+
+/* a low battery (Android: iPhones do not tell a web page): warn at 20% and again at 10% */
+let batteryCheck = () => {};
+if (navigator.getBattery) navigator.getBattery().then(bt => {
+  let warned = 100;
+  const check = () => { const pct = Math.round(bt.level * 100); if (bt.charging) { warned = 100; return; }
+    const step = pct <= 10 ? 10 : pct <= 20 ? 20 : 100; if (step >= warned || step === 100 || !held()) return; warned = step;
+    info('Your phone is low', `Battery ${pct}%. Charge it before your next Call. If it dies, take your Warehouse back on another phone: scan the Port clock’s code and tap <b>My phone died</b>. The Herald approves.`, 'I will charge it'); };
+  batteryCheck = check; bt.addEventListener('levelchange', check); bt.addEventListener('chargingchange', check); setTimeout(check, 5000); setInterval(check, 120000);
+}).catch(() => {});
 $('bAlt').addEventListener('click', () => { wake(); gateAlt && gateAlt.go(); });
 
 $('bReplay').addEventListener('click', () => startFly());
@@ -1421,6 +1472,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=13"></script>
+<script src="virtual.js?v=14"></script>
 </body>
 </html>

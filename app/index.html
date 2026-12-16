@@ -601,6 +601,13 @@ body.dial-gauge .steam{display:block}
 </div>
 
 <!-- THE HERALD: the Herald gives their Warehouse number in private; that Warehouse's phone carries the Herald's messages -->
+<div class="overlay" id="oReclaim">
+  <div class="pad">
+    <div class="t" style="font-size:22px">A phone has died</div>
+    <div class="pinsub">A new phone asks to take back a Warehouse whose phone has gone quiet. The Herald’s own phone is the quiet one, so the host approves here. Approve only if a player at the table has lost their phone.</div>
+    <div class="row"><button class="ghost" id="rcNo">Refuse</button><button class="brass" id="rcOk">Approve</button></div>
+  </div>
+</div>
 <div class="overlay" id="oHerald">
   <div class="pad">
     <div class="t" style="font-size:22px">Herald: your Warehouse number</div>
@@ -727,7 +734,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.59';
+const REV = '3.60';
 const REV_DATE = '16 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1546,9 +1553,50 @@ function heraldOpens(m){
 }
 /* the Herald's two controls, from their phone, at any time in a running year: pause (or resume) the clock, and restart the
    Call now in the Port (or the settling minute) from its full time, when a player is confused or a mistake was made */
+/* ---------- a dead phone (designer, 16 Dec): its Warehouse moves to a new phone, approved by the Herald, who never sees the number ----------
+   Phones check in every minute; a Warehouse may be taken back only if its phone has been quiet for 2½ minutes.
+   The Note Pad is kept on the clock (never shown) and goes to the new phone with the Warehouse. */
+const ALIVE = {};
+const QUIET_MS = 150000;
+function vReclaim(m){
+  const reply = (ok, why, x) => LINK.send(Object.assign({ t: 'vreclaim-r', dev: m.dev, nonce: m.nonce, ok, why }, x || {}));
+  const n = +m.seat, cur = S.seats[n];
+  if (S.play !== 'virtual' || !S.vdeal || !cur) return reply(false, 'nowh');
+  if (cur.dev === m.dev) return reply(true, '', reclaimGift(n));
+  if (Date.now() - (ALIVE[cur.dev] || 0) < QUIET_MS) return reply(false, 'busy');
+  if (S.vreq && S.vreq.dev !== m.dev && Date.now() - S.vreq.at < 180000) return reply(false, 'wait');
+  S.vreq = { dev: m.dev, seat: n, nonce: m.nonce, at: Date.now() }; save();
+  const hd = heraldDev();
+  if (!hd || hd === cur.dev || Date.now() - (ALIVE[hd] || 0) >= QUIET_MS) $('oReclaim').classList.add('on');   // the Herald's phone is the dead one: the host approves on the screen
+  else LINK.send({ t: 'vreclaimq', dev: hd });
+  bell(392, 0, 1.4, .2);
+  reply(false, 'asked');
+}
+const reclaimGift = n => ({ seat: n, players: S.players, notes: (S.vnotes || {})[n] || null, assist: (S.vassist || {})[n] ? 'on' : 'off' });
+function reclaimDecide(ok){
+  const r = S.vreq; $('oReclaim').classList.remove('on'); if (!r) return false;
+  S.vreq = null;
+  if (!ok) { LINK.send({ t: 'vreclaim-r', dev: r.dev, nonce: r.nonce, ok: false, why: 'refused' }); save(); return true; }
+  const n = r.seat, old = S.seats[n] && S.seats[n].dev;
+  S.seats[n] = { dev: r.dev, at: Date.now() };
+  S.vdeal = S.vdeal || {}; if (old) delete S.vdeal[old]; S.vdeal[r.dev] = n;
+  S.vjoin = S.vjoin || {}; S.vjoin[r.dev] = Date.now();
+  if (old) LINK.send({ t: 'release', seat: n, dev: old, why: 'moved' });
+  if (old && S.vhdev === old) { S.vhdev = r.dev; LINK.send({ t: 'heraldok', dev: r.dev }); }
+  ALIVE[r.dev] = Date.now(); save(); renderSeats();
+  LINK.send({ t: 'vreclaim-r', dev: r.dev, nonce: r.nonce, ok: true, why: '', ...reclaimGift(n) });
+  stateSoon(true); setTimeout(() => vSend(n), 1500);
+  heraldNote('A phone has died and its Warehouse has moved to a new phone. Play on.');
+  return true;
+}
+$('rcOk').addEventListener('click', () => reclaimDecide(true));
+$('rcNo').addEventListener('click', () => reclaimDecide(false));
+function vNotes(m){ const st = S.seats[+m.seat]; if (!st || st.dev !== m.dev || !Array.isArray(m.notes)) return;
+  S.vnotes = S.vnotes || {}; S.vnotes[m.seat] = m.notes; save(); }
 function heraldCtl(m){
   const reply = (ok, why) => LINK.send({ t: 'hctl-r', dev: m.dev, nonce: m.nonce, op: m.op, ok, why, paused: S.phase === 'paused' });
   if (!heraldDev() || heraldDev() !== m.dev) return reply(false, 'notherald');
+  if (m.op === 'reclaim') { const done = reclaimDecide(!!m.ok); return reply(done, done ? '' : 'gone'); }
   if (m.op === 'times') {   // before a year opens, the Herald sets its Calls and settling time (designer, 15 Dec)
     if (S.phase !== 'locked' || +m.year !== S.year || S.year > 10) return reply(false, 'notnow');
     const q = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round((+v || 0) / 15) * 15));
@@ -1625,7 +1673,7 @@ IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.h
    again (a phone may change Pass, and the latest phone to present a Pass takes it). Opening a year seals them. */
 const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '') + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
-function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vhstep = false; S.vassist = {}; startLink(); }
+function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vhstep = false; S.vassist = {}; S.vnotes = {}; S.vreq = null; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
 async function startLink(){
   if (LINK && LINK.key === S.game) return;
@@ -1817,6 +1865,10 @@ $('chClose').addEventListener('click', closeChair);
 $('chSkip').addEventListener('click', closeChair);
 $('chRelease').addEventListener('click', () => { S.cdev = ''; save(); renderChair(); });
 function onLink(m){
+  if (m.dev) ALIVE[m.dev] = Date.now();   // any word from a phone shows it is alive
+  if (m.t === 'alive') return;
+  if (m.t === 'vreclaim' && LINK) { vReclaim(m); return; }
+  if (m.t === 'vnotes' && LINK) { vNotes(m); return; }
   if ((m.t === 'vq' || m.t === 'va') && LINK) { vMsg(m); return; }
   if (m.t === 'hello' && LINK) { if (Date.now() - lastHello > 3000) { lastHello = Date.now(); stateSoon(true); } else if (!helloLate) helloLate = setTimeout(() => { helloLate = null; lastHello = Date.now(); stateSoon(true); }, 3000); return; }   // hellos in a burst get one more state at the end of it
   if (m.t === 'confess' && LINK) { takeConfession(m); return; }

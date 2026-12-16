@@ -10,6 +10,16 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.60 · Phones 0.79 · 16 Dec 2026: a dead phone takes its Warehouse back
+
+- **Taking a Warehouse back.** A new phone scans the Port clock's code and taps **My phone died: take back my Warehouse**, then its number. This works only after the old phone has been silent for 2½ minutes. Phones now check in with the clock every minute in virtual play.
+- **The Herald approves without seeing the number.** If the Herald's own phone is the dead one, the host approves on the Port clock.
+- **What moves with it.** The Warehouse moves with its cards, its In-Hand card, its Assistant choice and its Note Pad (backed up to the clock, never shown there). If the Herald's phone died, the Herald's role moves too. If the old phone wakes up, it is told its Warehouse has moved.
+- **Every phone is told** that a phone has died and its Warehouse has moved. The number is not given.
+- **Low battery warning** at 20% and 10% (Android only: iPhones do not tell a web page their battery level).
+- **Charging reminders** in the Herald's Welcome and on the virtual Start Here sheet: charge your phone, keep it charging between Calls, and what to do if it dies.
+
 ## 3.59 · 16 Dec 2026: the Production Lines close by themselves
 
 - The full-screen Production Lines now close by themselves after 20 seconds. This covers the end of Years Five to Ten and the button between years. A tap still closes them sooner. After Year Ten, the "begin the Great Reveal" button is therefore never left covered on a TV with no touch or mouse.

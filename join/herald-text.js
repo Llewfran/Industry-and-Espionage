@@ -63,6 +63,7 @@ window.HERALD_TEXT_V = {
 <p>One law above all: <b>the conveyors run between Odd and Even.</b> Odd ships only to Even, Even only to Odd, and no one ships to their own Warehouse.</p>
 <p>As you leave, the Port issues you one <b>In-Hand card</b>. Keep it on your phone. Show what you like of it; your phone shows only the truth, but your words need not.</p>
 <p>Watch the clock: in the last fifteen seconds of your Call the Port locks. If you have not laid what the year requires, the Port lays a card for you.</p>
+<p><b>Keep your phone charged</b>: the evening is long, so plug it in between your Calls if you can. If a phone dies, its Warehouse is not lost. Scan the Port clock’s code on another phone and tap <b>My phone died</b>; I approve it, and I never see your number.</p>
 <p>Everything else is in the <b>Player Aids</b> on your phone. Start with <b>Start Here</b>. When we disagree about a rule, we read it together; I read, and I do not rule.</p>
 <p><i>Watch your phones. I start the game now.</i></p>` },
   1: { title: 'Year One', html: `
