@@ -11,6 +11,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## Phones 0.80 · 16 Dec 2026: the legend of the Torch
+
+- The Code's closing page: the Brass Torch has been *bestowed only eleven times in three hundred years* (it said twelve), and the new Master's house rules Brasshaven, and keeps its Torch lit, for as long as its Master rules. This follows the designer's legend of Thornhold, Aldric the Last and House Hollowell. Tonight's Torch is the twelfth.
+
 ## 3.60 · Phones 0.79 · 16 Dec 2026: a dead phone takes its Warehouse back
 
 - **Taking a Warehouse back.** A new phone scans the Port clock's code and taps **My phone died: take back my Warehouse**, then its number. This works only after the old phone has been silent for 2½ minutes. Phones now check in with the clock every minute in virtual play.
