@@ -98,7 +98,7 @@ window.HERALD_TEXT_V = {
   10: { title: 'The Final Year', html: `
 <p><i>The tenth year of the Decade.</i></p>
 <p>No Ship Through. No Dispatch. No new card. At your Call you lay your Year Ten Production Line card, and any additional scoring cards.</p>
-<p>If the Industrial Wonder stands among you, it sets its Production Line on its Device during its Call: which places count as their Source.</p>
+<p>If the Industrial Wonder stands among you, it sets its Production Line on its Device during its Call: which places count as their Source. If its time runs out first, every place not set as a Source is turned face up and counts by its face.</p>
 <p>At this time, too, the Detective Agency will make their claims, in private, on its Device.</p>
 <p>Then the Iron Pacts, the count, and the Great Reveal.</p>` },
   reveal: { title: 'The Great Reveal', proc: true, html: `

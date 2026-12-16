@@ -107,6 +107,8 @@ function lock(G, w, rnd){
   // the lays this Call still owes are made for the player: random legal cards from the Warehouse
   let need = mustLay(G, w);
   while (need-- > 0){ const legal = G.wh[w].filter(x => legalLay(G, w, x)); if (!legal.length) break; const c = legal[Math.floor(rnd() * legal.length)]; take(G.wh[w], c.id); G.pl[w].push(Object.assign(c, { ly: G.year })); C.laid++; C.auto.push(c.id); }
+  // the Industrial Wonder that has not set its line by the end of its Year Ten Call: every place not marked as a Source counts by its face (designer, 16 Dec)
+  if (G.year === 10 && G.ind[w] === 'wonder' && !G.wrec[w]) { G.wrec[w] = Array(10).fill('F'); logIt(G, w, 'wrecauto', {}); }
   if (G.year <= 9 && !C.drew){ const c = G.deck.pop(); if (c){ G.hand[w] = c; C.drew = c.id; G.draws[w].push({ y: G.year, id: c.id }); } }
   C.ph = 'locked';
 }

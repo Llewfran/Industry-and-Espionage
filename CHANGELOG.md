@@ -13,6 +13,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## 3.62 · Devices 0.82 · 16 Dec 2026: the Wonder's line when time runs out
+
+- **The Industrial Wonder must set its Production Line before its Year Ten Call ends.** If time runs out first, the clock turns every place not set as a Source face up, and it counts by its face. A record from Year Nine still stands if it was not changed. This is said on the Wonder's Device, in the Herald's Year Ten message (virtual) and on the virtual Industries sheet, and logged for the Review.
+
 ## 3.61 · Phones 0.81 · 16 Dec 2026: the designer's Herald texts, no Pins, Devices
 
 - **The Herald's messages are the designer's own text** (the Word document of 16 Dec), with the agreed fixes. **The Legend of the Brass Torch** now opens the evening on the Herald's Device, before the Welcome (both kinds of play), and the Welcome follows when it is read. In virtual play the Herald starts **the Challenge** (was "the game").
