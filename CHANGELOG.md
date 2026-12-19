@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Test Arena · 19 Dec 2026
+
+- **test/arena/**: eight bot Industrialists play a whole virtual Decade in one browser page, with the Chamber Device, the Herald's Device and all eight Devices on screen and a running log of every action. Choose the game (Balanced, Advanced, Basic) and the pace; speed 1×, 2×, 4× or 8× (the Decade in Review always plays at 1×). Bots think at human speed by type (expert to novice); tap a Device to see it full size. Runs entirely in the browser on the test bench.
+- shared/bench.js: on a test page, `&warp=N&w0=…` runs time N times faster, from a shared start, so the clock and the Devices keep the same time.
+
 ## Year Clock 3.73 · 19 Dec 2026: the Assistant never names the Iron Pact's Industry
 
 - The Assistant (Basic and Balanced only) now says only whether your Iron Pact is in play: if so, look for it, hint and never tell, keep your Industry secret and don't share too much; if not, don't bother looking, keep your Industry secret and keep your handshake. It never names the Industry.

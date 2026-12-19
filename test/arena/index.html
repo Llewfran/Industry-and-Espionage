@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Industry &amp; Espionage · Test Arena</title>
+<style>
+:root{--brass:#d9b25f;--ink:#f3e3bd;--dim:#b49b6c;--bg:#140d07;--panel:#22160c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2a1a0d,#0c0804 70%);color:var(--ink);font:15px/1.4 Georgia,serif;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #4a3220;background:#1a1009}
+header h1{font:700 18px Cinzel,Georgia,serif;letter-spacing:.12em;margin:0;color:var(--brass);text-transform:uppercase}
+header .sp{flex:1}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:#2c1c0f;border:1px solid #6b4a2a;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.go{background:linear-gradient(#e9c977,#b58a3c);color:#2a1606;border-color:#e9c977;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+.speed button[aria-pressed="true"]{background:var(--ink);color:#2a1606}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:'clock side' 'devs devs';gap:12px;padding:12px;max-width:1700px;margin:0 auto}
+main>section{grid-area:clock;min-width:0} aside{grid-area:side} .devs{grid-area:devs}
+@media (max-width:1100px){main{grid-template-columns:1fr;grid-template-areas:'clock' 'devs' 'side'}}
+.clockbox{position:relative;width:100%;max-width:calc(56vh * 16 / 9);margin:0 auto;aspect-ratio:16/9;border:2px solid #4a3220;border-radius:10px;overflow:hidden;background:#000}
+.clockbox iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}
+.devs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media (max-width:1100px){.devs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.devs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dev{position:relative;border:2px solid #4a3220;border-radius:14px;background:#000;overflow:hidden;cursor:zoom-in}
+.dev.on{border-color:var(--brass);box-shadow:0 0 18px #d9b25f88}
+.dev.herald .tag b::after{content:" · Herald";color:#f2d48a}
+.dev .scr{position:relative;width:100%;aspect-ratio:390/760;overflow:hidden}
+.dev iframe{position:absolute;left:0;top:0;width:390px;height:760px;border:0;transform-origin:0 0;pointer-events:none}
+.dev .tag{display:flex;justify-content:space-between;gap:6px;padding:5px 8px;font-size:12px;background:#1d130a;border-top:1px solid #4a3220}
+.dev .tag b{color:var(--ink)} .dev .tag i{color:var(--dim);font-style:normal;text-align:right}
+.dev .say{position:absolute;left:6px;right:6px;bottom:6px;background:#000c;color:#fff;font-size:12px;border-radius:8px;padding:5px 7px;display:none}
+.dev .say.on{display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid #4a3220;border-radius:10px;padding:10px 12px}
+.card h2{font:700 13px Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 6px}
+#log{height:300px;overflow:auto;font-size:13px;line-height:1.45}
+#log div{border-bottom:1px solid #3a2616;padding:3px 0}
+#log time{color:var(--dim);margin-right:6px;font-variant-numeric:tabular-nums}
+#status{font-size:14px}
+.muted{color:var(--dim);font-size:13px}
+.zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20}
+.zoom.on{display:flex}
+.zoom .ph{width:390px;height:760px;border:2px solid var(--brass);border-radius:18px;overflow:hidden;background:#000;position:relative}
+.zoom iframe{width:390px;height:760px;border:0}
+label{font-size:13px;color:var(--dim)}
+</style></head>
+<body>
+<header>
+  <h1>Test Arena</h1>
+  <span class="muted">Eight bot Industrialists play a whole Decade in virtual play: the Chamber Device, the Herald and every Device, live.</span>
+  <span class="sp"></span>
+  <label>Game <select id="mode"><option value="balanced" selected>Balanced</option><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label>
+  <label>Pace <select id="pace"><option value="standard" selected>Standard</option><option value="brisk">Brisk</option><option value="relaxed">Relaxed</option></select></label>
+  <label><input type="checkbox" id="secrets" checked> Show secrets</label>
+  <span class="speed" role="group" aria-label="Speed">Speed
+    <button data-w="1" aria-pressed="true">1×</button><button data-w="2" aria-pressed="false">2×</button><button data-w="4" aria-pressed="false">4×</button><button data-w="8" aria-pressed="false">8×</button></span>
+  <button class="go" id="start">Start the Decade</button>
+</header>
+<main>
+  <section>
+    <div class="clockbox" id="clockbox"><iframe id="clock" title="The Chamber Device"></iframe></div>
+  </section>
+  <div class="devs" id="devs"></div>
+  <aside>
+    <div class="card"><h2>Now</h2><div id="status">Press Start. A whole Decade at Standard pace takes about three hours at 1×; the speed buttons run everything faster, and the Decade in Review always plays at 1×.</div></div>
+    <div class="card"><h2>What happens</h2><div id="log"></div></div>
+    <div class="card muted">Tap a Device to see it full size. The bots think at human speed: experienced players act quickly and leave early; novices take most of their Call. Everything runs in this browser: nothing is sent anywhere.</div>
+  </aside>
+</main>
+<div class="zoom" id="zoom"><div class="ph" id="zoomPh"></div></div>
+
+<script src="../../shared/score.js"></script>
+<script src="../../shared/vgame.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const N = 8, KEY = 'bench-aport:ie-yearclock-v1';
+const SC = window.IEScore, V = window.IEVGame;
+const SRC = { ocean: 'Sapphire Coast', mountain: 'Argent Peaks', fields: 'Verdant Expanse', forest: 'Umberwild', desert: 'Ember Wastes' };
+const TYPES = ['expert', 'diplomat', 'builder', 'saboteur', 'assisted', 'novice'];
+const TYPE_NAME = { expert: 'Expert', diplomat: 'Diplomat', builder: 'Builder', saboteur: 'Saboteur', assisted: 'Assisted', novice: 'Novice' };
+// share of the Call a bot uses before it leaves (quick experienced players leave early)
+const USE = { expert: .35, diplomat: .5, builder: .45, saboteur: .5, assisted: .7, novice: .85 };
+const SKILL = { expert: .9, diplomat: .8, builder: .75, saboteur: .7, assisted: .5, novice: .25 };
+
+/* ---------- time: the same warped clock as the iframes ---------- */
+let W0 = Date.now(), W = 1, r0 = W0, t0 = W0;
+const now = () => t0 + (Date.now() - r0) * W;
+const setSpeed = w => { t0 = now(); r0 = Date.now(); W = w;
+  document.querySelectorAll('iframe').forEach(f => { try { f.contentWindow.__IE_WARP_SET && f.contentWindow.__IE_WARP_SET(w); } catch (e) {} });
+  document.querySelectorAll('.speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === w))); };
+const sleep = ms => new Promise(r => setTimeout(r, ms / W));
+const rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], between = (a, b) => a + rnd() * (b - a);
+document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.w)));
+{ const q = /[?&]w=(\d+)/.exec(location.search); if (q) setSpeed(+q[1]); }   // ?w=16: a faster start, for testing
+const Q = () => '&warp=' + W + '&w0=' + W0;
+
+/* ---------- the stage ---------- */
+const clockF = $('clock'), devF = [], devBox = [];
+function fit(){ const cb = $('clockbox'); clockF.style.transform = 'scale(' + (cb.clientWidth / 1280) + ')';
+  devBox.forEach(d => { const s = d.querySelector('.scr'); d.querySelector('iframe').style.transform = 'scale(' + (s.clientWidth / 390) + ')'; }); }
+for (let i = 0; i < N; i++) {
+  const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = '<div class="scr"><iframe title="Device ' + (i + 1) + '"></iframe><div class="say"></div></div><div class="tag"><b>Device ' + (i + 1) + '</b><i></i></div>';
+  $('devs').appendChild(d); devBox.push(d); devF.push(d.querySelector('iframe'));
+  d.addEventListener('click', () => zoomOn(i));
+}
+window.addEventListener('resize', fit); fit();
+let zoomed = -1;
+function zoomOn(i){ zoomed = i; const ph = $('zoomPh'); ph.replaceChildren(); const f = devF[i]; f.style.transform = 'none'; f.style.pointerEvents = 'auto'; ph.appendChild(f); $('zoom').classList.add('on'); }
+$('zoom').addEventListener('click', e => { if (e.target !== $('zoom')) return; const f = devF[zoomed]; f.style.pointerEvents = 'none'; devBox[zoomed].querySelector('.scr').prepend(f); $('zoom').classList.remove('on'); zoomed = -1; fit(); });
+
+const T = () => { const s = Math.floor((now() - W0) / 1000); return String(Math.floor(s / 3600)).padStart(1, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function log(t){ const d = document.createElement('div'); const tm = document.createElement('time'); tm.textContent = T(); d.append(tm, t); $('log').prepend(d); }
+const status = t => { $('status').textContent = t; };
+function say(i, t){ const s = devBox[i].querySelector('.say'); s.textContent = t; s.classList.add('on'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 4000 / W); }
+
+/* ---------- helpers into the frames ---------- */
+const doc = f => { try { return f.contentDocument; } catch (e) { return null; } };
+const win = f => { try { return f.contentWindow; } catch (e) { return null; } };
+const el = (f, sel) => { const d = doc(f); return d ? d.querySelector(sel) : null; };
+const shown = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]');
+const tap = (f, sel) => { const e = el(f, sel); if (e && !e.disabled) { e.click(); return true; } return false; };
+const S = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const load = (f, src) => new Promise(r => { f.onload = () => r(); f.src = src; });
+async function until(test, ms, step){ const end = now() + ms; while (now() < end) { try { if (await test()) return true; } catch (e) {} await sleep(step || 500); } return false; }
+
+/* ---------- the bots' judgement ---------- */
+const IND = () => S().vg ? S().vg.ind : {};
+function symsOf(cards){ const s = {}; cards.forEach(c => { if (c && c.k === 'res') { s[c.r] = (s[c.r] || 0) + 1; s[c.d] = (s[c.d] || 0) + 1; } }); return s; }
+function value(ind, c, held){
+  const D = SC.INDUSTRIES[ind] || {}; if (!c) return -9;
+  if (c.k === 'str') { if (c.t === 'boom') return D.phil ? -2 : 1.5; return D.ins ? 4 : -6; }
+  if (D.phil) return -3;
+  if (D.pawn) return 1;
+  if (D.det) return 0.2;
+  const have = symsOf(held), need = D.need || {}; let v = 0;
+  for (const s of [c.r, c.d]) { if (need[s] && (have[s] || 0) < need[s]) v += 3; }
+  if (D.per && D.per[0] === c.r) v += 2.5;
+  if (D.pairs && (c.r === 'timber' || c.r === 'ore')) v += 2.5;
+  if (D.news && (c.r === 'literacy' || c.d === 'literacy')) v += 2.5;
+  if (D.wonder) { if (['medicine', 'agriculture', 'literacy', 'currency', 'weaponry'].includes(c.d) && !(have[c.d] > 0)) v += 2; v += 1; }
+  return v;
+}
+const others = (G, w) => Array.from({ length: G.n }, (_, i) => i + 1).filter(t => t !== w);
+const shipTo = (G, w) => others(G, w).filter(t => V.canShip(G, w, t));
+function cardName(c){ if (!c) return 'a card'; if (c.k === 'str') return c.t === 'boom' ? 'Boom Time' : c.t === 'fire' ? 'FIRE!' : c.t[0].toUpperCase() + c.t.slice(1); const n = SRC[c.s] || 'Source'; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n + ' card'; }
+
+/* ---------- the run ---------- */
+let seats = [], types = {}, seatDev = {}, herald = 2, running = false;
+async function va(i, op, a){ const w = win(devF[i]); if (!w || !w.IEJ) return; const h = w.IEJ.held(); w.IEJ.send({ t: 'va', seat: h.seat, dev: w.IEJ.dev, nonce: 'a' + Math.random().toString(36).slice(2), op, a: a || {} }); await sleep(900); }
+const gameState = () => S().vg;
+
+async function setup(){
+  // a fresh bench
+  Object.keys(localStorage).filter(k => /^bench-(aport|ap\d):/.test(k)).forEach(k => localStorage.removeItem(k));
+  status('Setting up the Chamber Device…'); log('The host sets up the Chamber Device: virtual play, ' + $('mode').value + ' Industries, ' + $('pace').value + ' pace.');
+  await load(clockF, '../../app/?bench=aport' + Q()); await sleep(1500);
+  const cd = doc(clockF); cd.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on'));
+  tap(clockF, '[data-play="virtual"]'); await sleep(300); tap(clockF, '[data-ind="' + $('mode').value + '"]'); await sleep(300); tap(clockF, '[data-pace="' + $('pace').value + '"]'); await sleep(300);
+  tap(clockF, '#bOpen'); await sleep(1500); cd.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on'));
+  const game = S().game; if (!game) throw new Error('the clock did not open');
+  status('Eight Industrialists scan in…');
+  for (let i = 0; i < N; i++) { await load(devF[i], '../../join/?bench=ap' + (i + 1) + Q() + '#g=' + game + '&v=1'); }
+  await sleep(2500);
+  for (let i = 0; i < N; i++) { tap(devF[i], '#bEnter'); await sleep(1200); tap(devF[i], '#bToPass'); log('Device ' + (i + 1) + ' scans in.'); await sleep(between(600, 1500)); }
+  await until(() => Object.keys(S().vjoin || {}).length >= N, 30000);
+  herald = Math.floor(rnd() * N);
+  log('The players choose their Herald: Device ' + (herald + 1) + '.'); await sleep(2000);
+  tap(clockF, '#bVAll'); await sleep(1500);
+  const u = el(clockF, '#vHqr').dataset.u; const h = new URL(u, location.href);
+  await load(devF[herald], '../../join/?bench=ap' + (herald + 1) + Q() + h.hash);
+  devBox[herald].classList.add('herald'); fit();
+  log('The Herald scans the Herald’s code.'); await sleep(4000);
+}
+
+/* the Herald: reads each message at a reading pace, then starts the year (or the Procession) */
+let reading = null, startAt = 0, lastMsgKey = null;
+function heraldTick(){
+  const f = devF[herald]; if (!doc(f)) return;
+  const m = el(f, '#hMsg');
+  if (shown(m)) {
+    const key = m.dataset.key || '';
+    if (lastMsgKey !== key) { lastMsgKey = key; const words = (el(f, '#hmBody').textContent || '').split(/\s+/).length; reading = now() + Math.min(200, Math.max(10, words / 2.6)) * 1000;
+      log('The Herald reads: ' + (el(f, '#hmTitle').textContent || 'a message') + '.'); say(herald, 'Reading aloud: ' + (el(f, '#hmTitle').textContent || '')); status('The Herald reads to the Chamber.'); }
+    if (reading && now() > reading) { reading = null; tap(f, '#hmDone'); }
+    return;
+  }
+  lastMsgKey = null;
+  if (shown(el(f, '#vxHOpen'))) { if (!startAt) startAt = now() + 3000; if (now() > startAt) { startAt = 0; tap(f, '#vxHOpen'); log('The Herald starts the Challenge.'); } return; }
+  const b = el(f, '#bHStart');
+  if (shown(b) && !b.disabled) { if (!startAt) startAt = now() + between(3000, 6000); if (now() > startAt) { startAt = 0; log('The Herald: ' + b.textContent + '.'); say(herald, b.textContent); tap(f, '#bHStart'); } }
+  else startAt = 0;
+}
+/* every Device: the fly-over, the name, the Assistant choice, the reminders */
+const alarmSeen = {};
+function devicesTick(){
+  for (let i = 0; i < N; i++) {
+    const f = devF[i]; if (!doc(f)) continue;
+    if (shown(el(f, '#bWatch'))) tap(f, '#bWatch');
+    if (shown(el(f, '#nameBox'))) tap(f, '#nmSkip');
+    if (shown(el(f, '#vxAssist'))) { const want = types[i] === 'assisted' || types[i] === 'novice'; tap(f, want ? '#vxAsOn' : '#vxAsOff'); log('Device ' + (i + 1) + (want ? ' activates the Assistant.' : ' plays without the Assistant.')); }
+    const a = el(f, '#alarm');
+    if (shown(a)) { alarmSeen[i] = alarmSeen[i] || now(); if (now() - alarmSeen[i] > 5000) { a.hidden = true; alarmSeen[i] = 0; } } else alarmSeen[i] = 0;
+  }
+}
+
+/* one Call, played by the bot of that Warehouse */
+async function playCall(seat){
+  const i = seatDev[seat], f = devF[i], type = types[i], ind = IND()[seat], D = SC.INDUSTRIES[ind] || {};
+  devBox.forEach((d, k) => d.classList.toggle('on', k === i));
+  const s0 = S(), year = s0.year, callMs = (s0.callSec || 90) * 1000, endAt = s0.endAt || (now() + callMs);
+  const deadline = Math.min(endAt - 19000, now() + callMs * USE[type]);
+  status('Year ' + year + ': Warehouse ' + seat + ' is in the Port (' + TYPE_NAME[type] + ($('secrets').checked ? ', ' + (SC.INDUSTRIES[ind] || {}).name : '') + ').');
+  log('Warehouse ' + seat + ' goes to the Port.');
+  await sleep(between(1500, 3500));
+  if (el(f, '#vxScanRow button[data-w="' + seat + '"]')) { tap(f, '#vxScanRow button[data-w="' + seat + '"]'); say(i, 'Scans the pass at Warehouse ' + seat); }
+  await sleep(6500);
+  if (shown(el(f, '#vxAsk')) || shown(el(f, '#vxAsk2'))) { tap(f, shown(el(f, '#vxAsk2')) ? '#vxAsk2' : '#vxAsk'); say(i, 'Asks the Assistant'); log('Warehouse ' + seat + ' asks the Assistant.'); await sleep(between(6000, 10000)); tap(f, '#vxAdvClose'); }
+  let G = gameState(); if (!G) return;
+  const steps = []; const held = () => (G.wh[seat] || []).concat(G.pl[seat] || []);
+  const think = () => { const left = deadline - now(), n = Math.max(1, steps.length); return Math.max(1200, Math.min(22000, left / (n + 1))); };
+  const timeOk = () => now() < endAt - 17000;
+  // Ship Through (Years One to Nine)
+  if (G.call[seat] && G.call[seat].ph === 'land' && year <= 9) {
+    for (const c of (G.land[seat] || []).slice()) {
+      const tg = shipTo(G, seat); if (!tg.length) break;
+      const v = value(ind, c, held()), smart = rnd() < SKILL[type];
+      if (c.t === 'theft') { if (rnd() < .7) { const t = pick(tg.filter(x => (G.land[x] || []).length) .concat(tg)); steps.push(['theft', { from: c.id, to: t, take: (G.land[t][0] || {}).id }, 'plays Theft on Warehouse ' + t + '’s Landside']); } continue; }
+      if (V.isFM(c) && !D.ins) { const t = type === 'saboteur' ? tg.sort((a, b) => (G.pl[b] || []).length - (G.pl[a] || []).length)[0] : pick(tg); steps.push(['ship', { id: c.id, to: t }, 'ships a Stranger Card on to Warehouse ' + t]); continue; }
+      if ((smart && v <= 0) || (!smart && rnd() < .35)) { const t = pick(tg); steps.push(['ship', { id: c.id, to: t }, 'ships ' + cardName(c) + ' on to Warehouse ' + t]); }
+    }
+    const h = G.hand[seat];
+    if (h && !(G.call[seat] || {}).ihUsed) {
+      const tg = shipTo(G, seat), v = value(ind, h, held());
+      if (h.t === 'espionage') { const t = pick(others(G, seat)); steps.push(['spy', { to: t }, 'plays Espionage on Warehouse ' + t]); }
+      else if (h.t === 'theft' && tg.length) { const t = pick(tg); steps.push(['theft', { from: 'hand', to: t, take: (G.land[t][0] || {}).id }, 'plays Theft from hand on Warehouse ' + t]); }
+      else if (V.isFM(h) && h.t !== 'fire' && !D.ins && tg.length) { const t = pick(tg); steps.push(['place', { to: t }, 'places a Stranger Card on Warehouse ' + t]); }
+      else if (h.k === 'res' && v <= 0 && rnd() < SKILL[type] && tg.length) { const t = pick(tg); steps.push(['place', { to: t }, 'ships the In-Hand card to Warehouse ' + t]); }
+    }
+    steps.push(['open', {}, 'opens the Warehouse']);
+  }
+  for (const [op, a, words] of steps.splice(0)) { if (!timeOk()) break; await sleep(think()); await va(i, op, a); say(i, words.charAt(0).toUpperCase() + words.slice(1)); log('Warehouse ' + seat + ' ' + words + '.'); }
+  if ((gameState().call[seat] || {}).ph === 'land' && year <= 9) { await va(i, 'open', {}); }
+  // inside the Warehouse: Dispatch, then the Production Line
+  G = gameState();
+  if (year <= 9) {
+    const spare = (G.wh[seat] || []).filter(c => !V.isFM(c) && value(ind, c, held().filter(x => x !== c)) <= 0).slice(0, rnd() < SKILL[type] ? 2 : 1);
+    for (const c of spare) { const t = pick(shipTo(G, seat)); if (t) steps.push(['dispatch', { id: c.id, to: t }, 'dispatches ' + cardName(c) + ' to Warehouse ' + t]); }
+  }
+  if (year >= 5) {
+    const legal = c => !V.isFM(c) || D.ins;
+    const ranked = (G.wh[seat] || []).filter(legal).map(c => [c, value(ind, c, held())]).sort((a, b) => b[1] - a[1]);
+    let n = year === 5 ? 5 : year < 10 ? 1 : 1 + ranked.filter(x => x[1] > 0).length;
+    if (D.phil && year >= 6) n = rnd() < .6 ? 0 : 1;
+    if (D.pawn) n = year === 10 ? ranked.length : rnd() < .5 ? (year === 5 ? 5 : 1) : 0;
+    if (D.ins) n = Math.max(n, (G.wh[seat] || []).filter(V.isFM).length);
+    for (const [c] of ranked.slice(0, n)) steps.push(['lay', { id: c.id }, 'lays ' + cardName(c) + ' on the Production Line']);
+  }
+  for (const [op, a, words] of steps.splice(0)) { if (!timeOk()) break; await sleep(think()); await va(i, op, a); say(i, words.charAt(0).toUpperCase() + words.slice(1)); log('Warehouse ' + seat + ' ' + words + '.'); }
+  // Year Ten: the Industrial Wonder sets its line; the Detective names the Industries
+  G = gameState();
+  if (year === 10 && D.wonder) {
+    const line = (G.pl[seat] || []).map(c => ({ c: V.cardNum(c) })); let best = null, bs = -1;
+    for (let m = 0; m < 1024; m++) { const rec = Array.from({ length: 10 }, (_, k) => (m >> k) & 1 ? 'S' : 'F'); const r = SC.scoreOne({ ind: 'wonder', line, rec, wh: { total: 0 } }, G.n); if (r.base > bs) { bs = r.base; best = rec; } if (bs >= SC.INDUSTRIES.wonder.flat) break; }
+    await sleep(think()); await va(i, 'wrec', { rec: best }); say(i, 'Sets the Wonder’s Production Line'); log('Warehouse ' + seat + ' sets its Production Line (Sources and faces).');
+  }
+  if (year === 10 && D.det) {
+    const g = {}; for (const t of others(G, seat)) g[t] = rnd() < .45 + .4 * SKILL[type] ? G.ind[t] : pick(Object.values(G.ind).filter(x => x !== 'det' && x !== G.ind[t]));
+    await sleep(think()); await va(i, 'dnames', { g }); say(i, 'Names every Industry, in private'); log('Warehouse ' + seat + ' names the Industries, in private.');
+  }
+  await sleep(Math.max(800, Math.min(6000, deadline - now())));
+  if (S().phase === 'call' && (S().order || [])[S().idx] === seat) { await va(i, 'leave', {}); say(i, 'Leaves the Port'); log('Warehouse ' + seat + ' leaves the Port.'); }
+}
+
+/* after Year Ten: the Iron Pacts, the Reveal, the Review, the Register */
+async function endgame(){
+  status('Year Ten is over. The Iron Pacts are declared in the Chamber.');
+  const G = gameState(); const inds = G.ind; const seatOf = k => +Object.keys(inds).find(w => inds[w] === k);
+  await sleep(8000);
+  for (const [a, b] of SC.BLOCKS) {
+    const wa = seatOf(a), wb = seatOf(b); if (!wa || !wb) continue;
+    const ia = seatDev[wa], ib = seatDev[wb];
+    if (rnd() > (SKILL[types[ia]] + SKILL[types[ib]]) / 2 + .1) { log('Warehouses ' + wa + ' and ' + wb + ' never find each other.'); continue; }
+    const code = 'p' + a;
+    await va(ia, 'pactOffer', { code }); say(ia, 'Offers an Iron Pact'); await sleep(2500);
+    await va(ib, 'pactJoin', { code }); say(ib, 'Scans the pact code'); await sleep(2000);
+    await va(ia, 'pactAccept', {}); await sleep(1200); await va(ib, 'pactAccept', {});
+    log('Iron Pact: Warehouses ' + wa + ' and ' + wb + ' shake hands.'); await sleep(3000);
+  }
+  // the Herald's address and the Silent Procession run from the Herald's Device (heraldTick); then the host begins the Reveal
+  // wait for the Herald's message and the second Silent Procession to be over
+  await until(() => (S().procDone || {}).reveal && !S().proc && !shown(el(devF[herald], '#hMsg')), 900000, 1500);
+  log('The second Silent Procession is over.');
+  await until(() => shown(el(clockF, '#bVReveal')) && !el(clockF, '#bVReveal').disabled, 120000, 1000);
+  await sleep(4000);
+  setSpeed(1); log('The host closes the Pacts: the Great Reveal (the Review plays at 1×).');
+  tap(clockF, '#bVReveal'); await sleep(2500);
+  const hands = el(clockF, '#vHandsB button'); if (hands && shown(hands)) { log('A tie: the Herald calls a show of hands.'); await sleep(4000); hands.click(); await sleep(2000); }
+  const tapMusic = [...doc(clockF).querySelectorAll('button,div')].find(e => /Tap to start the music/.test(e.textContent || '') && shown(e) && e.children.length === 0); if (tapMusic) tapMusic.click();
+  status('The Decade in Review, at 1×.');
+  await until(() => shown(el(clockF, '#rvHold')), 400000, 1000);
+  log('The Port holds its breath.'); await sleep(5000);
+  tap(clockF, '#bRgHere'); log('The Formal Register.'); status('The Formal Register.');
+  await until(() => shown(el(clockF, '#bClosePort')), 300000, 1000);
+  log('Farewell. The Decade is over.'); status('The Decade is over. Press Start to play another.');
+}
+
+async function run(){
+  running = true; $('start').disabled = true; $('log').replaceChildren();
+  W0 = r0 = t0 = Date.now();   // every frame of this run shares this start
+  try {
+    await setup();
+    // bot types, one per Device
+    const pool = TYPES.concat(TYPES).sort(() => rnd() - .5); for (let i = 0; i < N; i++) types[i] = pool[i];
+    const tick = setInterval(() => { try { heraldTick(); devicesTick(); } catch (e) {} }, 400);
+    status('The Herald reads the Legend and the Welcome; then every Device is given its Warehouse.');
+    const dealt = await until(() => devF.every(f => { const w = win(f); return w && w.IEJ && w.IEJ.held() && w.IEJ.held().seat; }), 1800000, 1000);
+    if (!dealt) throw new Error('the Warehouses were never dealt');
+    for (let i = 0; i < N; i++) { const s = win(devF[i]).IEJ.held().seat; seats[i] = s; seatDev[s] = i; }
+    const label = () => devBox.forEach((d, i) => { const ind = IND()[seats[i]]; d.querySelector('.tag b').textContent = 'Warehouse ' + seats[i]; d.querySelector('.tag i').textContent = $('secrets').checked ? TYPE_NAME[types[i]] + (ind ? ' · ' + (SC.INDUSTRIES[ind] || {}).name : '') : TYPE_NAME[types[i]]; });
+    $('secrets').onchange = label;
+    const played = new Set(); let lastYear = 0;
+    while (true) {
+      const s = S(); label();
+      if (s.year !== lastYear) { lastYear = s.year; if (s.year <= 10) log('— Year ' + s.year + ' —'); }
+      if (s.phase === 'settle') status('Year ' + s.year + ': the settling minute. The first Industrialist goes to the Iron Gate.');
+      if (s.phase === 'call' && s.order) { const seat = s.order[s.idx], k = s.year + ':' + seat; if (!played.has(k)) { played.add(k); await playCall(seat); } }
+      if (s.phase === 'done' || s.year > 10) break;
+      if (s.phase === 'locked' && s.year <= 10) status('Between years: the Herald prepares Year ' + s.year + '.');
+      await sleep(600);
+    }
+    await endgame(); clearInterval(tick);
+  } catch (e) { log('Stopped: ' + (e && e.message || e)); status('Something went wrong. Reload the page and start again.'); console.error(e); }
+  $('start').disabled = false; running = false;
+}
+$('start').addEventListener('click', () => { if (!running) run(); });
+window.__arena = { S, types: () => types, seats: () => seats };
+})();
+</script>
+</body></html>
