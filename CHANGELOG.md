@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.72 · Devices 0.91 · 19 Dec 2026: no Assistant in an Advanced Decade
+
+- The designer's ruling: the Assistant is offered only in Basic and Balanced Decades. In an Advanced Decade the Devices skip the choice (recorded as No Assistance) and the clock refuses it; the virtual Start Here and Shape of the Decade say so, and the clock's setup note reads "No Assistant".
+- In Basic and Balanced Decades the Assistant again tells a player which Industry their Iron Pact is with and whether it is in play (new players do not know how the deal works).
+
 ## Year Clock 3.71 · Devices 0.90 · 19 Dec 2026: one term, the Iron Pact
 
 - The designer's ruling: alliances, partners and pairs are all called **the Iron Pact** (or Iron Pacts) everywhere. "No Trade Block" in The Industries is now "No Iron Pact". The Trade Blocks keep their name as the six pairings an Iron Pact may be made from.

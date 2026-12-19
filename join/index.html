@@ -382,7 +382,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   <g id="gearShape"><path id="gp" fill="url(#gb)" stroke="#2a1606" stroke-width="1.5"/><circle r="12" fill="#2a1606"/><circle r="7" fill="url(#gb)"/></g>
 </defs></svg>
 
-<script src="codex-reader.js?v=9a88fee875"></script>
+<script src="codex-reader.js?v=19c9d4c629"></script>
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/jsQR.js"></script>
@@ -437,7 +437,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.90';
+const REV = '0.91';
 const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -1475,6 +1475,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=19"></script>
+<script src="virtual.js?v=20"></script>
 </body>
 </html>

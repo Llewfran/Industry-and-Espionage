@@ -914,6 +914,7 @@ $('vxAdvClose').addEventListener('click', () => { $('vxAdvice').classList.remove
 /* after the fly-over and the name: one choice, once */
 function askAssist(){
   if (!J.vjoin || !seat() || store.get(gk('ie-vassist')) || $('vxAssist').classList.contains('on')) return;
+  if ((ST() || {}).noassist) { store.set(gk('ie-vassist'), 'off'); return; }   // an Advanced game offers no Assistant (designer, 19 Dec 2026)
   const nb = document.getElementById('nameBox'), w = document.getElementById('sWatch');
   if (!w || !w.classList.contains('on') || (nb && !nb.hidden)) return;
   root.classList.add('on'); on = true; $('vxAssist').classList.add('on');

@@ -731,12 +731,12 @@ body.dial-gauge .steam{display:block}
 <script src="../shared/sfx.js?v=1"></script>
 <script src="../shared/vgame.js?v=5"></script>
 <script src="../shared/score.js?v=20261219d"></script>
-<script src="../shared/assistant.js?v=5"></script>
+<script src="../shared/assistant.js?v=6"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.71';
+const REV = '3.72';
 const REV_DATE = '19 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1015,7 +1015,7 @@ function renderInds(){
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; Devices join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Every Industry but the four Advanced: the ten Standard, with International Trade and the Industrial Wonder at 7 or more Initiates'
     : mode === 'balanced' ? 'Advanced Industries included. A fair Decade for most tables'
-    : 'Advanced Industries included. An unpredictable Decade, for seasoned Industrialists';
+    : 'Advanced Industries included. An unpredictable Decade, for seasoned Industrialists' + (S.play === 'virtual' ? '. No Assistant' : '');
   if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'balanced'; return renderInds(); } return drawInds(); }
   const d = $('indDeal');
   if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
@@ -1143,7 +1143,7 @@ function vDeal(m){
 function vAssist(m){
   const st = S.seats[+m.seat]; if (!st || st.dev !== m.dev) return;
   S.vassist = S.vassist || {};
-  if (!(String(m.seat) in S.vassist)) { S.vassist[m.seat] = !!m.on; save(); render(); }
+  if (!(String(m.seat) in S.vassist)) { S.vassist[m.seat] = !!m.on && (S.indMode || 'balanced') !== 'advanced'; save(); render(); }   // no Assistant in an Advanced game (designer, 19 Dec 2026)
   LINK.send({ t: 'vassist-r', dev: m.dev, nonce: m.nonce, ok: true, on: !!S.vassist[m.seat] });
 }
 
@@ -1926,7 +1926,7 @@ let lastSig = '', stateT = null, lastHello = 0, helloLate = null;
 function stateMsg(){
   const pausedRun = S.phase === 'paused', ph = pausedRun ? (S.pausedFrom || 'call') : S.phase;
   const left = pausedRun ? S.left : Math.max(0, (S.endAt - Date.now())/1000);
-  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), conf: S.confOn !== false, vjoined: vJoined(), vopen: !!S.vdeal, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec, settleNow: settleFor(S.year), redo: redoOK() ? S.undoYear.seat : 0,
+  return { t: 'state', play: S.vg ? 'virtual' : (S.play || 'physical'), noassist: (S.indMode || 'balanced') === 'advanced', conf: S.confOn !== false, vjoined: vJoined(), vopen: !!S.vdeal, year: S.year, phase: ph, paused: pausedRun, order: S.order, idx: S.idx, players: S.players, callSec: S.callSec, settleNow: settleFor(S.year), redo: redoOK() ? S.undoYear.seat : 0,
            joined: Object.keys(S.seats || {}).length, settleSec: S.settleSec, aids: !!S.aids,
            hdev: heraldDev(), procLeft: S.proc ? Math.max(0, Math.round((S.proc.end - Date.now()) / 100) / 10) : 0, procKey: S.proc ? S.proc.key : null, procDone: S.procDone || {},
            inPort: ph === 'call' ? S.order[S.idx] || 0 : 0, left: (ph === 'call' || ph === 'settle') ? Math.round(left*10)/10 : 0 };
