@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.66 · Devices 0.85 · 19 Dec 2026: the Philanthropist and the Detective at 11 to 15
+
+- The Philanthropist's target at 11 to 15 Initiates (virtual play): 30, 32, 34, 35, 36 (designer). The Detective's points per right name stay 3, 3, 3, 2, 2 (set, no longer worked out from the target). The virtual Industries page shows both.
+- Basic games confirmed: up to 10 Initiates, Industries drawn at random, no pairs.
+
 ## Year Clock 3.65 · Devices 0.84 · 19 Dec 2026: the Iron Pairs, the mimic Pawnbroker, Espionage into a Warehouse, new scoring, up to 15 in virtual play
 
 The designer's balance changes after the virtual-play balance tests of 19 Dec (Tests 4 to 6).

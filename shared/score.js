@@ -38,12 +38,13 @@ const TIER = { trade: 'number', wonder: 'number', phil: 'advanced', insurance: '
 const tierOf = k => TIER[k] || 'standard';
 const ADV_LIMIT = p => p <= 6 ? 1 : p === 7 ? 1 : p % 2 ? 3 : 2;   // 19 Dec 2026: 1 at 6–7, then 3 at an odd count, 2 at an even
 /* the Philanthropist's target by table size (canon v1.9) */
-const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28, 11: 29, 12: 30, 13: 31, 14: 32, 15: 33 };   // 11 to 15: virtual only
-const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 33);
+const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28, 11: 30, 12: 32, 13: 34, 14: 35, 15: 36 };   // 11 to 15: virtual only
+const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 36);
 /* at 6 players or fewer International Trade and the Industrial Wonder stay in the box (canon v1.9) */
 const inPlay = p => Object.keys(INDUSTRIES).filter(k => !(p <= 6 && tierOf(k) === 'number'));
 /* the Detective: each correct name is worth the Philanthropist's target shared over the other Warehouses, rounded; each wrong one costs 1 */
-const DET_PTS = p => Math.round(PHIL_TARGET(p) / Math.max(1, p - 1));
+const DET_11 = { 11: 3, 12: 3, 13: 3, 14: 2, 15: 2 };   // 11 to 15 (virtual only): set by the designer, 19 Dec 2026
+const DET_PTS = p => DET_11[p] || Math.round(PHIL_TARGET(p) / Math.max(1, p - 1));
 const BLOCKS = [['trade', 'wonder'], ['retail', 'fashion'], ['hotels', 'cruise'], ['property', 'news'], ['politics', 'weapons'], ['oil', 'banking']];
 const validPair = (a, b) => BLOCKS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
 const face = c => { const [r, d] = CARDS[c].split('-'); return { kind: 'face', r, d, land: LAND_OF[r], c }; };

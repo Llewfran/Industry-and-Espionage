@@ -19,9 +19,9 @@ ix = sub(ix, 'Advanced Industries: one with 6 or 7 Industrialists, two with 8 or
          'Advanced Industries, dealt by the app: one with 6 or 7 Industrialists, then three at an odd count (9, 11, 13, 15) and two at an even one (8, 10, 12, 14). Virtual play takes up to 15.')
 # the table, to 15 Industrialists (virtual only)
 import importlib
-for p_, ph, dt in [(11, 29, 3), (12, 30, 3), (13, 31, 3), (14, 32, 2), (15, 33, 2)]:
+for p_, ph, dt in [(11, 30, 3), (12, 32, 3), (13, 34, 3), (14, 35, 2), (15, 36, 2)]:
     ix = sub(ix, '<th data-p="%d">%d</th></tr>' % (p_ - 1, p_ - 1), '<th data-p="%d">%d</th><th data-p="%d">%d</th></tr>' % (p_ - 1, p_ - 1, p_, p_))
-for row, vals in [('Philanthropist', [29, 30, 31, 32, 33]), ('Detective Agency', [3, 3, 3, 2, 2])]:
+for row, vals in [('Philanthropist', [30, 32, 34, 35, 36]), ('Detective Agency', [3, 3, 3, 2, 2])]:
     i = ix.index('<td><img alt="%s"' % row); j = ix.index('</tr>', i)
     ix = ix[:j] + ''.join('<td data-p="%d">%d</td>' % (11 + k, v) for k, v in enumerate(vals)) + ix[j:]
 ix = sub(ix, ', after receiving its In-Hand card, it records privately with the Chairman whether each of positions 1 to 10 in its Production Line counts as its Source or its face',
