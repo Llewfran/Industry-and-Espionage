@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.73 · 19 Dec 2026: the Assistant never names the Iron Pact's Industry
+
+- The Assistant (Basic and Balanced only) now says only whether your Iron Pact is in play: if so, look for it, hint and never tell, keep your Industry secret and don't share too much; if not, don't bother looking, keep your Industry secret and keep your handshake. It never names the Industry.
+
 ## Year Clock 3.72 · Devices 0.91 · 19 Dec 2026: no Assistant in an Advanced Decade
 
 - The designer's ruling: the Assistant is offered only in Basic and Balanced Decades. In an Advanced Decade the Devices skip the choice (recorded as No Assistance) and the clock refuses it; the virtual Start Here and Shape of the Decade say so, and the clock's setup note reads "No Assistant".

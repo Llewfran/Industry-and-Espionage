@@ -1,7 +1,7 @@
 /* Industry & Espionage — the Assistant (virtual play only, designer 15 Dec 2026).
    A player who chose "Activate Assistant" may ask for guidance at any time. The Port clock knows every card, so it can
    advise: what you still need, where it may be found, what you must not miss, when your Production Line begins, and
-   which Industry your Iron Pact is with and whether it is in play (offered only in Basic and Balanced games). It never names another Warehouse or another player's cards.
+   whether your Iron Pact is in play, never which Industry (offered only in Basic and Balanced games). It never names another Warehouse or another player's cards.
    advise(G, w, S) — G: the virtual game (shared/vgame.js), w: the Warehouse, S: window.IEScore (shared/score.js).
    Returns [{ k: 'urgent' | 'warn' | 'good' | 'tip' | 'info', t: text }], most pressing first. */
 (function (root) {
@@ -93,8 +93,8 @@ function advise(G, w, S){
   const blk = (S.BLOCKS || []).find(b => b.includes(ind));
   if (blk && y <= 10) { const partner = blk[0] === ind ? blk[1] : blk[0];
     const inPlay = Object.keys(G.ind).some(x => +x !== w && G.ind[x] === partner);   // the Assistant is offered only in Basic and Balanced games (19 Dec 2026)
-    say(inPlay ? 'good' : 'info', inPlay ? 'Your Iron Pact is with [[i:' + partner + ']], and it is in play, somewhere in the Chamber. Hint for it discreetly; never tell.'
-      : 'Your Iron Pact would be with [[i:' + partner + ']], but it is not in play. You stand alone: keep your handshake.'); }
+    say(inPlay ? 'good' : 'info', inPlay ? 'Your Iron Pact is in play, somewhere in the Chamber. Look for it, but hint, never tell: keep your Industry secret and do not share too much.'
+      : 'Your Iron Pact is not in play. Do not bother looking: keep your Industry secret, share little, and keep your handshake.'); }   // 19 Dec 2026: never names the Industry
 
   /* 3 · your In-Hand card and your Warehouse */
   if (hand && y <= 9) {
