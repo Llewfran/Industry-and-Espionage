@@ -16,6 +16,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+
+## Devices 0.83 · 19 Dec 2026: showing the In-Hand card, and the sleeve
+
+- **Physical play:** each player is handed a **card sleeve** with their Order Pass, for the In-Hand card they carry. They may show any part of the card (its Source, its Resource or its Development), all of it, or none, to anyone or to no one. What they show is always true; what they say about it need not be. Updated on Start Here, In the Chamber · In the Port, the Code's Welcome page, and the Chairman's device (setup checklist and conduct ruling). Virtual play already worked this way (choose the parts, hold SHOW).
+
 ## 3.64 · 16 Dec 2026: Basic is every Industry but the Advanced
 
 - **Basic** now deals from the ten Standard Industries (Newspapers and Weapons Manufacture included), with International Trade and the Industrial Wonder at 7 or more Initiates: every Industry but the four Advanced. It is open to 6 to 10 Initiates. **Advanced** is Basic with the Advanced Industries added (1 at 6, 2 at 7–8, 3 at 9–10).
