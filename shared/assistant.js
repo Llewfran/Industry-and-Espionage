@@ -1,7 +1,7 @@
 /* Industry & Espionage — the Assistant (virtual play only, designer 15 Dec 2026).
    A player who chose "Activate Assistant" may ask for guidance at any time. The Port clock knows every card, so it can
-   advise: what you still need, where it may be found, what you must not miss, when your Production Line begins, whether
-   your Trade Block partner is in play. It never names another Warehouse or another player's cards.
+   advise: what you still need, where it may be found, what you must not miss, when your Production Line begins, and
+   which Industry your Iron Pact would be with. It never names another Warehouse or another player's cards.
    advise(G, w, S) — G: the virtual game (shared/vgame.js), w: the Warehouse, S: window.IEScore (shared/score.js).
    Returns [{ k: 'urgent' | 'warn' | 'good' | 'tip' | 'info', t: text }], most pressing first. */
 (function (root) {
@@ -89,11 +89,10 @@ function advise(G, w, S){
     say('tip', me + ' = the legal cards in your Production Line, less 5: ' + inL + ' there, ' + n + ' held in all. Hoard, lay what you like, and lay the rest in Year Ten: nothing left in your Warehouse scores. Keep [[f:war]][[f:depression]][[f:theft]] away.'); }
   if (I.det) say('tip', me + ': watch who goes to the Port and what they ask for. Note a guess for every Warehouse: you name them all at Year Ten.');
 
-  /* 2 · your Trade Block partner */
+  /* 2 · your Iron Pact */
   const blk = (S.BLOCKS || []).find(b => b.includes(ind));
-  if (blk && y <= 10) { const partner = blk[0] === ind ? blk[1] : blk[0], inPlay = Object.keys(G.ind).some(x => +x !== w && G.ind[x] === partner);
-    say(inPlay ? 'good' : 'info', inPlay ? 'Your Trade Block partner [[i:' + partner + ']] is in play, somewhere in the Chamber. Enquire discreetly: hint, never tell.'
-      : 'Your Trade Block partner [[i:' + partner + ']] is not in play. You stand alone: keep your handshake.'); }
+  if (blk && y <= 10) { const partner = blk[0] === ind ? blk[1] : blk[0];
+    say('info', 'Your Iron Pact would be with [[i:' + partner + ']]. It may or may not be in the Chamber: enquire discreetly, hint, never tell.'); }   // 19 Dec 2026: never says whether it is in play (the deal is never explained)
 
   /* 3 · your In-Hand card and your Warehouse */
   if (hand && y <= 9) {
@@ -119,7 +118,7 @@ function advise(G, w, S){
   else if (y === 5) say('warn', 'This year lay five: Essentials first, [[f:boom]] after your best card. If time runs out, the Port lays for you.');
   else if (y >= 6 && y <= 8) say('tip', 'Lay one card each year. Watch the Production Lines on the Chamber screen.');
   else if (y === 9) say('warn', 'Year Nine: the last year the conveyors run. Ship, trade and settle your deals now.');
-  else if (y === 10) say('warn', 'Year Ten: no shipping. Lay your Year Ten card and every scoring card you hold.' + (blk ? ' Then find your Iron Pact partner.' : ''));
+  else if (y === 10) say('warn', 'Year Ten: no shipping. Lay your Year Ten card and every scoring card you hold.' + (blk ? ' Then find your Iron Pact.' : ''));
   else if (y > 10 && blk) say('tip', 'Make your Iron Pact now, on your Devices. One handshake only.');
   const rank = { urgent: 0, warn: 1, good: 2, tip: 3, info: 4 };
   return out.sort((a, b) => rank[a.k] - rank[b.k]);

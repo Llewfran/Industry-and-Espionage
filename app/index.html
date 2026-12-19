@@ -570,7 +570,7 @@ body.dial-gauge .steam{display:block}
   <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN code) for the farewell, or a new Decade.</p>
   <div id="vEnd" hidden style="margin-top:2vh;text-align:center">
     <p style="font:italic 18px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 6px" id="vEndPacts"></p>
-    <p style="font:italic 16px 'Crimson Text',serif;color:#cdb37e;margin:0 0 12px">Iron Pacts: one Device taps <b>Offer an Iron Pact</b>, the partner taps <b>Scan a pact code</b>, both accept. One handshake each, and it binds.</p>
+    <p style="font:italic 16px 'Crimson Text',serif;color:#cdb37e;margin:0 0 12px">Iron Pacts: one Device taps <b>Offer an Iron Pact</b>, the other taps <b>Scan a pact code</b>, both accept. One handshake each, and it binds.</p>
     <button class="brass" id="bVReveal">Close the Pacts · begin the Great Reveal</button>
     <div id="vHands" hidden style="margin-top:2vh"><p style="font:italic 17px 'Crimson Text',serif;color:#e8d6ae;margin:0 0 8px">A tie for the Brass Torch. Herald: call a show of hands by the other Industrialists, then choose:</p><div id="vHandsB" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div></div>
   </div>
@@ -731,12 +731,12 @@ body.dial-gauge .steam{display:block}
 <script src="../shared/sfx.js?v=1"></script>
 <script src="../shared/vgame.js?v=5"></script>
 <script src="../shared/score.js?v=20261219d"></script>
-<script src="../shared/assistant.js?v=4"></script>
+<script src="../shared/assistant.js?v=5"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.70';
+const REV = '3.71';
 const REV_DATE = '19 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';

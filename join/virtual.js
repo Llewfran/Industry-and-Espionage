@@ -814,7 +814,7 @@ $('vxPactOffer').addEventListener('click', () => { J.wake(); const c = Math.rand
 $('vxPactScan').addEventListener('click', () => {
   J.wake(); camMode = 'pact'; $('vxScanBad').hidden = true; $('vxScanKeys').hidden = true; $('vxTypeBox').hidden = false;
   $('vxScanKick').textContent = 'The Iron Pact'; $('vxScanT').textContent = 'Scan the pact code'; $('vxCam').textContent = 'Scan the pact code';
-  $('vxScanSub').textContent = 'Your partner shows the pact code on their Device. One handshake each, and it binds.';
+  $('vxScanSub').textContent = 'The other Industrialist of your Iron Pact shows the pact code on their Device. One handshake each, and it binds.';
   show('vxScan'); startCam();
 });
 function renderPact(){
@@ -823,14 +823,14 @@ function renderPact(){
   if (p.role === 'a' && !p.joined) {
     b.innerHTML = `<div class="vx-kick">The Iron Pact</div><div class="vx-t" style="text-align:center">Offer your hand</div>
       <div id="vxPcQ" style="background:#f3e3bd;border-radius:8px;padding:8px;width:min(70vw,260px)"></div>
-      <p class="vx-sub" style="text-align:center;max-width:340px">Your partner taps <b>Scan a pact code</b> and scans this. You both accept. One handshake each, and it binds: if either of you scores nothing, so do both.</p>
+      <p class="vx-sub" style="text-align:center;max-width:340px">The other Industrialist taps <b>Scan a pact code</b> and scans this. You both accept. One handshake each, and it binds: if either of you scores nothing, so do both.</p>
       <button class="vx-btn ghost" id="vxPcX" style="max-width:340px">Cancel</button>`;
     $('vxPcQ').innerHTML = J.qr('IE-PACT:' + p.code) + `<div style="text-align:center;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#2a1606;margin-top:4px">${esc(p.code)}</div>`; const sv = $('vxPcQ').querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; }
     $('vxPcX').onclick = () => act('pactCancel', {}, () => { renderPact.done = true; b.classList.remove('on'); hideAll(); });
   } else {
     b.innerHTML = `<div class="vx-kick">The Iron Pact</div><div class="vx-t" style="text-align:center">Shake hands</div>
       <p class="vx-sub" style="text-align:center;max-width:340px">You and the Industrialist beside you bind your fortunes: both receive your combined score, or both score nothing. Only the Trade Blocks count; any other pair is ignored and each scores alone.</p>
-      <p class="vx-hint" style="text-align:center">${p.ok ? 'You have accepted. Waiting for your partner…' : p.theyOk ? 'Your partner has accepted.' : 'Both Devices must accept.'}</p>
+      <p class="vx-hint" style="text-align:center">${p.ok ? 'You have accepted. Waiting for the other Industrialist…' : p.theyOk ? 'The other Industrialist has accepted.' : 'Both Devices must accept.'}</p>
       <button class="vx-btn" id="vxPcOk" style="max-width:340px" ${p.ok ? 'disabled' : ''}>Accept the Iron Pact</button><button class="vx-btn ghost" id="vxPcNo" style="max-width:340px">Refuse</button>`;
     $('vxPcOk').onclick = () => act('pactAccept', {}, r => { if (r.done) { renderPact.done = true; toast('Your Iron Pact is made. It binds you both.'); } });
     $('vxPcNo').onclick = () => act('pactRefuse', {}, () => { renderPact.done = true; b.classList.remove('on'); hideAll(); toast('No pact.'); });

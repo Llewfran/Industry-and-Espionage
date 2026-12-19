@@ -27,7 +27,7 @@ window.HERALD_TEXT = {
   2: { title: 'Of Honour and Deceit', html: `
 <p><i>A year has passed, and Brasshaven has learned your faces but not your fate.</i></p>
 <p>Remember that a word in the Chamber costs nothing and is worth exactly that. An Industrialist need not remain truthful, but a found lie may derail your best plans.</p>
-<p>Look to <b>The Trade Blocks</b>: somewhere in this room an Alliance could be found. Somewhere, too, is your rival.</p>` },
+<p>Look to <b>The Trade Blocks</b>: somewhere in this Chamber an Iron Pact could be found. Somewhere, too, is your rival.</p>` },
   3: { title: 'The Warning', html: `
 <p><i>The foundations are being poured.</i></p>
 <p>In two years the Production Lines begin. What you hold then is what you will build with. Look again at your <b>Essentials</b> in The Industries: an Industry missing even one will fall and fail.</p>` },
@@ -47,7 +47,7 @@ window.HERALD_TEXT = {
 <p>Fortunes are made in the middle of the Decade, but so are mistakes. Guide your Industry through this time and honour your family.</p>` },
   8: { title: 'Year Eight', html: `
 <p><i>The end is in sight.</i></p>
-<p>Next year the conveyors run for the last time. Find your Alliance, or keep your fortune for yourself.</p>` },
+<p>Next year the conveyors run for the last time. Find your Iron Pact, or keep your fortune for yourself.</p>` },
   9: { title: 'The Last Year of the Conveyors', html: `
 <p><i>Hear this, for it will not be said again.</i></p>
 <p><b>Year Nine is the last year the conveyors run.</b> Ship, trade and make your deals now. After this year, nothing moves.</p>` },
@@ -87,7 +87,7 @@ window.HERALD_TEXT_V = {
 <p><i>A year has passed, and Brasshaven has learned your faces, but not your fate.</i></p>
 <p>No one wears a number and each of you knows only your own. Watch who leaves for the Port, and when. The order of the Calls tells its own story.</p>
 <p>Remember that a word in the Chamber costs nothing and is worth exactly that. An Industrialist need not remain truthful, but a found lie may derail your best plans.</p>
-<p>Look to <b>The Trade Blocks</b>: somewhere in this room an Alliance could be found. Somewhere, too, is your rival.</p>` },
+<p>Look to <b>The Trade Blocks</b>: somewhere in this Chamber an Iron Pact could be found. Somewhere, too, is your rival.</p>` },
   6: { title: 'The Silent Procession', proc: true, html: `
 <p><i>Before Year Six, the Port shows its Production Lines to all.</i></p>
 <p>Gather round the Port clock. For one minute, in silence, every Production Line is shown there, by its Sources, with its Warehouse number. Notes may be taken, but nothing is photographed. The lines, from now on, will be seen by all as they grow each year.</p>
@@ -103,7 +103,7 @@ window.HERALD_TEXT_V = {
 <p>Then the Iron Pacts, the count, and the Great Reveal.</p>` },
   reveal: { title: 'The Great Reveal', proc: true, html: `
 <p><i>The Decade is over.</i></p>
-<p>With a handshake, Iron Pacts are declared here, in the Chamber. <b>A handshake is not enough to bind the Iron Pacts.</b> Your Devices must be updated and record the partnership as it’s declared here, in the Chamber.</p>
+<p>With a handshake, Iron Pacts are declared here, in the Chamber. <b>A handshake is not enough to bind the Iron Pacts.</b> Your Devices must be updated and record the Iron Pact as it’s declared here, in the Chamber.</p>
 <p>Then gather round once more, in silence, for one minute, and look at every Production Line. Look, and remember. Can you gauge the victor? Can you snigger at the lost? Can you see your own defeat?</p>
 <p>When everyone is ready, I will start the Procession. When it ends, the Port counts every line, and we come to the Brass Torch.</p>` }
 };

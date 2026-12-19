@@ -17,6 +17,12 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.71 · Devices 0.90 · 19 Dec 2026: one term, the Iron Pact
+
+- The designer's ruling: alliances, partners and pairs are all called **the Iron Pact** (or Iron Pacts) everywhere. "No Trade Block" in The Industries is now "No Iron Pact". The Trade Blocks keep their name as the six pairings an Iron Pact may be made from.
+- Reworded: The Trade Blocks (physical and virtual), Start Here, The Shape of the Decade, the Year Ten and Proclamation II pages, The Industries, the Herald's messages for Years Two and Eight and the Great Reveal, the Iron Pact screens on the Devices and the Chamber Device, the Chairman's rulings, the Player Aids and the Chairman's Story.
+- The Assistant no longer says whether an Iron Pact is in play, only which Industry it would be with (the deal is never explained).
+
 ## Year Clock 3.70 · Devices 0.89 · 19 Dec 2026: three games, Basic, Balanced and Advanced
 
 - The designer's ruling after the 15,000-game study (19 Dec): **Basic** deals no Advanced Industries, at random, up to 10 Initiates (unchanged). **Balanced** (now the default) is the deal of 3.65: the Advanced Industries by table size and, from 7, the other Warehouses filled with whole Trade Blocks. **Advanced** shuffles every Industry available for the table together.
