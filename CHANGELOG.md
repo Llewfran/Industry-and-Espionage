@@ -17,6 +17,12 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.70 · Devices 0.89 · 19 Dec 2026: three games, Basic, Balanced and Advanced
+
+- The designer's ruling after the 15,000-game study (19 Dec): **Basic** deals no Advanced Industries, at random, up to 10 Initiates (unchanged). **Balanced** (now the default) is the deal of 3.65: the Advanced Industries by table size and, from 7, the other Warehouses filled with whole Trade Blocks. **Advanced** shuffles every Industry available for the table together.
+- The logic is never shown to players: the clock's notes, The Industries, The Trade Blocks and the Player Aids no longer describe how the Industries are chosen. The Chairman's app and the Chairman's Story say how to deal without the Chamber Device, and that the players are never told.
+- The Chairman's app no longer warns about the number of Advanced Industries recorded (an Advanced game may hold any number).
+
 ## Year Clock 3.69 · Devices 0.88 · 19 Dec 2026: the ten-Essential Industries rescored
 
 - The designer's ruling after Test 8 (1,000 games each at 8, 10 and 15 players): the Industries with ten Essentials now score as much as a successful Basic Industry, or more. **Industrial Wonder 50** (was 25), **International Trade 38** (was 20), **Weapons Manufacture 30** (was 20); still all or nothing, no Essentials bonus.

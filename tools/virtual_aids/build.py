@@ -15,8 +15,7 @@ tb = sub(tb, 'Industry &amp; Espionage · Player Aids</div>', 'Industry &amp; Es
 (OUT / 'v_tb.html').write_text(tb)
 ix = phys(25)   # (the physical page already carries the swap's showing rule of 15 Dec)
 ix = ix.replace('An Advanced Industry: the Chairman’s choice', 'An Advanced Industry')
-ix = sub(ix, 'Advanced Industries: one with 6 or 7 Industrialists, two with 8 or 10, three with 9.',
-         'Advanced Industries, dealt by the app: one with 6 or 7 Industrialists, then three at an odd count (9, 11, 13, 15) and two at an even one (8, 10, 12, 14). Virtual play takes up to 15.')
+ix = sub(ix, 'Any Advanced Industry may be in play; the Herald never says which.', 'Any Advanced Industry may be in play; the Herald never says which. Virtual play takes up to 15.')
 # the table, to 15 Industrialists (virtual only)
 import importlib
 for p_, ph, dt in [(11, 30, 3), (12, 32, 3), (13, 34, 3), (14, 35, 2), (15, 40, 2)]:

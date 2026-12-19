@@ -730,13 +730,13 @@ body.dial-gauge .steam{display:block}
 <script src="../shared/awake.js"></script>
 <script src="../shared/sfx.js?v=1"></script>
 <script src="../shared/vgame.js?v=5"></script>
-<script src="../shared/score.js?v=20261219c"></script>
+<script src="../shared/score.js?v=20261219d"></script>
 <script src="../shared/assistant.js?v=4"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.69';
+const REV = '3.70';
 const REV_DATE = '19 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -973,8 +973,9 @@ const VREVEAL = 15;
 const settleFor = y => S.settleAdj && S.settleAdj.y === y ? S.settleAdj.sec : S.settleSec > 0 ? S.settleSec + (y === 1 ? 60 : 0) : 0;   // settleAdj: set by the Herald before the year
 /* ---------- Gameplay and Industries (Game Setup) ----------
    Physical: the printed cards. Virtual: the app deals everything (being built; placeholder for now).
-   Basic: the Industries with short Essentials that score from one Resource. Balanced: being playtested.
-   Advanced: every Industry, with Advanced ones by table size (1 at 4–6, 2 at 7–8, 3 at 9–10).
+   Basic: no Advanced Industries, at random. Balanced (19 Dec 2026): the Advanced Industries by table size (1 at 6–7, then 3 at an odd
+   count and 2 at an even) and, from 7, every other seat filled with both Industries of a Trade Block. Advanced (19 Dec 2026): every
+   Industry available for the table, shuffled together. The logic is never shown to players (designer).
    For physical play the clock draws tonight's Industry cards; whoever sets up shuffles them face down and deals one per Warehouse. */
 const IND = {
   banking: ['Banking', 'banking'], cruise: ['Cruise Lines', 'cruise'], retail: ['Food Retail', 'retail'], hotels: ['Hotels', 'hotels'],
@@ -992,28 +993,30 @@ const VMAX = 15;   // 11 to 15 Initiates: virtual play only
 const PAIRS = [['trade', 'wonder'], ['retail', 'fashion'], ['hotels', 'cruise'], ['property', 'news'], ['politics', 'weapons'], ['oil', 'banking']];   // the Trade Blocks
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function drawInds(){
-  const n = S.players, mode = S.indMode || 'advanced';
+  const n = S.players, mode = S.indMode || 'balanced';
   let pick;
   if (mode === 'basic') pick = shuffle(BASIC.concat(n >= 7 ? SEVEN : [])).slice(0, n);
   else {
     const base = STANDARD.concat(n >= 7 ? SEVEN : []);
-    const adv = mode === 'advanced' ? shuffle(ADV).slice(0, advCount(n)) : [];
-    /* the Iron Pairs (19 Dec 2026): with 7 or more Initiates every other Industry comes with its Trade Block partner */
-    if (mode === 'advanced' && n >= 7) pick = adv.concat(shuffle(PAIRS).slice(0, (n - adv.length) / 2).flat());
-    else pick = adv.concat(shuffle(base).slice(0, n - adv.length));
+    if (mode === 'advanced') pick = shuffle(base.concat(ADV)).slice(0, n);
+    else {
+      const adv = shuffle(ADV).slice(0, advCount(n));
+      if (n >= 7) pick = adv.concat(shuffle(PAIRS).slice(0, (n - adv.length) / 2).flat());
+      else pick = adv.concat(shuffle(base).slice(0, n - adv.length));
+    }
   }
   S.inds = shuffle(pick); S.indsFor = mode + ':' + n; save(); renderInds();
 }
 function renderInds(){
-  const n = S.players, mode = S.indMode || 'advanced';
+  const n = S.players, mode = S.indMode || 'balanced';
   document.querySelectorAll('[data-play]').forEach(b => b.classList.toggle('on', b.dataset.play === (S.play || 'physical')));
   document.querySelectorAll('[data-ind]').forEach(b => { b.classList.toggle('on', b.dataset.ind === mode); b.disabled = b.dataset.ind === 'basic' && n > BASIC_MAX; });
   renderConf();
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; Devices join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Every Industry but the four Advanced: the ten Standard, with International Trade and the Industrial Wonder at 7 or more Initiates'
-    : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
-    : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates' + (n >= 7 ? ' and ' + (n - advCount(n)) / 2 + ' Trade Blocks, both partners always in play' : '') + ' (1 Advanced at 6 or 7, then 3 at an odd count and 2 at an even)';
-  if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
+    : mode === 'balanced' ? 'Advanced Industries included. A fair Decade for most tables'
+    : 'Advanced Industries included. An unpredictable Decade, for seasoned Industrialists';
+  if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'balanced'; return renderInds(); } return drawInds(); }
   const d = $('indDeal');
   if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
   d.innerHTML = '<p class="how">Tonight’s Industry cards: shuffle these ' + n + ' face down and deal one into each Warehouse. Return the rest to the box unseen.</p>'
@@ -1131,7 +1134,7 @@ function vDeal(m){
   const devs = Object.keys(S.vjoin || {});
   if (devs.length < 6) return reply(false, 'few');
   S.players = Math.min(VMAX, devs.length);
-  if ((S.indMode || 'advanced') === 'basic' && S.players > BASIC_MAX) S.indMode = 'balanced';   // Basic is for 6 to 8
+  if ((S.indMode || 'balanced') === 'basic' && S.players > BASIC_MAX) S.indMode = 'balanced';   // Basic is for 6 to 8
   drawInds(); S.callSec = presetCall(1);
   const seats = shuffle(Array.from({ length: S.players }, (_, i) => i + 1));
   S.vdeal = {}; devs.slice(0, S.players).forEach((d, i) => S.vdeal[d] = seats[i]);

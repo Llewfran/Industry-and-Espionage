@@ -33,7 +33,7 @@ const INDUSTRIES = {
   det:       { name: 'Detective Agency', img: 'i_det', det: true }             // v1.11: names every Industry at its Year Ten Call
 };
 /* the tiers (v1.11): Standard always; International Trade and the Industrial Wonder only at 7 or more players;
-   the Advanced Industries: 1 at 6–7, then 3 at an odd count and 2 at an even (the Iron Pairs, 19 Dec 2026) */
+   the number of Advanced Industries is set by the clock's deal (Basic, Balanced or Advanced) */
 const TIER = { trade: 'number', wonder: 'number', phil: 'advanced', insurance: 'advanced', pawn: 'advanced', det: 'advanced' };
 const tierOf = k => TIER[k] || 'standard';
 const ADV_LIMIT = p => p <= 6 ? 1 : p === 7 ? 1 : p % 2 ? 3 : 2;   // 19 Dec 2026: 1 at 6–7, then 3 at an odd count, 2 at an even
