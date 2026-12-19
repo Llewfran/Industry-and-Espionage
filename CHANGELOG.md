@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.68 · Devices 0.87 · 19 Dec 2026: the Espionage reminder for the Chairman
+
+- The Chairman's app shows an **Espionage in hand** reminder at the In-Hand check when the player entering should be holding Espionage: what it may see, the Industry card taken out first for a Warehouse, and the card placed at once inside the spied-upon Warehouse, never on its Landside.
+- Force Majeure pages (physical and virtual) and the Chairman's ruling say the card goes in at once and bypasses the Landside (the app already did this in virtual play).
+
 ## Year Clock 3.67 · Devices 0.86 · 19 Dec 2026: Espionage is left with the spied-upon Warehouse
 
 - Physical play now matches virtual play: after use, the Espionage card goes into the Warehouse that was spied on, as evidence of espionage (was: into the spy's own Warehouse). Force Majeure page, the Chairman's ruling and the In-Hand check note.
