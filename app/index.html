@@ -267,6 +267,8 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .vlines .vl span{display:flex;gap:4px;flex-wrap:wrap}
 .vlines .vl i{width:clamp(26px,3.2vw,42px);aspect-ratio:5/7;border-radius:4px;background:#3a2412 center/cover;box-shadow:0 1px 3px #000a;border:1px solid #d9b25f55}
 .vlines .vl em{font:italic 14px Georgia,serif;color:#cdb98f}
+.vlines.many{display:grid;grid-template-columns:1fr 1fr;column-gap:3vw}   /* 11 to 15 Warehouses: two columns */
+.vlines.many .vl i{width:clamp(20px,2.3vw,32px)}
 .hreload.vlb{display:inline-block}
 #oPin{z-index:30}
 #oPin.private{background:var(--leather);backdrop-filter:none}
@@ -429,7 +431,7 @@ body.dial-gauge .steam{display:block}
   <div class="card">
     <h1>Game Setup</h1>
     <p class="sub" id="setupSub" style="color:#5a3a1a;margin:6px auto 8px">Set before the Welcome.</p>
-    <div class="field"><label>Initiates<small>Warehouses in play, 6 to 10</small></label>
+    <div class="field"><label>Initiates<small>Warehouses in play, 6 to 10 (to 15 in virtual play)</small></label>
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
     <div class="field" style="flex-wrap:wrap"><label>Gameplay<small id="playNote">With the printed cards and Warehouses</small></label>
       <div class="seg"><button data-play="physical">Physical</button><button data-play="virtual">Virtual</button></div></div>
@@ -727,15 +729,15 @@ body.dial-gauge .steam{display:block}
 <script src="../shared/link.js"></script>
 <script src="../shared/awake.js"></script>
 <script src="../shared/sfx.js?v=1"></script>
-<script src="../shared/vgame.js?v=4"></script>
-<script src="../shared/score.js"></script>
-<script src="../shared/assistant.js?v=3"></script>
+<script src="../shared/vgame.js?v=5"></script>
+<script src="../shared/score.js?v=20261219"></script>
+<script src="../shared/assistant.js?v=4"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.64';
-const REV_DATE = '16 Dec 2026';
+const REV = '3.65';
+const REV_DATE = '19 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
@@ -985,7 +987,9 @@ const STANDARD = ['banking', 'cruise', 'retail', 'hotels', 'fashion', 'politics'
 const BASIC = STANDARD;
 const BASIC_MAX = 10;
 const SEVEN = ['trade', 'wonder'], ADV = ['phil', 'insurance', 'pawn', 'det'];
-const advCount = n => n >= 9 ? 3 : n >= 7 ? 2 : 1;   // 1 at 6, 2 at 7–8, 3 at 9–10
+const advCount = n => n <= 7 ? 1 : n % 2 ? 3 : 2;   // 19 Dec 2026: 1 at 6–7; then 3 at an odd count, 2 at an even
+const VMAX = 15;   // 11 to 15 Initiates: virtual play only
+const PAIRS = [['trade', 'wonder'], ['retail', 'fashion'], ['hotels', 'cruise'], ['property', 'news'], ['politics', 'weapons'], ['oil', 'banking']];   // the Trade Blocks
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function drawInds(){
   const n = S.players, mode = S.indMode || 'advanced';
@@ -994,7 +998,9 @@ function drawInds(){
   else {
     const base = STANDARD.concat(n >= 7 ? SEVEN : []);
     const adv = mode === 'advanced' ? shuffle(ADV).slice(0, advCount(n)) : [];
-    pick = adv.concat(shuffle(base).slice(0, n - adv.length));
+    /* the Iron Pairs (19 Dec 2026): with 7 or more Initiates every other Industry comes with its Trade Block partner */
+    if (mode === 'advanced' && n >= 7) pick = adv.concat(shuffle(PAIRS).slice(0, (n - adv.length) / 2).flat());
+    else pick = adv.concat(shuffle(base).slice(0, n - adv.length));
   }
   S.inds = shuffle(pick); S.indsFor = mode + ':' + n; save(); renderInds();
 }
@@ -1006,7 +1012,7 @@ function renderInds(){
   $('playNote').textContent = S.play === 'virtual' ? 'The app deals the cards and keeps every Warehouse; Devices join without Order Passes and play each Call. Each Call is 15 s longer for the In-Hand reveal' : 'With the printed cards and Warehouses';
   $('indNote').textContent = mode === 'basic' ? 'Every Industry but the four Advanced: the ten Standard, with International Trade and the Industrial Wonder at 7 or more Initiates'
     : mode === 'balanced' ? 'Being playtested. Until then it deals the usual Industries: the ten Standard, with International Trade and the Industrial Wonder at 7 or more'
-    : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates (1 at 6, 2 at 7–8, 3 at 9–10)';
+    : 'Every Industry, with ' + advCount(n) + ' Advanced Industr' + (advCount(n) === 1 ? 'y' : 'ies') + ' at ' + n + ' Initiates' + (n >= 7 ? ' and ' + (n - advCount(n)) / 2 + ' Trade Blocks, both partners always in play' : '') + ' (1 Advanced at 6 or 7, then 3 at an odd count and 2 at an even)';
   if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'advanced'; return renderInds(); } return drawInds(); }
   const d = $('indDeal');
   if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
@@ -1015,7 +1021,7 @@ function renderInds(){
     + '<div class="row"><button class="ghost redraw" id="bRedraw" type="button">Draw again</button></div>';
   $('bRedraw').onclick = drawInds;
 }
-document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; S.callSec = presetCall(S.year); save(); renderSetup(); renderPace(); }));
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { S.play = b.dataset.play; if (S.play !== 'virtual' && S.players > 10) { S.players = 10; drawInds(); } S.callSec = presetCall(S.year); save(); renderSetup(); renderPace(); }));
 function renderConf(){
   const on = S.confOn !== false;
   document.querySelectorAll('[data-conf]').forEach(b => b.classList.toggle('on', (b.dataset.conf === 'on') === on));
@@ -1038,7 +1044,7 @@ function renderSetup(){
   $('oPlayers').textContent=S.players; renderPace(); $('oSettle').textContent=fmt(S.settleSec); $('oYear').textContent=S.year; }
 document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()=>{
   const [k,d] = b.dataset.adj.split(':'), n = +d;
-  if (k==='players') S.players = Math.min(10, Math.max(6, S.players+n));
+  if (k==='players') S.players = Math.min(S.play === 'virtual' ? VMAX : 10, Math.max(6, S.players+n));
   if (k==='settle') S.settleSec = Math.min(180, Math.max(0, S.settleSec+n));
   if (k==='year') S.year = Math.min(10, Math.max(1, S.year+n));
   renderSetup();
@@ -1104,7 +1110,7 @@ function vJoin(m){
   const reply = (ok, why) => LINK.send({ t: 'vjoin-r', dev: m.dev, nonce: m.nonce, ok, why, n: vJoined() });
   S.vjoin = S.vjoin || {};
   if (S.vdeal && !S.vdeal[m.dev]) return reply(false, 'sealed');
-  if (!S.vjoin[m.dev] && vJoined() >= 10) return reply(false, 'full');
+  if (!S.vjoin[m.dev] && vJoined() >= VMAX) return reply(false, 'full');
   if (!S.vjoin[m.dev]) { S.vjoin[m.dev] = Date.now(); save(); clank(0, .4); render(); stateSoon(true); }
   reply(true);
 }
@@ -1112,7 +1118,7 @@ function vHerald(m){
   const reply = (ok, why) => LINK.send({ t: 'vherald-r', dev: m.dev, nonce: m.nonce, ok, why });
   if (S.play !== 'virtual' || !S.vhcode || String(m.code) !== S.vhcode) return reply(false, 'code');
   S.vjoin = S.vjoin || {};
-  if (!S.vjoin[m.dev] && !Object.values(S.seats).some(x => x.dev === m.dev)) { if (S.vdeal || vJoined() >= 10) return reply(false, 'notjoined'); S.vjoin[m.dev] = Date.now(); }
+  if (!S.vjoin[m.dev] && !Object.values(S.seats).some(x => x.dev === m.dev)) { if (S.vdeal || vJoined() >= VMAX) return reply(false, 'notjoined'); S.vjoin[m.dev] = Date.now(); }
   const was = heraldDev(); S.vhdev = m.dev; S.vhcode = ''; save();
   if (was && was !== m.dev) LINK.send({ t: 'unherald', dev: was });
   LINK.send({ t: 'heraldok', dev: m.dev }); reply(true);
@@ -1124,7 +1130,7 @@ function vDeal(m){
   if (S.vdeal) return reply(true);
   const devs = Object.keys(S.vjoin || {});
   if (devs.length < 6) return reply(false, 'few');
-  S.players = Math.min(10, devs.length);
+  S.players = Math.min(VMAX, devs.length);
   if ((S.indMode || 'advanced') === 'basic' && S.players > BASIC_MAX) S.indMode = 'balanced';   // Basic is for 6 to 8
   drawInds(); S.callSec = presetCall(1);
   const seats = shuffle(Array.from({ length: S.players }, (_, i) => i + 1));
@@ -1428,6 +1434,7 @@ new MutationObserver(() => { const w = $('rvHoldWho'); if (w) w.textContent = S.
 function vLinesIn(id){
   const el = $(id); if (!el) return; if (!S.vg || S.vg.year <= 5) { el.innerHTML = ''; return; }
   const L = VG.lines(S.vg);
+  el.classList.toggle('many', Object.keys(L).length > 10);
   el.innerHTML = Object.keys(L).map(w => `<div class="vl"><b>${w}</b><span>${L[w].length ? L[w].map(s => `<i style="background-image:url(../join/codex/img/l_${s}.jpg)"></i>`).join('') : '<em>no line laid</em>'}</span></div>`).join('');
 }
 /* the Production Lines fill the screen; they close by themselves after 20 s (a TV may have no touch or mouse), or on a tap */
@@ -1944,7 +1951,7 @@ function renderSeats(){
   $('lJoinT').textContent = t + ', report to the Port';
   $('lSeats').innerHTML = $('jSeats').innerHTML = studs();
   const vpre = S.play === 'virtual' && !S.vdeal;
-  const st = linkState === 'live' ? (vpre ? vJoined() + ' ' + t + ' have joined (6 to 10)' : c + ' of ' + S.players + ' ' + t + ' have reported') + (heraldDev() ? ' · the Herald is ready' : '') : linkState === 'off' ? 'Offline · Devices cannot report' : 'Reaching the relay…';
+  const st = linkState === 'live' ? (vpre ? vJoined() + ' ' + t + ' have joined (6 to 15)' : c + ' of ' + S.players + ' ' + t + ' have reported') + (heraldDev() ? ' · the Herald is ready' : '') : linkState === 'off' ? 'Offline · Devices cannot report' : 'Reaching the relay…';
   $('lLink').textContent = st; $('lLink').classList.toggle('live', linkState === 'live');
   $('jCount').textContent = st + (S.seatLock ? ' · Passes sealed' : '');
   $('jUnseal').style.display = joinAdmin && S.seatLock ? '' : 'none';

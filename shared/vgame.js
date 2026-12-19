@@ -35,10 +35,10 @@ function rngFrom(seed){   // small seeded generator (mulberry32) so a game can b
 }
 function shuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-/* a new Decade: n Warehouses (6 to 10), inds = one Industry key per Warehouse (dealt here at random) */
+/* a new Decade: n Warehouses (6 to 10; 11 to 15 in virtual play), inds = one Industry key per Warehouse (dealt here at random) */
 function create(opts){
   const n = opts.players, rnd = opts.rng || (opts.seed != null ? rngFrom(opts.seed) : Math.random);
-  if (!(n >= 2 && n <= 10)) throw new Error('players');
+  if (!(n >= 2 && n <= 15)) throw new Error('players');   // 11 to 15: virtual only (19 Dec 2026)
   let uid = 0;
   const G = { v: 1, n, year: 1, ind: {}, deck: [], wh: {}, land: {}, pl: {}, hand: {}, call: {}, start: {}, draws: {}, swap: null, insYear: 0, log: [], uid: 0,
     wrec: {}, dguess: {}, pact: null, pacts: [] };
@@ -46,7 +46,7 @@ function create(opts){
   let res = [];
   SRC_KEYS.forEach(s => {
     const deck = [];
-    SOURCES[s].res.forEach(r => SOURCES[s].dev.forEach(d => { for (let c = 0; c < 5; c++) deck.push({ k: 'res', r, d, s }); }));
+    SOURCES[s].res.forEach(r => SOURCES[s].dev.forEach(d => { for (let c = 0; c < Math.max(5, Math.ceil(n / 2)); c++) deck.push({ k: 'res', r, d, s }); }));
     shuffle(deck, rnd); res = res.concat(deck.slice(0, 2 * n));
   });
   shuffle(res, rnd);
@@ -54,7 +54,8 @@ function create(opts){
   for (let w = 1; w <= n; w++){ G.wh[w] = res.splice(0, 3); G.start[w] = G.wh[w].map(c => c.id); G.land[w] = []; G.pl[w] = []; G.hand[w] = null; G.draws[w] = []; }
   const extra = [];
   for (let i = 0; i < n; i++) extra.push({ id: ++uid, k: 'str', t: 'boom', s: SRC_KEYS[Math.floor(rnd() * 5)] });
-  shuffle(FM_POOL.slice(), rnd).slice(0, n).forEach(t => extra.push({ id: ++uid, k: 'str', t, s: SRC_KEYS[Math.floor(rnd() * 5)] }));
+  let fmp = []; while (fmp.length < n) fmp = fmp.concat(shuffle(FM_POOL.slice(), rnd));   // past 10 Warehouses a second pool is shuffled in
+  fmp.slice(0, n).forEach(t => extra.push({ id: ++uid, k: 'str', t, s: SRC_KEYS[Math.floor(rnd() * 5)] }));
   G.deck = shuffle(res.concat(extra), rnd);
   G.uid = uid;
   const inds = shuffle((opts.inds || []).slice(0, n), rnd);
@@ -72,12 +73,13 @@ const legalLay = (G, w, c) => !!c && (!isFM(c) || G.ind[w] === 'insurance');
    and the Pawnbroker may choose not to lay from Year Six (v1.11a) */
 function mustLay(G, w){
   const y = G.year; if (y < 5) return 0;
-  if (y >= 6 && (G.ind[w] === 'phil' || G.ind[w] === 'pawn')) return 0;
+  if (G.ind[w] === 'pawn') return 0;   // 19 Dec 2026: the Pawnbroker is a mimic: it may lay none, in any year from Year Five
+  if (y >= 6 && G.ind[w] === 'phil') return 0;
   const want = y === 5 ? 5 : 1, C = G.call[w];
   const legal = G.wh[w].filter(c => legalLay(G, w, c)).length;
   return Math.max(0, Math.min(want - C.laid, legal));
 }
-const mayLay = (G, w) => { const y = G.year, C = G.call[w]; return y >= 5 && (y === 10 || C.laid < (y === 5 ? 5 : 1)); };
+const mayLay = (G, w) => { const y = G.year, C = G.call[w]; return y >= 5 && (y === 10 || G.ind[w] === 'pawn' || C.laid < (y === 5 ? 5 : 1)); };   // …or as many as it likes
 
 function take(arr, id){ const i = arr.findIndex(c => c.id === id); return i < 0 ? null : arr.splice(i, 1)[0]; }
 const inPact = (G, w) => (G.pacts || []).some(p => p.a === w || p.b === w);

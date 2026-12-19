@@ -85,8 +85,8 @@ function advise(G, w, S){
     say(n > 6 ? 'warn' : 'good', me + ' = ' + t + ' less every card you hold. You hold ' + n + ': about ' + Math.max(0, t - n) + ' now. Ship out all you can, and stay hidden.'); }
   if (I.ins) { const fm = pl.concat(wh).filter(c => c.k === 'str' && c.t !== 'boom').length;
     say('tip', me + ' = 5 for each [[f:theft]][[f:war]][[f:depression]][[f:fire]] in your Production Line. You hold ' + fm + '. Swap for one, once a year.'); }
-  if (I.pawn) { const n = mine.concat(pl).filter(c => c.k === 'res' || c.t === 'boom').length;
-    say('tip', me + ' = every card you hold, less 3: you hold ' + n + '. Keep [[f:war]][[f:depression]][[f:theft]] away.'); }
+  if (I.pawn) { const n = mine.concat(pl).filter(c => c.k === 'res' || c.t === 'boom').length, inL = pl.filter(c => c.k === 'res' || c.t === 'boom').length;
+    say('tip', me + ' = the legal cards in your Production Line, less 5: ' + inL + ' there, ' + n + ' held in all. Hoard, lay what you like, and lay the rest in Year Ten: nothing left in your Warehouse scores. Keep [[f:war]][[f:depression]][[f:theft]] away.'); }
   if (I.det) say('tip', me + ': watch who goes to the Port and what they ask for. Note a guess for every Warehouse: you name them all at Year Ten.');
 
   /* 2 · your Trade Block partner */

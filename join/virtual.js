@@ -651,7 +651,7 @@ function renderWh(){
   const hints = [];
   if (y <= 9) hints.push('Dispatched ' + VW.disp + ' of 2.');
   else hints.push('Year Ten: nothing can be dispatched.');
-  if (y >= 5) hints.push(VW.need > 0 ? 'Lay ' + VW.need + ' more in your Production Line. If time runs out first, the Port lays a random legal card from your Warehouse for you and closes.' : y === 10 ? 'You may lay any more legal cards.' : 'Laying done for this year.');
+  if (y >= 5) hints.push(VW.need > 0 ? 'Lay ' + VW.need + ' more in your Production Line. If time runs out first, the Port lays a random legal card from your Warehouse for you and closes.' : y === 10 ? 'You may lay any more legal cards.' : VW.ind === 'pawn' ? 'You may lay as many legal cards as you like, or none.' : 'Laying done for this year.');
   $('vxWhHint').textContent = hints.join(' ');
   let extra = $('vxExtra'); if (!extra) { extra = document.createElement('div'); extra.id = 'vxExtra'; $('vxPlBox').after(extra); }
   extra.innerHTML = '';

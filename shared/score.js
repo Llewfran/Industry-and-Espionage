@@ -15,31 +15,31 @@ const SOURCE_NAME = { ocean: 'the Sapphire Coast', mountain: 'the Argent Peaks',
 
 /* key, name, Essentials (symbol: count), how it scores */
 const INDUSTRIES = {
-  banking:   { name: 'Banking', img: 'i_banking', need: { currency: 2, literacy: 1, influence: 1, exotics: 1 }, per: ['gold', 3] },
-  cruise:    { name: 'Cruise Lines', img: 'i_cruise', need: { medicine: 1, currency: 1, trade: 1, food: 1, oil: 1 }, per: ['citizens', 3] },
-  retail:    { name: 'Food Retail', img: 'i_retail', need: { agriculture: 1, currency: 1, literacy: 1, trade: 1, textile: 1 }, per: ['food', 3] },
-  hotels:    { name: 'Hotels', img: 'i_hotels', need: { medicine: 1, literacy: 1, citizens: 1, timber: 1, textile: 1 }, per: ['exotics', 3] },
-  fashion:   { name: 'Fashion', img: 'i_fashion', need: { agriculture: 2, trade: 2, gold: 1 }, per: ['textile', 4] },
-  politics:  { name: 'Politics', img: 'i_politics', need: { literacy: 1, medicine: 2, trade: 1, citizens: 1 }, per: ['influence', 3] },
-  oil:       { name: 'Oil & Gas', img: 'i_oil', need: { medicine: 1, weaponry: 2, timber: 1, ore: 1 }, per: ['oil', 3] },
-  property:  { name: 'Property Development', img: 'i_property', need: { agriculture: 2, gold: 1, trade: 1 }, pairs: 10 },
+  banking:   { name: 'Banking', img: 'i_banking', need: { currency: 2, literacy: 1, influence: 1, exotics: 1 }, per: ['gold', 4] },
+  cruise:    { name: 'Cruise Lines', img: 'i_cruise', need: { medicine: 1, currency: 1, trade: 1, food: 1, oil: 1 }, per: ['citizens', 4] },
+  retail:    { name: 'Food Retail', img: 'i_retail', need: { agriculture: 1, currency: 1, literacy: 1, trade: 1, textile: 1 }, per: ['food', 4] },
+  hotels:    { name: 'Hotels', img: 'i_hotels', need: { medicine: 1, literacy: 1, citizens: 1, timber: 1, textile: 1 }, per: ['exotics', 4] },
+  fashion:   { name: 'Fashion', img: 'i_fashion', need: { agriculture: 2, trade: 2, gold: 1 }, per: ['textile', 5] },
+  politics:  { name: 'Politics', img: 'i_politics', need: { literacy: 1, medicine: 2, trade: 1, citizens: 1 }, per: ['influence', 4] },
+  oil:       { name: 'Oil & Gas', img: 'i_oil', need: { medicine: 1, weaponry: 2, timber: 1, ore: 1 }, per: ['oil', 4] },
+  property:  { name: 'Property Development', img: 'i_property', need: { agriculture: 2, gold: 1, trade: 1 }, pairs: 8 },   // 19 Dec 2026: 8 per Timber + Ore pair
   news:      { name: 'Newspapers', img: 'i_news', news: true },
   weapons:   { name: 'Weapons Manufacture', img: 'i_weapons', need: { weaponry: 4, ore: 2, timber: 2, oil: 1, influence: 1 }, flat: 20 },
   trade:     { name: 'International Trade', img: 'i_trade', need: { agriculture: 1, currency: 2, literacy: 1, medicine: 1, trade: 1, ore: 1, food: 1, textile: 1, exotics: 1 }, flat: 20 },
   wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 25 },
   phil:      { name: 'Philanthropist', img: 'i_phil', phil: true },
   insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 },  // 1 Dec 2026: Force Majeure cards are its legal cards, 5 each
-  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 3 },        // 10 Dec 2026: every card it holds but Force Majeure, less 3; Force Majeure penalties apply
+  pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 5 },        // 19 Dec 2026: the legal cards in its Production Line, less 5 (never below 0); Force Majeure penalties apply
   det:       { name: 'Detective Agency', img: 'i_det', det: true }             // v1.11: names every Industry at its Year Ten Call
 };
 /* the tiers (v1.11): Standard always; International Trade and the Industrial Wonder only at 7 or more players;
    the Advanced Industries are the Chairman's choice: at most one at 6 players or fewer, at most two at 7 or more */
 const TIER = { trade: 'number', wonder: 'number', phil: 'advanced', insurance: 'advanced', pawn: 'advanced', det: 'advanced' };
 const tierOf = k => TIER[k] || 'standard';
-const ADV_LIMIT = p => p <= 6 ? 1 : 2;
+const ADV_LIMIT = p => p <= 6 ? 1 : p === 7 ? 1 : p % 2 ? 3 : 2;   // 19 Dec 2026: 1 at 6–7, then 3 at an odd count, 2 at an even
 /* the Philanthropist's target by table size (canon v1.9) */
-const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28 };
-const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 28);
+const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28, 11: 29, 12: 30, 13: 31, 14: 32, 15: 33 };   // 11 to 15: virtual only
+const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 33);
 /* at 6 players or fewer International Trade and the Industrial Wonder stay in the box (canon v1.9) */
 const inPlay = p => Object.keys(INDUSTRIES).filter(k => !(p <= 6 && tierOf(k) === 'number'));
 /* the Detective: each correct name is worth the Philanthropist's target shared over the other Warehouses, rounded; each wrong one costs 1 */
@@ -85,10 +85,9 @@ function scoreOne(w, players){
     const target = PHIL_TARGET(players);
     r.base = Math.max(0, target - cards);
     r.note = target + ' − ' + cards + ' cards';                     // P6 (13 Dec 2026): Force Majeure counts as a card AND its penalty applies (below)
-  } else if (ind.pawn) {                                                  // Force Majeure in its Warehouse is not counted; the penalties below apply
-    const wh0 = w.wh || {}, fm = (wh0.fire || 0) + (wh0.war || 0) + (wh0.dep || 0) + (wh0.theft || 0) + (wh0.esp || 0);
-    const held = Math.max(0, cards - fm);
-    r.base = Math.max(0, held - ind.off); r.note = held + ' cards (Force Majeure not counted) − ' + ind.off;
+  } else if (ind.pawn) {                                                  // the penalties below still apply
+    const held = items.filter(i => i.kind !== 'cal').length;   // 19 Dec 2026: only the legal cards in its Production Line; its Warehouse no longer counts
+    r.base = Math.max(0, held - ind.off); r.note = held + ' legal cards in its Production Line − ' + ind.off;
   } else if (ind.det) {
     r.base = 0; r.note = 'the names';                              // scored in scoreAll, where every Industry is known
   } else if (ind.ins) {
@@ -107,8 +106,8 @@ function scoreOne(w, players){
     r.failed = r.missing.length > 0;
     if (r.failed) r.base = 0;
     else if (ind.flat) r.base = ind.flat;
-    else if (ind.pairs) { const p = Math.min(sym.timber || 0, sym.ore || 0); r.base = 10*p + 1; r.note = p + ' Timber + Ore pairs, +1 Essentials'; }
-    else { const n = sym[ind.per[0]] || 0; r.base = ind.per[1]*n + 1; r.note = n + ' ' + ind.per[0][0].toUpperCase() + ind.per[0].slice(1) + ' × ' + ind.per[1] + ', +1 Essentials'; }
+    else if (ind.pairs) { const p = Math.min(sym.timber || 0, sym.ore || 0); r.base = ind.pairs*p + 2; r.note = p + ' Timber + Ore pairs × ' + ind.pairs + ', +2 Essentials'; }
+    else { const n = sym[ind.per[0]] || 0; r.base = ind.per[1]*n + 2; r.note = n + ' ' + ind.per[0][0].toUpperCase() + ind.per[0].slice(1) + ' × ' + ind.per[1] + ', +2 Essentials'; }
   }
   const wh = w.wh || {};
   // Force Majeure in the Warehouse: Theft −1, War −2 (Weapons Manufacture +2), Depression −3.

@@ -17,6 +17,17 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.65 · Devices 0.84 · 19 Dec 2026: the Iron Pairs, the mimic Pawnbroker, Espionage into a Warehouse, new scoring, up to 15 in virtual play
+
+The designer's balance changes after the virtual-play balance tests of 19 Dec (Tests 4 to 6).
+
+- **Scoring** (`shared/score.js`): Banking, Cruise Lines, Food Retail, Hotels, Politics and Oil & Gas score 4 per scoring card (were 3); Fashion 5 (was 4); Property Development 8 per Timber + Ore pair (was 10). Every Essentials bonus is +2 (was +1).
+- **The Pawnbroker, a mimic:** it scores only the legal cards in its Production Line, less 5 (was every card it holds, less 3), never below 0; what is left in its Warehouse scores nothing. It may lay none, or as many legal cards as it likes, from Year Five (Year Five included), and its whole Warehouse in Year Ten. It may never lay Force Majeure, and the Force Majeure penalties apply.
+- **Espionage** (physical play) may also look at the cards inside a Warehouse: the Chairman first takes out its Industry card, unseen. In virtual play Espionage already looked inside the Warehouse.
+- **The Iron Pairs:** with 7 or more Initiates in an Advanced game the clock deals the Advanced Industries (1 at 7, 2 at 8, 3 at 9, 2 at 10; in virtual play 3 at 11, 2 at 12, 3 at 13, 2 at 14, 3 at 15) and fills the other seats with whole Trade Blocks, both partners always in play. At 6 the deal is unchanged (1 Advanced and 5 Standard). Basic games are dealt as before.
+- **Up to 15 Initiates in virtual play** (physical play stays 6 to 10). The deck takes more copies of each card past 10, and a second Force Majeure pool is shuffled in. Philanthropist targets 29 to 33 and Detective points 3, 3, 3, 2, 2 at 11 to 15.
+- Updated to match: the Chairman's app (setup, rulings, duties, Warehouse count), The Industries (physical and virtual), Force Majeure, the Production Line, the Assistant's Pawnbroker tip and the Device's laying hint.
+
 ## Devices 0.83 · 19 Dec 2026: showing the In-Hand card, and the sleeve
 
 - **Physical play:** each player is handed a **card sleeve** with their Order Pass, for the In-Hand card they carry. They may show any part of the card (its Source, its Resource or its Development), all of it, or none, to anyone or to no one. What they show is always true; what they say about it need not be. Updated on Start Here, In the Chamber · In the Port, the Code's Welcome page, and the Chairman's device (setup checklist and conduct ruling). Virtual play already worked this way (choose the parts, hold SHOW).
