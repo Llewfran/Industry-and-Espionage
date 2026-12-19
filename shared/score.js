@@ -99,7 +99,7 @@ function scoreOne(w, players){
     const devs = new Set(items.filter(i => i.kind === 'face').map(i => i.d));
     LANDS.forEach(l => { if (!lands.has(l)) r.missing.push(SOURCE_NAME[l][4].toUpperCase() + SOURCE_NAME[l].slice(5) + ' (Source)'); });
     ['medicine', 'agriculture', 'literacy', 'currency', 'weaponry'].forEach(d => { if (!devs.has(d)) r.missing.push(d[0].toUpperCase() + d.slice(1)); });
-    r.failed = r.missing.length > 0; r.base = r.failed ? 0 : 25;
+    r.failed = r.missing.length > 0; r.base = r.failed ? 0 : ind.flat;
   } else if (ind.news) {
     const L = sym.literacy || 0; r.base = L >= 9 ? 23 : L >= 7 ? 17 : L >= 5 ? 11 : L >= 3 ? 5 : 0; r.note = L + ' Literacy';
   } else {
