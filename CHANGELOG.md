@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.67 · Devices 0.86 · 19 Dec 2026: Espionage is left with the spied-upon Warehouse
+
+- Physical play now matches virtual play: after use, the Espionage card goes into the Warehouse that was spied on, as evidence of espionage (was: into the spy's own Warehouse). Force Majeure page, the Chairman's ruling and the In-Hand check note.
+
 ## Year Clock 3.66 · Devices 0.85 · 19 Dec 2026: the Philanthropist and the Detective at 11 to 15
 
 - The Philanthropist's target at 11 to 15 Initiates (virtual play): 30, 32, 34, 35, 36 (designer). The Detective's points per right name stay 3, 3, 3, 2, 2 (set, no longer worked out from the target). The virtual Industries page shows both.
