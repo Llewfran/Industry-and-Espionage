@@ -17,6 +17,13 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.69 · Devices 0.88 · 19 Dec 2026: the ten-Essential Industries rescored
+
+- The designer's ruling after Test 8 (1,000 games each at 8, 10 and 15 players): the Industries with ten Essentials now score as much as a successful Basic Industry, or more. **Industrial Wonder 50** (was 25), **International Trade 38** (was 20), **Weapons Manufacture 30** (was 20); still all or nothing, no Essentials bonus.
+- **The Philanthropist's target at 15 Initiates is 40** (was 36); virtual play only.
+- The Wonder's score is now read from its setting (score.js), like the others.
+- Updated: The Industries (physical and virtual), the virtual table to 15, the printed Player Aids and the Chairman's Story.
+
 ## Year Clock 3.68 · Devices 0.87 · 19 Dec 2026: the Espionage reminder for the Chairman
 
 - The Chairman's app shows an **Espionage in hand** reminder at the In-Hand check when the player entering should be holding Espionage: what it may see, the Industry card taken out first for a Warehouse, and the card placed at once inside the spied-upon Warehouse, never on its Landside.

@@ -24,9 +24,9 @@ const INDUSTRIES = {
   oil:       { name: 'Oil & Gas', img: 'i_oil', need: { medicine: 1, weaponry: 2, timber: 1, ore: 1 }, per: ['oil', 4] },
   property:  { name: 'Property Development', img: 'i_property', need: { agriculture: 2, gold: 1, trade: 1 }, pairs: 8 },   // 19 Dec 2026: 8 per Timber + Ore pair
   news:      { name: 'Newspapers', img: 'i_news', news: true },
-  weapons:   { name: 'Weapons Manufacture', img: 'i_weapons', need: { weaponry: 4, ore: 2, timber: 2, oil: 1, influence: 1 }, flat: 20 },
-  trade:     { name: 'International Trade', img: 'i_trade', need: { agriculture: 1, currency: 2, literacy: 1, medicine: 1, trade: 1, ore: 1, food: 1, textile: 1, exotics: 1 }, flat: 20 },
-  wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 25 },
+  weapons:   { name: 'Weapons Manufacture', img: 'i_weapons', need: { weaponry: 4, ore: 2, timber: 2, oil: 1, influence: 1 }, flat: 30 },   // 19 Dec 2026 (was 20)
+  trade:     { name: 'International Trade', img: 'i_trade', need: { agriculture: 1, currency: 2, literacy: 1, medicine: 1, trade: 1, ore: 1, food: 1, textile: 1, exotics: 1 }, flat: 38 },   // 19 Dec 2026 (was 20)
+  wonder:    { name: 'Industrial Wonder', img: 'i_wonder', wonder: true, flat: 50 },   // 19 Dec 2026 (was 25)
   phil:      { name: 'Philanthropist', img: 'i_phil', phil: true },
   insurance: { name: 'Insurance', img: 'i_insurance', ins: true, per: 5 },  // 1 Dec 2026: Force Majeure cards are its legal cards, 5 each
   pawn:      { name: 'Pawnbroker', img: 'i_pawn', pawn: true, off: 5 },        // 19 Dec 2026: the legal cards in its Production Line, less 5 (never below 0); Force Majeure penalties apply
@@ -38,8 +38,8 @@ const TIER = { trade: 'number', wonder: 'number', phil: 'advanced', insurance: '
 const tierOf = k => TIER[k] || 'standard';
 const ADV_LIMIT = p => p <= 6 ? 1 : p === 7 ? 1 : p % 2 ? 3 : 2;   // 19 Dec 2026: 1 at 6–7, then 3 at an odd count, 2 at an even
 /* the Philanthropist's target by table size (canon v1.9) */
-const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28, 11: 30, 12: 32, 13: 34, 14: 35, 15: 36 };   // 11 to 15: virtual only
-const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 36);
+const PHIL = { 4: 19, 5: 21, 6: 24, 7: 24, 8: 25, 9: 26, 10: 28, 11: 30, 12: 32, 13: 34, 14: 35, 15: 40 };   // 11 to 15: virtual only
+const PHIL_TARGET = p => PHIL[p] || (p < 4 ? 19 : 40);
 /* at 6 players or fewer International Trade and the Industrial Wonder stay in the box (canon v1.9) */
 const inPlay = p => Object.keys(INDUSTRIES).filter(k => !(p <= 6 && tierOf(k) === 'number'));
 /* the Detective: each correct name is worth the Philanthropist's target shared over the other Warehouses, rounded; each wrong one costs 1 */
