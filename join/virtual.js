@@ -738,6 +738,8 @@ function showReveal(){
     f.style.display = '';
     f.querySelector('.ff').appendChild(cardEl(c, { up: false, w })); f.querySelector('.fb').appendChild(cardEl(c, { w }));
     f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+    // every In-Hand card gets the same music (Da Vinci, 6.5 s, to the end of the spin), so no one can hear what was drawn (designer, 20 Dec)
+    try { window.IESfx && IESfx.play(J.ac(), 'inhand', 0, .85); } catch (e) {}
   }
   const auto = (VW.auto || []).length;
   if (auto) toast('Time ran out: the Port laid ' + auto + ' card' + (auto === 1 ? '' : 's') + ' in your Production Line for you.');
