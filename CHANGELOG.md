@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Devices 0.98 · 20 Dec 2026: the invitation at dusk
+
+- The Device's start screen is now the harbour of Brasshaven at sunset (the fly-over film's first frame, `shared/dusk.jpg`, drifting slowly) with a parchment invitation in a brass frame, sealed in red wax: "By order of the Chairman · Industry & Espionage · You are invited to the Twelfth Decade. The Brass Torch awaits its Master." Enter the Port lifts the invitation away to the Dramatic horn and shows "Welcome to Brasshaven" over the darkened harbour. The wooden doors, medallion and gears are gone.
+
 ## Year Clock 3.76 · Devices 0.97 · 20 Dec 2026: the card sound
 
 - **A card moves: Slide and click** (0.45 s, cut from Bolt slide B). On the Devices it plays when a card is shipped, dispatched or laid in the Production Line (replacing the machine clank). In the Decade in Review it plays as cards appear: the starting Warehouses, each year's Production Lines and the cards left in the Warehouses, at most one every quarter of a second.
