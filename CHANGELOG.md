@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Devices 1.01 · 20 Dec 2026: turning the sound back on
+
+- A Device that holds a Warehouse never returns to the start screen, so a silenced Device now shows a small **Sound is off · turn on** button at the top of its watch screen. It appears only while the sound is off.
+
 ## Devices 1.00 · 20 Dec 2026: Sound off
 
 - Sound is on by default. The start screen's **Sound off** button (in place of "Sound on, if you dare") silences everything on that Device: the recordings, the fly-over film and any sound made in code. Vibration stays. The Device remembers the choice; the same button then reads **Sound on**.
