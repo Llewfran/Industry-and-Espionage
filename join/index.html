@@ -360,7 +360,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <div class="hmsg" id="hMsg" hidden>
   <div class="hmtop"><div class="kick" id="hmKick">Herald · before Year One</div><div class="t" id="hmTitle">The Welcome</div></div>
   <div class="hmbody" id="hmBody"></div>
-  <div class="hmfoot"><button class="btn ghost" id="hmAgain">Start again</button><button class="btn" id="hmDone">Finish</button></div>
+  <div class="hmfoot"><button class="btn ghost" id="hmPlay" hidden>Play on the Port clock</button><button class="btn ghost" id="hmAgain">Start again</button><button class="btn" id="hmDone">Finish</button></div>
 </div>
 <div class="procbar" id="procBar" hidden><span>The Silent Procession</span><b id="procT">2:00</b></div>
 <div class="confess" id="confess" hidden><div>
@@ -443,7 +443,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.92';
+const REV = '0.93';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -505,6 +505,7 @@ function onLink(m){
   if (m.t === 'hproc-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hctl-r' && m.dev === dev) hCtlReply(m);
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
+  if (m.t === 'hsay-r' && m.dev === dev) heraldSaid(m);
   if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another Device.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast(ST && ST.play === 'virtual' ? 'Your confession is kept for the Decade in Review.' : 'Your confession is with the Chairman.'); }
@@ -545,9 +546,27 @@ function heraldMsg(key){
   $('hmKick').textContent = key === 'reveal' ? 'Herald · after Year Ten' : key === 'welcome' ? 'Herald · the Welcome' : key === 'legend' ? 'Herald · first, the Legend' : 'Herald · before Year ' + WORDS[key];
   $('hmTitle').textContent = t.title; $('hmBody').innerHTML = t.html
     + (key === 2 && ST && ST.conf !== false ? '<p><b>Confessions are open.</b> From this year each of you may send one line from your Device, to be told in the Decade in Review after the Great Reveal. Keep them respectful: nothing vulgar, nothing cruel.</p>' : '');
-  $('hmBody').scrollTop = 0; $('hMsg').hidden = false;
+  $('hmBody').scrollTop = 0; $('hMsg').hidden = false; hmPlayLbl();
 }
 $('hmAgain').addEventListener('click', () => $('hmBody').scrollTo({ top: 0, behavior: 'smooth' }));
+/* the Herald's recorded voice (designer, 20 Dec): this button plays the message on the Port clock, for the whole Chamber.
+   Year Four has no recording: the Herald reads it aloud. */
+const H_REC = { p: ['legend', '1', '2', '3', '5', '6', '7', '8', '9', '10', 'reveal'], v: ['legend', 'welcome', '1', '2', '3', '5', '6', '7', '8', '9', '10', 'reveal'] };
+let hSayKey = null;
+function hmPlayLbl(){
+  const k = $('hMsg').dataset.key, has = H_REC[(ST ? ST.play === 'virtual' : VJOIN) ? 'v' : 'p'].includes(String(k));
+  $('hmPlay').hidden = !has; $('hmPlay').textContent = hSayKey === k ? 'Stop the recording' : 'Play on the Port clock';
+}
+$('hmPlay').addEventListener('click', async () => {
+  await linkReady; if (!LINK) { toast('Not linked to the Port'); return; }
+  const k = $('hMsg').dataset.key, stop = hSayKey === k;
+  LINK.send({ t: 'hsay', dev, key: /^\d+$/.test(k) ? +k : k, stop });
+  hSayKey = stop ? null : k; hmPlayLbl();
+});
+function heraldSaid(m){
+  if (m.end || !m.ok) { hSayKey = null; hmPlayLbl(); }
+  if (!m.ok) toast({ notherald: 'The Port clock does not know this Device as the Herald’s.', blocked: 'The Port clock needs one tap on its screen before it can play sound.', none: 'There is no recording for this message: read it aloud.' }[m.why] || 'The Port clock could not play it.');
+}
 $('hmDone').addEventListener('click', () => {
   const k = $('hMsg').dataset.key; $('hMsg').hidden = true;
   const r = hRead(); if (k && !r.includes(k)) { r.push(k); store.set(gkey('ie-hread'), r); }

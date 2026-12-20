@@ -397,6 +397,8 @@ body.dial-gauge .steam{display:block}
 #rgBox .ent.win .pl,#rgBox .ent.win .nm,#rgBox .ent.win .nm i,#rgBox .ent.win .sc{color:#2a1606}
 #rgTorch{position:absolute;right:60px;top:110px;width:150px;opacity:0;transform:scale(.4) rotate(-8deg);transition:all 1.2s cubic-bezier(.3,1.4,.5,1)}
 #rgTorch.on{opacity:1;transform:none}
+#hSay{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:90;padding:10px 26px;border-radius:30px;background:rgba(20,11,4,.86);border:1px solid #8a6a2e;color:#f0dcae;font:italic 22px "Crimson Text",serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#hSay b{display:block;font:700 13px "Cinzel",serif;font-style:normal;letter-spacing:.18em;color:#e9c46a;text-transform:uppercase}
 #rgBye{position:absolute;left:0;right:0;bottom:40px;text-align:center;font:italic 26px "Crimson Text",serif;opacity:0;transition:opacity 1.5s}
 #rvStage .on,#rvChains .chain.on{opacity:1}
 #rgBye b{display:block;font:900 30px "Cinzel",serif;font-style:normal;color:#e9c46a;letter-spacing:.1em}
@@ -684,8 +686,11 @@ body.dial-gauge .steam{display:block}
     <div id="rgBye"><b>Thank you, Industrialists of Brasshaven</b>The Brass Torch has found its keeper. Until the next Decade.</div></div>
   <div id="rvTap"><button class="brass" id="bRvTap" style="font-size:22px;padding:18px 34px">Tap to start the music</button></div>
 </div></div>
-<audio id="mFin" src="music/review-industrial.mp3" preload="auto"></audio>
-<audio id="mFan" src="music/register-davinci.mp3" preload="auto"></audio>
+<audio id="mFin" src="music/review-lines.mp3" preload="auto"></audio>
+<audio id="mFan" src="music/register-behold.mp3" preload="auto"></audio>
+<audio id="mAmb" src="music/ambient-a.mp3" loop preload="auto"></audio>
+<audio id="mHer" preload="none"></audio>
+<div class="hsay" id="hSay" hidden><b>The Herald speaks</b><span id="hSayT"></span></div>
 
 <!-- CHAIRMAN'S DEVICE -->
 <div class="overlay" id="oChair">
@@ -736,8 +741,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.73';
-const REV_DATE = '19 Dec 2026';
+const REV = '3.74';
+const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
@@ -751,20 +756,20 @@ if (S.players < 6) S.players = 6;   // 6 to 10 Initiates (designer, 14 Dec)
 if (S.cdev === undefined) S.cdev = '';
 if (S.phase !== 'setup' && S.game && !S.ckey && window.IE) S.ckey = IE.Link.newKey();
 if (!S.seats) S.seats = {}; if (!S.seen) S.seen = [];
-const startTone = () => gateSound();
+const startTone = () => callOpenSound();
 
 /* ---------- sound: synthesised brass bell ---------- */
 let AC = null;
 const audio = () => { try { if (!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if (AC.state==='suspended') AC.resume(); } catch(e){} return AC; };
-function bell(f, at, dur, vol){
+function bell(f, at, dur, vol){ return;   // the Clock makes no sound of its own (designer, 20 Dec 2026): recordings only
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + at, out = ac.createGain();
   out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(vol, t+0.01); out.gain.exponentialRampToValueAtTime(0.0001, t+dur);
   out.connect(ac.destination);
   [[1,1],[2.76,.45],[5.4,.22],[0.5,.3]].forEach(([m,g])=>{ const o=ac.createOscillator(), gg=ac.createGain(); o.type='sine'; o.frequency.value=f*m; gg.gain.value=g; o.connect(gg); gg.connect(out); o.start(t); o.stop(t+dur); });
 }
-const warnTone = () => { bell(880,0,1.2,.5); bell(660,.4,1.4,.5); bell(880,1.1,1.2,.5); bell(660,1.5,1.8,.5); };
-function clank(at, vol){
+const warnTone = () => rec('bell-d', 1);
+function clank(at, vol){ return;   // silent: recordings only
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + at, len = Math.floor(ac.sampleRate*0.5);
   const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
@@ -781,7 +786,7 @@ function clank(at, vol){
 /* The Iron Gate: a bolt drawn back, then two deep tolls (well below the bright warning chime) */
 const gateTone = () => { clank(0,.5); clank(.22,.4); bell(110,.45,4.5,.5); bell(82.4,1.6,5.5,.55); };
 /* Steam whistle: a three-note chord blown for 5 seconds, with breath and a rising start */
-function steamWhistle(at, dur, vol){
+function steamWhistle(at, dur, vol){ return;   // silent: recordings only
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + at, master = ac.createGain();
   master.gain.setValueAtTime(0.0001, t);
@@ -807,23 +812,47 @@ function steamWhistle(at, dur, vol){
   n.connect(hp); hp.connect(ng); ng.connect(master); n.start(t); n.stop(t+dur);
 }
 let blowT = null;
-/* recorded sounds (shared/sfx, chosen by the designer 15 Dec): the deep factory horn when the Port opens,
-   the low brass horn at the end of every year, Take the Crown for the Brass Torch; else the sounds made in code */
-if (window.IESfx) IESfx.load(['port-horn', 'year-horn', 'torch']);
+/* recorded sounds only (designer, 20 Dec 2026; shared/sfx, made with ElevenLabs):
+   the Port opens (each year, each Procession): Horn A · a Call opens: Whistle A · thirty seconds left: Bell D ·
+   a Call ends: Gates A · a year ends: "A year is complete and the iron gate locked", then the deep boom ·
+   Herald notes, gossip, confessions and reclaims: the telex (when its file is added) · the Brass Torch: Take the Crown */
+if (window.IESfx) IESfx.load(['horn-a', 'whistle-a', 'bell-d', 'gates-a', 'year-announce', 'year-boom', 'telex', 'torch']);
 const rec = (n, vol) => !!(window.IESfx && IESfx.play(audio(), n, 0, vol));
-function gateSound(){
-  if (rec('port-horn', 1)) {
-    if (S.dial === 'gauge') { const r = document.getElementById('sRun'); r.classList.add('blow'); clearTimeout(blowT); blowT = setTimeout(()=>r.classList.remove('blow'), 5600); }
-    return;
-  }
-  if (S.dial === 'gauge') {
-    clank(0,.45); steamWhistle(.15, 5, 1.3);
-    const r = document.getElementById('sRun'); r.classList.add('blow'); clearTimeout(blowT);
-    blowT = setTimeout(()=>r.classList.remove('blow'), 5200);
-  } else gateTone();
+function blowDial(){ if (S.dial === 'gauge') { const r = document.getElementById('sRun'); r.classList.add('blow'); clearTimeout(blowT); blowT = setTimeout(() => r.classList.remove('blow'), 2600); } }
+const portOpenSound = () => rec('horn-a', 1);
+function callOpenSound(){ rec('whistle-a', 1); blowDial(); }
+const gateCloseSound = () => rec('gates-a', 1);
+const telex = () => rec('telex', .9);
+/* the Port's ambience (Ambient A), quiet under the Calls from the first year to the Decade in Review; it dips while the Herald speaks */
+const AMB_VOL = .22;
+function ambOn(){ const a = $('mAmb'); if (!a) return; a.volume = $('mHer').paused ? AMB_VOL : .06; if (a.paused) a.play().catch(() => {}); }
+function ambOff(){ const a = $('mAmb'); if (a) a.pause(); }
+const ambDuck = on => { const a = $('mAmb'); if (a) a.volume = on ? .06 : AMB_VOL; };
+/* the Herald's recorded messages (designer, 20 Dec; shared/herald): the Herald starts each one from their Device, and it plays here,
+   on the Port clock, for the whole Chamber. Year Four has no recording: the Herald reads it aloud. */
+const HER = {
+  p: { legend: 'legend', 1: 'welcome-p', 2: 'year2', 3: 'year3', 5: 'year5', 6: 'proc6-p', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-p', reveal: 'reveal-p', farewell: 'farewell' },
+  v: { legend: 'legend', welcome: 'welcome-v', 1: 'year1-v', 2: 'year2', 3: 'year3', 5: 'year5', 6: 'proc6-v', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-v', reveal: 'reveal-v', farewell: 'farewell' } };
+const HER_TITLE = { legend: 'The Legend of the Brass Torch', welcome: 'The Welcome', reveal: 'The Great Reveal', farewell: 'Farewell' };
+let herEnd = null;
+function heraldPlay(key, onEnd){
+  const f = HER[S.play === 'virtual' ? 'v' : 'p'][key]; if (!f) return Promise.resolve(false);
+  const a = $('mHer'); a.pause(); a.src = '../shared/herald/' + f + '.mp3'; a.currentTime = 0; herEnd = onEnd || null;
+  $('hSayT').textContent = HER_TITLE[key] || (key == 1 && S.play !== 'virtual' ? 'The Welcome' : /^\d+$/.test(key) ? (key == 6 ? 'The Silent Procession' : 'Before Year ' + WORDS[key]) : '');
+  $('hSay').hidden = false; ambDuck(true);
+  return a.play().then(() => true).catch(() => { heraldDone(); return false; });
 }
-const endTone  = gateSound;
-function steamToot(at, dur, vol){
+function heraldDone(){ $('hSay').hidden = true; ambDuck(false); const f = herEnd; herEnd = null; if (f) f(); }
+function heraldStop(){ const a = $('mHer'); a.pause(); heraldDone(); }
+function heraldSay(m){
+  const reply = (ok, why, end) => LINK.send({ t: 'hsay-r', dev: m.dev, key: m.key, ok, why, end: !!end });
+  if (!heraldDev() || m.dev !== heraldDev()) return reply(false, 'notherald');
+  if (m.stop) { heraldStop(); return reply(true, '', true); }
+  heraldPlay(m.key, () => reply(true, '', true)).then(ok => { if (ok) reply(true); else reply(false, HER[S.play === 'virtual' ? 'v' : 'p'][m.key] ? 'blocked' : 'none'); });
+}
+const gateSound = callOpenSound;
+const endTone  = gateCloseSound;
+function steamToot(at, dur, vol){ return;   // silent: recordings only
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + at, master = ac.createGain();
   master.gain.setValueAtTime(0.0001, t); master.gain.exponentialRampToValueAtTime(vol, t + .05);
@@ -840,8 +869,8 @@ function steamToot(at, dur, vol){
   const n = ac.createBufferSource(); n.buffer = buf; const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 3200; hp.Q.value = .8;
   const ng = ac.createGain(); ng.gain.value = .18; n.connect(hp); hp.connect(ng); ng.connect(master); n.start(t); n.stop(t + dur);
 }
-function yearEndTone(){ if (rec('year-horn', 1)) return; clank(0, .9); steamToot(.25, .5, 1.1); steamToot(.95, .75, 1.1); }
-const yearTone = () => { [0,.5,1,1.5].forEach((d,i)=>bell([392,523,659,784][i],d,2.4,.5)); };
+function yearEndTone(){ rec('year-announce', 1); setTimeout(() => rec('year-boom', 1), 3500); }
+const yearTone = () => { portOpenSound(); ambOn(); };
 
 /* ---------- wake lock ---------- */
 let lock = null;
@@ -1052,7 +1081,7 @@ document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()
   if (k==='year') S.year = Math.min(10, Math.max(1, S.year+n));
   renderSetup();
 }));
-$('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(gateSound, 3000); });
+$('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(callOpenSound, 2500); });
 $('bOpen').addEventListener('click',()=>{
   if (physical() && !S.pin) { chairFirst(); return; }
   const tk = $('iTok').value.trim(); try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
@@ -1138,7 +1167,7 @@ function vDeal(m){
   drawInds(); S.callSec = presetCall(1);
   const seats = shuffle(Array.from({ length: S.players }, (_, i) => i + 1));
   S.vdeal = {}; devs.slice(0, S.players).forEach((d, i) => S.vdeal[d] = seats[i]);
-  S.vassist = {}; save(); reply(true); gateSound(); stateSoon(true); render();
+  S.vassist = {}; save(); reply(true); stateSoon(true); render();
 }
 function vAssist(m){
   const st = S.seats[+m.seat]; if (!st || st.dev !== m.dev) return;
@@ -1181,7 +1210,7 @@ const PROC_SEC = 120;
 const procSec = () => S.play === 'virtual' ? 60 : PROC_SEC;   // P9: one minute round the screen
 function startProc(key){
   S.proc = { key, end: Date.now() + procSec() * 1000 }; save(); stateSoon(true); vLinesIn('pcLines');
-  audio(); gateSound(); $('pcSay').textContent = 'Notes allowed. Nothing touched. No photographs.'; $('oProcC').classList.add('on'); render();
+  audio(); portOpenSound(); $('pcSay').textContent = 'Notes allowed. Nothing touched. No photographs.'; $('oProcC').classList.add('on'); render();
 }
 function procTick(){
   if (!S.proc) return;
@@ -1189,7 +1218,7 @@ function procTick(){
   $('pcTime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   if (!$('oProcC').classList.contains('on')) $('oProcC').classList.add('on');
   if (left <= 0) {
-    S.procDone = S.procDone || {}; S.procDone[S.proc.key] = true; S.proc = null; save(); stateSoon(true); gateSound();
+    S.procDone = S.procDone || {}; S.procDone[S.proc.key] = true; S.proc = null; save(); stateSoon(true); gateCloseSound();
     $('pcSay').textContent = 'The Procession is over. Return to the Chamber.'; setTimeout(() => $('oProcC').classList.remove('on'), 8000); render();
   }
 }
@@ -1533,7 +1562,7 @@ $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
 function heraldNote(text){
   $('gossip').querySelector('.gk').textContent = 'From the Herald'; $('gossipT').textContent = text;
   const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
-  bell(392, 0, 1.6, .25); bell(523.3, .25, 2, .2);
+  telex();
   clearTimeout(gossipT); gossipT = setTimeout(() => { g.hidden = true; g.querySelector('.gk').textContent = 'Port gossip'; }, 12000);
   if (LINK) LINK.send({ t: 'hnote', text });
 }
@@ -1542,7 +1571,7 @@ let gossipT = null;
 function showGossip(text){
   S.gossip = S.gossip || []; S.gossip.push({ y: S.year, text, at: Date.now() }); save();
   $('gossip').querySelector('.gk').textContent = 'Port gossip'; $('gossipT').textContent = text; const g = $('gossip'); g.hidden = true; void g.offsetWidth; g.hidden = false;
-  bell(392, 0, 1.6, .25); bell(523.3, .25, 2, .2);
+  telex();
   clearTimeout(gossipT); gossipT = setTimeout(() => g.hidden = true, 16000);
   if (LINK) LINK.send({ t: 'gossip', text });
 }
@@ -1583,7 +1612,7 @@ function vReclaim(m){
   const hd = heraldDev();
   if (!hd || hd === cur.dev || Date.now() - (ALIVE[hd] || 0) >= QUIET_MS) $('oReclaim').classList.add('on');   // the Herald's Device is the dead one: the host approves on the screen
   else LINK.send({ t: 'vreclaimq', dev: hd });
-  bell(392, 0, 1.4, .2);
+  telex();
   reply(false, 'asked');
 }
 const reclaimGift = n => ({ seat: n, players: S.players, notes: (S.vnotes || {})[n] || null, assist: (S.vassist || {})[n] ? 'on' : 'off' });
@@ -1653,7 +1682,7 @@ function closePort(){
   const m = { t: 'closed', game: S.game };
   try { if (LINK) LINK.send(m); } catch(e){}
   try { if (CLINK) CLINK.send(m); } catch(e){}
-  gateSound();
+  ambOff(); gateCloseSound();
   setTimeout(() => { try { CLINK && CLINK.close(); } catch(e){} CLINK = null; freshDecade(); regShow(-4); }, 2500);
 }
 
@@ -1702,7 +1731,7 @@ async function startLink(){
   startChairLink();
 }
 /* ---------- the Formal Register, stepped by the Chairman's device ---------- */
-function tone(type, f, at, dur, vol){ const ac = audio(); if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+function tone(type, f, at, dur, vol){ return; const ac = audio(); if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
   o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = f*3;
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .05); g.gain.setValueAtTime(vol, t + dur*.7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(lp); lp.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .05); }
@@ -1720,7 +1749,7 @@ const DNAME = ['Theft','Espionage','War','Depression','FIRE!'];
 /* The Decade in Review: paced reveals with sound. The Chairman holds each slide as long as the room needs. */
 let rvTimers = [];
 const rvAt = (sec, fn) => rvTimers.push(setTimeout(fn, sec*1000));
-function snap(at, vol){ const ac = audio(); if (!ac) return; const t = ac.currentTime + at, len = Math.floor(ac.sampleRate*.06);
+function snap(at, vol){ return; const ac = audio(); if (!ac) return; const t = ac.currentTime + at, len = Math.floor(ac.sampleRate*.06);
   const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2);
   const src = ac.createBufferSource(); src.buffer = buf; const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2600; hp.Q.value = .8;
   const g = ac.createGain(); g.gain.value = vol || .5; src.connect(hp); hp.connect(g); g.connect(ac.destination); src.start(t); }
@@ -1733,8 +1762,8 @@ const SND = {
   calam: () => { bell(98, 0, 2.6, .4); bell(116.5, .2, 2.4, .3); },
   boom: () => { bell(784, 0, 1.4, .2); bell(1046.5, .15, 1.6, .16); bell(1318.5, .3, 1.8, .12); },
   check: () => { clank(0, .5); clank(.18, .45); },
-  gossip: () => { bell(392, 0, 1.6, .22); bell(523.3, .25, 2, .18); },
-  confess: () => { bell(196, 0, 3, .3); bell(233.1, .05, 3, .25); bell(293.7, .1, 3, .2); },
+  gossip: () => telex(),
+  confess: () => telex(),
 };
 const ord = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 function reviewSlide(st){
@@ -1790,7 +1819,7 @@ function regShow(i, st){
       <div class="rs2">${S.play === 'virtual' ? '' : 'Take back your Order Pass as a keepsake. '}Whatever was promised in the Chamber, and whatever was shipped in the Port, the ledgers are closed. Safe passage home, until the next Decade.</div>
       <button class="brass bye" id="bClosePort">Close the Port</button>`;
     box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
-    bell(110, 0, 3.5, .4);
+    ambOff(); heraldPlay('farewell');
     $('bClosePort').onclick = () => askPin("Chairman: close the Port", closePort);
     return; }
   if (i === -4) { o.hidden = false; o.classList.remove('torch');
@@ -1811,7 +1840,7 @@ function regShow(i, st){
       <div class="score" id="regScore">0<small>${st.pact ? 'shared by the Iron Pact' : st.w[0].failed ? 'Essentials missing' : 'points'}</small></div>`;
     setTimeout(() => { const sEl = $('regScore'); if (!sEl) return; const small = sEl.querySelector('small').outerHTML;
       const num = document.createElement('span'); sEl.textContent = ''; sEl.appendChild(num); sEl.insertAdjacentHTML('beforeend', small);
-      countUp(num, score, () => { if (st.k === 'torch') { if (!rec('torch', .9)) { fanfare(); setTimeout(gateSound, 2600); } } else clank(0, .8); }); }, (delay + n*.18 + .4)*1000);
+      countUp(num, score, () => { if (st.k === 'torch') { rec('torch', .9); } else clank(0, .8); }); }, (delay + n*.18 + .4)*1000);
     if (st.k === 'torch') { o.classList.add('torch'); h += '<div class="sparks">' + Array.from({length: 24}, (_, k) => `<i style="left:${5 + k*3.9}%;bottom:0;--dx:${(k%5 - 2)*30}px;animation-delay:${(k*.37)%2.4}s"></i>`).join('') + '</div>'; }
   }
   box.innerHTML = h; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
@@ -1892,6 +1921,7 @@ function onLink(m){
   if (m.t === 'vassist' && LINK) { vAssist(m); return; }
   if (m.t === 'hopen' && LINK) { heraldOpens(m); return; }
   if (m.t === 'hproc' && LINK) { heraldProc(m); return; }
+  if (m.t === 'hsay' && LINK) { heraldSay(m); return; }
   if (m.t === 'hctl' && LINK) { heraldCtl(m); return; }
   if (m.t === 'name' && LINK) { takeName(m); return; }
   if (m.t !== 'claim' || !LINK) return;
@@ -2035,13 +2065,16 @@ const rvFit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 720); 
 addEventListener('resize', rvFit);
 // prime the two music players on any touch, so the Chairman's device can start them later (the browsers' sound rule)
 let rvPrimed = false;
+$('mHer').addEventListener('ended', heraldDone);
+window.__snd = { yearTone, warnTone, callOpenSound, gateCloseSound, yearEndTone, telex, heraldPlay, heraldStop, ambOn, ambOff };   // test hook
 document.addEventListener('pointerdown', () => { if (rvPrimed) return; rvPrimed = true;
-  ['mFin', 'mFan'].forEach(id => { const a = $(id); a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; rvPrimed = false; }); }); }, { capture: true });
+  if (!$('mHer').src) $('mHer').src = '../shared/herald/year8.mp3';
+  ['mFin', 'mFan', 'mAmb', 'mHer'].forEach(id => { const a = $(id); a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; rvPrimed = false; }); }); }, { capture: true });
 let rvEv = [], rvI = 0, rvMode = '', rvTick = null, rvRaf = 0;
 const rvOn = id => { const e = $(id); if (e) e.classList.add('on'); };
 const rvName = s => { const r = RVD.rows.find(x => x.s === s); return r && r.nm ? r.nm : 'Warehouse ' + s; };
 function rvLit(n){ document.querySelectorAll('#rvStage .row.lit').forEach(r => r.classList.remove('lit')); if (n) { const e = $('rvr' + n); if (e) e.classList.add('lit'); } }
-function rvStamp(){ const ac = audio(); if (!ac) return; const t = ac.currentTime;
+function rvStamp(){ return; const ac = audio(); if (!ac) return; const t = ac.currentTime;
   const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .3);
   g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .5);
   [523, 1320, 2093].forEach((f, i) => { const p = ac.createOscillator(), q = ac.createGain(); p.type = 'square'; p.frequency.value = f;
@@ -2088,7 +2121,7 @@ function rvBuild(){
 }
 function rvLay(w, k){ const e = $('rvl' + w.s + '_' + k); if (!e) return; e.classList.add('on');
   if (k in w.from) { e.classList.add('from'); const s = $('rvws' + w.s + '_' + w.from[k]); if (s) s.classList.add('gone'); } }
-const RV_LEN = 101;          // the Decade in Review runs to the music: Industrial (audioknap), 1:41 (designer, 15 Dec)
+const RV_LEN = 105;          // the Decade in Review runs to the music: Review The Lines, 1:45 (designer, 20 Dec)
 const RV_K = RV_LEN / 120;   // the plan below was written for 120 s and is scaled to the music
 function rvPlan(B){
   const E = [], at = (t, f) => E.push({ t: t * RV_K, f }), lbl = t => $('rvLbl').textContent = t, R = B.R, N = B.N;
@@ -2155,7 +2188,7 @@ function startReview(){
   $('oRv').hidden = false; rvFit(); $('rgBox').classList.remove('on'); $('rvHold').hidden = true; $('rvTap').hidden = true;
   document.querySelectorAll('#rvStage .on').forEach(e => e.classList.remove('on')); $('rvStrip').innerHTML = ''; rvTick = null;
   const B = rvBuild(); rvEv = rvPlan(B); rvI = 0; rvMode = 'review';
-  $('mFan').pause(); rvPlay($('mFin')); rvLoop();
+  $('mFan').pause(); ambOff(); rvPlay($('mFin')); rvLoop();
 }
 const rvOrd = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 let rgRolls = [];
@@ -2176,7 +2209,7 @@ function startRegister(){
   const R = [], at = (t, f) => R.push({ t, f });
   at(0.2, () => E.forEach((e, i) => rvOn('rge' + i)));
   const order = E.map((e, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  const T0 = 1.5, T1 = 41, span = (T1 - T0) / Math.max(1, k), done = new Set();
+  const T0 = 1.5, T1 = 33, span = (T1 - T0) / Math.max(1, k), done = new Set();
   const rerank = () => {   // counted by score (the Torch wins a tie: it is last in E), then the uncounted in name order
     const counted = [...done].sort((a, b) => E[b].score - E[a].score || b - a), rest = alpha.filter(i => !done.has(i));
     counted.concat(rest).forEach((i, p) => $('rge' + i).style.top = (86 + p * gap) + 'px');
@@ -2189,8 +2222,9 @@ function startRegister(){
     rgRolls.push({ i, t0, t1, to: E[i].score });
     at(t1 + 0.05, () => { $('rge' + i).classList.remove('roll'); $('rgs' + i).textContent = E[i].score; done.add(i); rerank(); });
   });
-  if (torch) at(43, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
-  at(51, () => rvOn('rgBye'));
+  // Behold your Master (designer, 20 Dec): the Herald speaks from 0:37; "…behold your Master!" ends at 0:52
+  if (torch) at(52.3, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
+  at(54.5, () => rvOn('rgBye'));
   rvEv = R.sort((a, b) => a.t - b.t); rvI = 0; rvMode = 'register';
   $('mFin').pause(); rvPlay($('mFan')); rvLoop();
 }

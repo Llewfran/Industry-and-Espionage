@@ -17,6 +17,21 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.74 · Devices 0.93 · 20 Dec 2026: the recorded Herald and the Clock's new sounds
+
+**The Herald's voice (shared/herald).** The designer's recordings of every Herald message play on the Port clock, for the whole Chamber. The Herald starts each one from their Device: the message screen has **Play on the Port clock** (and **Stop the recording**). The clock shows "The Herald speaks" while it plays and lowers its ambience. Physical and virtual play each get their own Welcome, Year Ten, Silent Procession and Great Reveal; the Legend and the other years are shared. Year Four has no recording yet: the Herald reads it aloud. The Herald's Farewell plays by itself on the clock's closing screen.
+
+**The Clock makes no sound of its own** (designer's rule): every sound made in code is silent, and only recordings play.
+- The Port opens (each year, and each Silent Procession): Horn A, shortened to 4 s.
+- A Call opens (and the Test button): Whistle A.
+- Thirty seconds left: Bell D, a short strike.
+- A Call ends, a Procession ends, the Port closes: Gates A.
+- A year ends: "A year is complete and the iron gate locked", then the deep boom.
+- The Port's ambience (Ambient A) loops quietly under the Calls, from the first year to the Decade in Review.
+- Herald notes, gossip, confessions and reclaims: the telex, once its file is added (silent until then).
+- The Decade in Review now runs to *Review The Lines* (1:45). The Formal Register runs to *Behold your Master* (0:56): every score has rolled by 0:33, the Herald speaks from 0:37, and the winner and the Brass Torch appear at 0:52, as he says "behold your Master".
+- Still to come on the Devices (files not yet supplied): the telex as the Herald's chime, the key, bolt and door when a Warehouse opens, and the spoken thirty-second reminder.
+
 ## Devices 0.92 · 20 Dec 2026: the fly-over film
 
 - The designer's film of the Port replaces the 3D fly-over and its music. The flight is the same for everyone; the plaque on the last warehouse shows the player's own number (`shared/fly/fly-01.mp4` to `fly-15.mp4`, about 4 MB each, the film's own sound). Each Device loads only its own film.
