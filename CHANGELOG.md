@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.77 (20 Dec 2026)
+- The Register: the winner's name and the Brass Torch are now locked in exactly 3 s before Behold your Master ends (53.0 s), taken from the music's own length; the thank-you line follows 1.5 s later. The Decade in Review already runs to the full 1:45 of Review The Lines.
+
 ## Devices 1.03 (20 Dec 2026)
 - The Iron Gate is redrawn: riveted iron gate leaves with brass-studded straps, an engraved brass lock with turning gears, a gear-bowed brass key that turns twice, a heavy steel bolt that is drawn back as light shows at the seam, then the gates swing inward onto the harbour at dusk with steam, warm light and a push through. Same timing and sounds as before; fits portrait and landscape.
 

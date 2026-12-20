@@ -742,7 +742,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.76';
+const REV = '3.77';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -2238,8 +2238,10 @@ function startRegister(){
     at(t1 + 0.05, () => { $('rge' + i).classList.remove('roll'); $('rgs' + i).textContent = E[i].score; done.add(i); rerank(); });
   });
   // Behold your Master (designer, 20 Dec): the Herald speaks from 0:37; "…behold your Master!" ends at 0:52
-  if (torch) at(52.3, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
-  at(54.5, () => rvOn('rgBye'));
+  // the winner's name is locked in 3 s before the music ends (designer, 20 Dec): 53.0 s of 56.0 s, just after "…behold your Master!"
+  const fd = $('mFan').duration, FEND = isFinite(fd) && fd > 40 ? fd : 56.03;
+  if (torch) at(FEND - 3, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
+  at(FEND - 1.5, () => rvOn('rgBye'));
   rvEv = R.sort((a, b) => a.t - b.t); rvI = 0; rvMode = 'register';
   $('mFin').pause(); rvPlay($('mFan')); rvLoop();
 }
