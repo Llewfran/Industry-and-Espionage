@@ -2,7 +2,7 @@
    Keeps a copy of the phone app after the first visit, so that without a connection the Codex chapters a player
    has earned and their private notes still open. Calls, alerts and the link to the Port clock need a connection.
    Sealed Codex chapters are never fetched ahead: only the pages the phone has earned are kept. */
-const VERSION = 'ie-phone-v75';
+const VERSION = 'ie-phone-v76';
 const SHELL = ['./', './index.html', './codex-reader.js', './herald-text.js?v=7', '../shared/link.js', '../shared/bench.js', '../shared/awake.js', '../shared/jsQR.js', '../shared/sfx.js?v=1', '../shared/gate-sound.js?v=2', '../shared/sfx/iron-gate.mp3', '../shared/sfx/flyover.mp3', '../shared/sfx/ship-clank.mp3', '../shared/sfx/call-next.mp3', '../shared/sfx/thirty.mp3', '../shared/sfx/leave.mp3', '../shared/sfx/title.mp3', '../shared/iron-gate.js', '../shared/awake.mp4', '../shared/leather.jpg', '../shared/vgame.js?v=5', './virtual.js?v=20'];
 
 self.addEventListener('install', e => {
@@ -17,6 +17,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (isRelay(u)) return;                                         // the relay: always live, never kept
+  if (/\/fly\/fly-\d+\.mp4$/.test(u.pathname)) return;           // the fly-over films stream straight from the site (they need range requests)
   const fresh = req.mode === 'navigate' || /\.(html|js)$/.test(u.pathname) || u.pathname.endsWith('/');
   if (fresh && !u.search.includes('v=')) {
     // the app itself: the newest when online, the kept copy when not

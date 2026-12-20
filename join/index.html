@@ -18,6 +18,11 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--leather);color:var(--ink);overflow:hidden;font:18px/1.45 "Crimson Text",Georgia,serif;user-select:none;-webkit-user-select:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+video#flyVid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#0a0603}
+@media (orientation:portrait){video#flyVid{object-fit:contain;object-position:50% 24%}}
+#sFly.film .caption{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+@media (orientation:landscape){#sFly.film{align-items:flex-start;justify-content:center;background:linear-gradient(to right,rgba(10,6,3,.82),rgba(10,6,3,.35) 40%,rgba(10,6,3,0) 52%)}
+  #sFly.film .card{max-width:40%;margin-left:3%}}
 .stage{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 28px)}
 .stage.on{display:flex}
@@ -212,6 +217,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
 <body>
 <div id="offBar" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#4a2a0c;color:#f2d48a;font:600 15px/1.3 'Crimson Text',serif;text-align:center;border-bottom:1px solid #c9973f">Offline · The Player Aids and your notes still work. Calls and alerts return when you reconnect.</div>
 <canvas id="gl"></canvas>
+<video id="flyVid" playsinline webkit-playsinline preload="none" hidden></video>
 
 <!-- 1. INTRO: the brass gates -->
 <section class="stage on" id="sIntro">
@@ -437,8 +443,9 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.91';
-const show = id => document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
+const REV = '0.92';
+const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
+  if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const HOURS16 = 16*3600e3;
@@ -475,9 +482,10 @@ if (hash.get('t') || hash.get('g') || hash.get('h')) history.replaceState(null, 
 
 /* sound needs one touch on Devices; the page may have been opened by the camera */
 const soundOn = () => { const a = ac(); return !!a && a.state === 'running'; };
-const wake = () => { ac(); setTimeout(() => { if (soundOn()) $('bSound').hidden = true; }, 60); };
+const wake = () => { ac(); try { if (FLY.vid && FLYV.muted) { FLYV.muted = false; FLYV.play().catch(() => {}); } } catch (e) {}
+  setTimeout(() => { let mutedFilm = false; try { mutedFilm = FLY.vid && FLYV.muted; } catch (e) {} if (soundOn() && !mutedFilm) $('bSound').hidden = true; }, 60); };
 document.addEventListener('pointerdown', wake, { passive: true });
-$('bSound').addEventListener('click', () => { wake(); if (FLY.on && !FLY.arr) flySound(); });
+$('bSound').addEventListener('click', () => { wake(); if (FLY.vid) { FLYV.muted = false; FLYV.play().catch(() => {}); $('bSound').hidden = true; } else if (FLY.on && !FLY.arr) flySound(); });
 
 /* the encrypted line to the Port clock */
 let LINK = null, waiting = null; const liveFns = [];
@@ -1359,9 +1367,33 @@ function catmull(p, t){ const n = p.length - 1, s = Math.min(n - 1e-6, t*n), i =
   const a = p[Math.max(i-1,0)], b = p[i], c = p[i+1], d = p[Math.min(i+2,n)];
   return [0,1,2].map(k => .5*((2*b[k]) + (-a[k]+c[k])*u + (2*a[k]-5*b[k]+4*c[k]-d[k])*u*u + (-a[k]+3*b[k]-3*c[k]+d[k])*u*u*u)); }
 const ease = t => .5 - .5*Math.cos(Math.PI*t);
+/* the fly-over film (designer, 20 Dec): her flight over the Port, with this Device's own number on the last warehouse
+   (shared/fly/fly-NN.mp4, one film per Warehouse 1 to 15, its own sound); the 3D flight only if the film cannot play */
+const FLYV = document.getElementById('flyVid');
+function flyArrive(){ if (FLY.arr) return; FLY.arr = true; $('sFly').classList.add('arrived'); $('bSound').hidden = true; }
+function flyFilm(){
+  if (!(mine >= 1 && mine <= 15)) return false;
+  const src = '../shared/fly/fly-' + String(mine).padStart(2, '0') + '.mp4';
+  FLY.on = false; FLY.vid = true; FLY.arr = false; $('bSound').hidden = true; $('sFly').classList.add('film');
+  if (FLYV.dataset.src !== src) { FLYV.dataset.src = src; FLYV.src = src; }
+  FLYV.hidden = false; try { FLYV.currentTime = 0; } catch (e) {}
+  FLYV.muted = false;
+  const p = FLYV.play();
+  if (p && p.catch) p.catch(() => { if (!FLY.vid) return; FLYV.muted = true; $('bSound').hidden = false; FLYV.play().catch(flyFallback); });
+  return true;
+}
+function flyFallback(){ if (!FLY.vid) return; FLY.vid = false; FLYV.pause(); FLYV.hidden = true; fly3D(); }
+FLYV.addEventListener('timeupdate', () => { if (FLY.vid && FLYV.duration && FLYV.currentTime >= FLYV.duration - 1.6) flyArrive(); });
+FLYV.addEventListener('ended', () => { if (FLY.vid) flyArrive(); });
+FLYV.addEventListener('error', flyFallback);
 function startFly(){
   show('sFly'); $('sFly').classList.remove('arrived'); $('sFly').classList.add('flying');
   $('fNum').textContent = 'Warehouse ' + mine;
+  if (flyFilm()) return;
+  fly3D();
+}
+function fly3D(){
+  FLY.vid = false; FLYV.hidden = true; $('sFly').classList.remove('film');
   if (!ready) { $('sFly').classList.add('arrived'); return; }
   scene = buildScene();
   const x0 = xOf(0), x1 = xOf(players-1), xp = xOf(mine-1);

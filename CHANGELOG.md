@@ -17,6 +17,14 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Devices 0.92 · 20 Dec 2026: the fly-over film
+
+- The designer's film of the Port replaces the 3D fly-over and its music. The flight is the same for everyone; the plaque on the last warehouse shows the player's own number (`shared/fly/fly-01.mp4` to `fly-15.mp4`, about 4 MB each, the film's own sound). Each Device loads only its own film.
+- The No. 7 and No. 6 signs on the warehouses passed on the way are now blank plaques, so no number but the player's own appears.
+- Phones held upright show the film full width near the top with the card below; held sideways, the film fills the screen and the card sits on the left, clear of the number.
+- If the sound is blocked, "Tap for sound" (or any tap) unmutes the film. If the film cannot play (Warehouse above 15, or no connection), the old 3D flight runs as before.
+- The films are not kept by the service worker (sw v76): they stream from the site.
+
 ## Test Arena · 19 Dec 2026
 
 - **test/arena/**: eight bot Industrialists play a whole virtual Decade in one browser page, with the Chamber Device, the Herald's Device and all eight Devices on screen and a running log of every action. Choose the game (Balanced, Advanced, Basic) and the pace; speed 1×, 2×, 4× or 8× (the Decade in Review always plays at 1×). Bots think at human speed by type (expert to novice); tap a Device to see it full size. Runs entirely in the browser on the test bench.
