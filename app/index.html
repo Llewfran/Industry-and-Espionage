@@ -248,6 +248,9 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .relaywarn[hidden]{display:none}
 /* pin pad */
 .overlay{position:fixed;inset:0;background:rgba(10,5,2,.82);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
+/* a panel taller than the screen scrolls (designer, 20 Dec): centred when it fits, from the top when it does not */
+.overlay{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 0}
+.overlay>*{margin-top:auto;margin-bottom:auto}
 .overlay.on{display:flex}
 .vhq{display:flex;gap:2vw;align-items:center;justify-content:center;margin:1.4vh auto 0;max-width:760px;padding:1.2vh 1.4vw;border:2px solid #d9b25f;border-radius:14px;background:rgba(90,54,16,.45)}
 .vhq[hidden]{display:none}
@@ -728,7 +731,7 @@ body.dial-gauge .steam{display:block}
       <button class="brass wide" id="mRg" hidden>Begin the Formal Register</button>
       <button class="ghost wide" id="mLocal">Score the Great Reveal on this Chamber Device</button>
       <button class="ghost wide" id="mFarewell">Farewell and close the Port</button>
-      <button class="ghost wide" id="mPreview">Preview the finale (a sample Decade · nothing is kept)</button>
+      <button class="ghost wide" id="mPreview">Preview the finale (sample · nothing kept)</button>
       <button class="brass wide" id="mClose">Close</button>
     </div>
   </div>
@@ -744,7 +747,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.81';
+const REV = '3.82';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';

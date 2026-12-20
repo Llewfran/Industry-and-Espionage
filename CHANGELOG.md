@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.82 (20 Dec 2026)
+- The Chairman's Controls (and every other panel on the Clock) now scroll when taller than the screen, so every button and Close can be reached on a TV or small screen. The preview button label is shorter.
+
 ## Clock 3.81 · Devices 1.04 (20 Dec 2026)
 - The relay link is sturdier: a message now gets five tries over about 12 s (each given 8 s) before any warning.
 - The red relay warning now says what went wrong and when (no connection, no answer, or the relay's reply code), checks the relay every 15 s and clears itself as soon as it answers. Tapping it checks at once; it also re-checks when the browser comes back online.
