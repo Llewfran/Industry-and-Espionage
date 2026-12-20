@@ -196,7 +196,10 @@ const alarmSeen = {};
 function devicesTick(){
   for (let i = 0; i < N; i++) {
     const f = devF[i]; if (!doc(f)) continue;
-    if (shown(el(f, '#bWatch'))) tap(f, '#bWatch');
+    // the fly-over film: let it play to the end (only Device 1 keeps its sound, so eight films do not play over each other)
+    const sf = el(f, '#sFly'), fv = el(f, '#flyVid');
+    if (fv && !fv.hidden && i > 0) fv.muted = true;
+    if (shown(el(f, '#bWatch')) && (!sf || !sf.classList.contains('film') || sf.classList.contains('arrived'))) tap(f, '#bWatch');
     if (shown(el(f, '#nameBox'))) tap(f, '#nmSkip');
     if (shown(el(f, '#vxAssist'))) { const want = types[i] === 'assisted' || types[i] === 'novice'; tap(f, want ? '#vxAsOn' : '#vxAsOff'); log('Device ' + (i + 1) + (want ? ' activates the Assistant.' : ' plays without the Assistant.')); }
     const a = el(f, '#alarm');
