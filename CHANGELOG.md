@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.80 (20 Dec 2026)
+- The Register's score rolls start 5 s later (at 5.5 s), after the quiet opening of Behold your Master; the time to 53 s is still shared equally and the winner still lands at 53 s.
+
 ## Clock 3.79 (20 Dec 2026)
 - The Register is paced to the full music: the 53 s before the winner is locked in are shared equally between the names (53 ÷ the number of names each), in a random order, with the Torch's name always rolled last so its score lands at 53 s, 3 s before the music ends.
 
