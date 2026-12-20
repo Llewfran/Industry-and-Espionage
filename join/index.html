@@ -69,6 +69,8 @@ video#flyVid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;back
 .reveal p{font-style:italic;font-size:20px;color:#f0dcae;max-width:22em;text-shadow:0 1px 6px #000}
 .intro-ui{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;transition:opacity .6s}
 .intro-ui .small{color:#e8d3a6;text-shadow:0 1px 4px #000}
+.sndbtn{font:600 italic 16px "Crimson Text",serif;color:#f0dcae;background:rgba(20,11,4,.55);border:1px solid rgba(216,178,94,.55);border-radius:20px;padding:7px 18px;text-shadow:0 1px 4px #000;cursor:pointer}
+.sndbtn.off{color:#e9c46a;border-color:#e9c46a}
 .opened .intro-ui{opacity:0;pointer-events:none}
 .gear{position:absolute;z-index:5;opacity:.85;filter:drop-shadow(0 4px 8px #000)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -247,7 +249,7 @@ body.demo .live-only,body:not(.demo) .demo-only{display:none!important}
   </div>
   <div class="intro-ui">
     <button class="btn" id="bEnter">Enter the Port</button>
-    <div class="small">Sound on, if you dare</div>
+    <button class="sndbtn" id="bMute" type="button">Sound off</button>
   </div>
 </section>
 
@@ -416,7 +418,11 @@ const $ = id => document.getElementById(id);
 /* ---------- sound: brass, steam and deep tones only ---------- */
 let AC = null;
 const ac = () => { try { if (!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch(e){} return AC; };
-function tone(type, f, at, dur, vol, bright){
+/* Sound is on by default; the start screen's Sound off button silences this Device (remembered), vibration stays (designer, 20 Dec) */
+const MUTED = () => { try { return JSON.parse(localStorage.getItem('ie-mute')) === true; } catch (e) { return false; } };
+if (window.IESfx) { const p0 = IESfx.play; IESfx.play = function(){ return MUTED() ? true : p0.apply(this, arguments); }; }
+if (window.gateSound) { const g0 = window.gateSound; window.gateSound = function(){ return MUTED() ? 4.6 : g0.apply(this, arguments); }; }
+function tone(type, f, at, dur, vol, bright){ if (MUTED()) return;
   const a = ac(); if (!a) return; const t = a.currentTime + at, br = bright || 3;
   const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
   o.type = type; o.frequency.setValueAtTime(f, t);
@@ -424,7 +430,7 @@ function tone(type, f, at, dur, vol, bright){
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .05); g.gain.setValueAtTime(vol, t + dur*.7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .05);
 }
-function noise(at, dur, vol, freq, q){
+function noise(at, dur, vol, freq, q){ if (MUTED()) return;
   const a = ac(); if (!a) return; const t = a.currentTime + at, len = Math.floor(a.sampleRate*dur);
   const b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0); for (let i=0;i<len;i++) d[i] = Math.random()*2-1;
   const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || .8;
@@ -453,7 +459,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.99';
+const REV = '1.00';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -492,10 +498,10 @@ if (hash.get('t') || hash.get('g') || hash.get('h')) history.replaceState(null, 
 
 /* sound needs one touch on Devices; the page may have been opened by the camera */
 const soundOn = () => { const a = ac(); return !!a && a.state === 'running'; };
-const wake = () => { ac(); try { if (FLY.vid && FLYV.muted) { FLYV.muted = false; FLYV.play().catch(() => {}); } } catch (e) {}
+const wake = () => { ac(); try { if (FLY.vid && FLYV.muted && !MUTED()) { FLYV.muted = false; FLYV.play().catch(() => {}); } } catch (e) {}
   setTimeout(() => { let mutedFilm = false; try { mutedFilm = FLY.vid && FLYV.muted; } catch (e) {} if (soundOn() && !mutedFilm) $('bSound').hidden = true; }, 60); };
 document.addEventListener('pointerdown', wake, { passive: true });
-$('bSound').addEventListener('click', () => { wake(); if (FLY.vid) { FLYV.muted = false; FLYV.play().catch(() => {}); $('bSound').hidden = true; } else if (FLY.on && !FLY.arr) flySound(); });
+$('bSound').addEventListener('click', () => { wake(); if (MUTED()) return; if (FLY.vid) { FLYV.muted = false; FLYV.play().catch(() => {}); $('bSound').hidden = true; } else if (FLY.on && !FLY.arr) flySound(); });
 
 /* the encrypted line to the Port clock */
 let LINK = null, waiting = null; const liveFns = [];
@@ -749,6 +755,9 @@ async function claim(n){
 }
 
 /* intro */
+const muteLbl = () => { const m = MUTED(); $('bMute').textContent = m ? 'Sound on' : 'Sound off'; $('bMute').classList.toggle('off', m); };
+$('bMute').addEventListener('click', () => { store.set('ie-mute', !MUTED()); muteLbl(); if (!MUTED()) { const a = ac(); if (window.IESfx) IESfx.play(a, 'card-move', 0, .8); } });
+muteLbl();
 $('bEnter').addEventListener('click', () => { const a = ac(); if (window.IESfx) IESfx.play(a, 'open-horn', 0, 1); $('sIntro').classList.add('opened'); });   // the Dramatic horn (designer, 20 Dec)
 if (VJOIN) $('bToPass').textContent = 'Join the Decade';
 $('bToPass').addEventListener('click', () => { if (VJOIN) { wake(); if (window.IEV) IEV.joinScreen(); return; } show('sScan'); renderPicker(); });
@@ -1406,9 +1415,9 @@ function flyFilm(){
   FLY.on = false; FLY.vid = true; FLY.arr = false; $('bSound').hidden = true; $('sFly').classList.add('film');
   if (FLYV.dataset.src !== src) { FLYV.dataset.src = src; FLYV.src = src; }
   FLYV.hidden = false; try { FLYV.currentTime = 0; } catch (e) {}
-  FLYV.muted = false;
+  FLYV.muted = MUTED();
   const p = FLYV.play();
-  if (p && p.catch) p.catch(() => { if (!FLY.vid) return; FLYV.muted = true; $('bSound').hidden = false; FLYV.play().catch(flyFallback); });
+  if (p && p.catch) p.catch(() => { if (!FLY.vid) return; FLYV.muted = true; $('bSound').hidden = MUTED(); FLYV.play().catch(flyFallback); });
   return true;
 }
 function flyFallback(){ if (!FLY.vid) return; FLY.vid = false; FLYV.pause(); FLYV.hidden = true; fly3D(); }

@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Devices 1.00 · 20 Dec 2026: Sound off
+
+- Sound is on by default. The start screen's **Sound off** button (in place of "Sound on, if you dare") silences everything on that Device: the recordings, the fly-over film and any sound made in code. Vibration stays. The Device remembers the choice; the same button then reads **Sound on**.
+- The invitation credits "a Francoise Edwards Game" (Devices 0.99).
+
 ## Devices 0.98 · 20 Dec 2026: the invitation at dusk
 
 - The Device's start screen is now the harbour of Brasshaven at sunset (the fly-over film's first frame, `shared/dusk.jpg`, drifting slowly) with a parchment invitation in a brass frame, sealed in red wax: "Industry & Espionage · a Francoise Edwards Game · You are invited to the Twelfth Decade. The Brass Torch awaits its Master." Enter the Port lifts the invitation away to the Dramatic horn and shows "Welcome to Brasshaven" over the darkened harbour. The wooden doors, medallion and gears are gone.
