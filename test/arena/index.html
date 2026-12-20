@@ -93,7 +93,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms / W));
 const rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], between = (a, b) => a + rnd() * (b - a);
 document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.w)));
 { const q = /[?&]w=(\d+)/.exec(location.search); if (q) setSpeed(+q[1]); }   // ?w=16: a faster start, for testing
-const Q = () => '&warp=' + W + '&w0=' + W0;
+const Q = () => '&warp=' + W + '&w0=' + W0 + '&relay=local';   // the test talks only inside this browser, never through the public relay
 
 /* ---------- the stage ---------- */
 const clockF = $('clock'), devF = [], devBox = [];
