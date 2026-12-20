@@ -17,6 +17,14 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.75 · Devices 0.94 · 20 Dec 2026: ambience button and the last recordings
+
+- **Background ambience** (Clock control): a button turns it on or off (on by default, remembered). The six Ambient tracks (A, C, D, E, F, G; B is the same recording as A) play in a random order, round and round, under the Calls; quieter while the Herald speaks.
+- **Year Four** now has its recording (shared by both games): every Herald message can now be played on the Port clock.
+- **The telex (Short Telex 2)**: on the Clock for Herald notes, gossip, confessions and reclaims; on the Herald's Device for a new message and a reclaim request, and softly when a Device is armed.
+- **Opening a Warehouse in virtual play**: Key Turn B, Bolt slide B and Door Swing B, on the Iron Gate's key, bolt and door. The physical Iron Gate keeps its own sound.
+- **Thirty seconds** on the Devices: the designer's spoken reminder replaces the three whistles.
+
 ## Year Clock 3.74 · Devices 0.93 · 20 Dec 2026: the recorded Herald and the Clock's new sounds
 
 **The Herald's voice (shared/herald).** The designer's recordings of every Herald message play on the Port clock, for the whole Chamber. The Herald starts each one from their Device: the message screen has **Play on the Port clock** (and **Stop the recording**). The clock shows "The Herald speaks" while it plays and lowers its ambience. Physical and virtual play each get their own Welcome, Year Ten, Silent Procession and Great Reveal; the Legend and the other years are shared. Year Four has no recording yet: the Herald reads it aloud. The Herald's Farewell plays by itself on the clock's closing screen.

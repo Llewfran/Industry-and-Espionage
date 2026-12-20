@@ -688,7 +688,7 @@ body.dial-gauge .steam{display:block}
 </div></div>
 <audio id="mFin" src="music/review-lines.mp3" preload="auto"></audio>
 <audio id="mFan" src="music/register-behold.mp3" preload="auto"></audio>
-<audio id="mAmb" src="music/ambient-a.mp3" loop preload="auto"></audio>
+<audio id="mAmb" src="music/ambient-a.mp3" preload="auto"></audio>
 <audio id="mHer" preload="none"></audio>
 <div class="hsay" id="hSay" hidden><b>The Herald speaks</b><span id="hSayT"></span></div>
 
@@ -718,6 +718,7 @@ body.dial-gauge .steam{display:block}
       <button class="ghost" id="mLonger">Calls +15 s</button>
       <div class="wide sub" id="mInfo" style="font-size:17px"></div>
       <button class="ghost wide" id="mDial">Switch dial</button>
+      <button class="ghost wide" id="mAmbBtn">Background ambience: on</button>
       <button class="ghost wide" id="mJoin">Join screen · seats</button>
       <button class="ghost wide" id="mChair">Chairman's device</button>
       <button class="ghost" id="mEndYear">End the year now</button>
@@ -741,7 +742,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.74';
+const REV = '3.75';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -825,14 +826,22 @@ const gateCloseSound = () => rec('gates-a', 1);
 const telex = () => rec('telex', .9);
 /* the Port's ambience (Ambient A), quiet under the Calls from the first year to the Decade in Review; it dips while the Herald speaks */
 const AMB_VOL = .22;
-function ambOn(){ const a = $('mAmb'); if (!a) return; a.volume = $('mHer').paused ? AMB_VOL : .06; if (a.paused) a.play().catch(() => {}); }
+/* the Clock control's Background ambience button (designer, 20 Dec) turns it on or off; the six Ambient tracks play in a random order, round and round */
+let herOn = false;
+const AMB = ['a', 'c', 'd', 'e', 'f', 'g'];   // Ambient B is the same recording as A
+let ambCur = -1;
+function ambNext(){ const a = $('mAmb'); if (!a || S.amb === false) return; let i; do { i = Math.floor(Math.random() * AMB.length); } while (AMB.length > 1 && i === ambCur);
+  ambCur = i; a.src = 'music/ambient-' + AMB[i] + '.mp3'; a.volume = !herOn ? AMB_VOL : .06; a.play().catch(() => {}); }
+function ambOn(){ const a = $('mAmb'); if (!a || S.amb === false) return; a.volume = !herOn ? AMB_VOL : .06; if (!a.paused) return;
+  if (ambCur < 0 || a.ended) ambNext(); else a.play().catch(() => {}); }
 function ambOff(){ const a = $('mAmb'); if (a) a.pause(); }
-const ambDuck = on => { const a = $('mAmb'); if (a) a.volume = on ? .06 : AMB_VOL; };
+function ambLbl(){ const b = $('mAmbBtn'); if (b) b.textContent = 'Background ambience: ' + (S.amb === false ? 'off' : 'on'); }
+const ambDuck = on => { herOn = on; const a = $('mAmb'); if (a) a.volume = on ? .06 : AMB_VOL; };
 /* the Herald's recorded messages (designer, 20 Dec; shared/herald): the Herald starts each one from their Device, and it plays here,
-   on the Port clock, for the whole Chamber. Year Four has no recording: the Herald reads it aloud. */
+   on the Port clock, for the whole Chamber. */
 const HER = {
-  p: { legend: 'legend', 1: 'welcome-p', 2: 'year2', 3: 'year3', 5: 'year5', 6: 'proc6-p', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-p', reveal: 'reveal-p', farewell: 'farewell' },
-  v: { legend: 'legend', welcome: 'welcome-v', 1: 'year1-v', 2: 'year2', 3: 'year3', 5: 'year5', 6: 'proc6-v', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-v', reveal: 'reveal-v', farewell: 'farewell' } };
+  p: { legend: 'legend', 1: 'welcome-p', 2: 'year2', 3: 'year3', 4: 'year4', 5: 'year5', 6: 'proc6-p', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-p', reveal: 'reveal-p', farewell: 'farewell' },
+  v: { legend: 'legend', welcome: 'welcome-v', 1: 'year1-v', 2: 'year2', 3: 'year3', 4: 'year4', 5: 'year5', 6: 'proc6-v', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-v', reveal: 'reveal-v', farewell: 'farewell' } };
 const HER_TITLE = { legend: 'The Legend of the Brass Torch', welcome: 'The Welcome', reveal: 'The Great Reveal', farewell: 'Farewell' };
 let herEnd = null;
 function heraldPlay(key, onEnd){
@@ -1558,6 +1567,8 @@ $('mEndYear').addEventListener('click',()=>{ closeMenu(); yearEndTone(); if (!is
 function freshDecade(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S = { phase:'setup', players:S.players, callSec:120, pace:S.pace || 'standard', settleSec:S.settleSec, dial:S.dial, pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[], play:S.play, indMode:S.indMode, confOn:S.confOn }; startLink(); save(); }
 $('mReset').addEventListener('click',()=>{ closeMenu(); freshDecade(); render(); });
 $('mFarewell').addEventListener('click',()=>{ closeMenu(); regShow(-3); });
+$('mAmbBtn').addEventListener('click', () => { S.amb = S.amb === false; save(); ambLbl(); if (S.amb) ambOn(); else ambOff(); });
+ambLbl();
 /* a notice from the Herald (restarts, the year's times): in the Chamber and on every Device */
 function heraldNote(text){
   $('gossip').querySelector('.gk').textContent = 'From the Herald'; $('gossipT').textContent = text;
@@ -2066,6 +2077,7 @@ addEventListener('resize', rvFit);
 // prime the two music players on any touch, so the Chairman's device can start them later (the browsers' sound rule)
 let rvPrimed = false;
 $('mHer').addEventListener('ended', heraldDone);
+$('mAmb').addEventListener('ended', ambNext);
 window.__snd = { yearTone, warnTone, callOpenSound, gateCloseSound, yearEndTone, telex, heraldPlay, heraldStop, ambOn, ambOff };   // test hook
 document.addEventListener('pointerdown', () => { if (rvPrimed) return; rvPrimed = true;
   if (!$('mHer').src) $('mHer').src = '../shared/herald/year8.mp3';

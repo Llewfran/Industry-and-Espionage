@@ -431,7 +431,9 @@ function fanfare(){
 }
 const clunk = () => { tone('sine', 85, 0, .5, .35, 2); tone('triangle', 55, 0, .6, .25, 2); noise(0, .5, .07, 500, .7); };
 /* the fly-over: Take the Crown (shared/sfx/flyover.mp3), its big hit at 9.5 s as the roof and number appear; else the sounds made in code */
-if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty', 'leave', 'title']);
+if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty-voice', 'leave', 'title', 'telex']);
+/* the Herald's telex (designer, 20 Dec): a new Herald message, a reclaim request, arming the Device; the old chime only if the file failed */
+const telexChime = q => { if (!(window.IESfx && IESfx.play(ac(), 'telex', 0, q ? .35 : .9))) softChime(q); };
 const FLY_HIT = 9.5;
 const flySound = () => { const off = FLY.on ? (performance.now() - FLY.t0)/1000 : 0;
   if (window.IESfx && IESfx.play(ac(), 'flyover', 0, .9, off)) { FLY.rec = true; return; }
@@ -443,7 +445,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.93';
+const REV = '0.94';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -512,7 +514,7 @@ function onLink(m){
   if (m.t === 'release' && m.dev === dev && m.why === 'moved') { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null); try { document.getElementById('vx').classList.remove('on'); } catch (e) {}
     info('Your Warehouse has moved', 'The Herald approved a new Device for your Warehouse. This Device is no longer in the game.', 'Understood'); } return; }
   if (m.t === 'vreclaim-r' && m.dev === dev) reclaimReply(m);
-  if (m.t === 'vreclaimq' && m.dev === dev) { $('rqBox').hidden = false; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} softChime(false); }
+  if (m.t === 'vreclaimq' && m.dev === dev) { $('rqBox').hidden = false; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} telexChime(false); }
   if (m.t === 'release' && m.dev === dev) { const h = held(); if (h && h.seat === m.seat) { store.set('ie-seat', null);
     $('notice').querySelector('.t').textContent = 'Your Pass was taken'; $('notice').querySelector('.how').textContent = 'Another Device presented the Order Pass you scanned. Scan your own Order Pass with your camera again.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; } }
 }
@@ -550,8 +552,8 @@ function heraldMsg(key){
 }
 $('hmAgain').addEventListener('click', () => $('hmBody').scrollTo({ top: 0, behavior: 'smooth' }));
 /* the Herald's recorded voice (designer, 20 Dec): this button plays the message on the Port clock, for the whole Chamber.
-   Year Four has no recording: the Herald reads it aloud. */
-const H_REC = { p: ['legend', '1', '2', '3', '5', '6', '7', '8', '9', '10', 'reveal'], v: ['legend', 'welcome', '1', '2', '3', '5', '6', '7', '8', '9', '10', 'reveal'] };
+   */
+const H_REC = { p: ['legend', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'reveal'], v: ['legend', 'welcome', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'reveal'] };
 let hSayKey = null;
 function hmPlayLbl(){
   const k = $('hMsg').dataset.key, has = H_REC[(ST ? ST.play === 'virtual' : VJOIN) ? 'v' : 'p'].includes(String(k));
@@ -593,7 +595,7 @@ function heraldCue(){
   if (VJOIN && k === 1 && !store.get(gkey('ie-vassist'))) { $('bHStart').hidden = true; $('bHAgain').hidden = true; return; }   // virtual: after the fly-over and the Assistant choice
   const ks = String(k), t = H_TEXT()[k] || {}, read = hRead().includes(ks);
   if (!read) {
-    if ($('hMsg').hidden || ($('hMsg').dataset.key !== ks && $('hMsg').dataset.after !== ks)) { $('hMsg').dataset.key = ks; heraldMsg(k); softChime(false); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+    if ($('hMsg').hidden || ($('hMsg').dataset.key !== ks && $('hMsg').dataset.after !== ks)) { $('hMsg').dataset.key = ks; heraldMsg(k); telexChime(false); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
     $('bHStart').hidden = true; $('bHAgain').hidden = true; return;
   }
   const procKey = t.proc ? (k === 'reveal' ? 'reveal' : k) : null, procDone = !!(ST.procDone || {})[procKey];
@@ -1010,7 +1012,7 @@ function showAlarm(kind, quiet){
   $('aKick').textContent = a.kick; $('aTitle').innerHTML = a.title; $('aText').textContent = a.text; $('bAlarm').textContent = a.btn;
   $('aTimer').hidden = !a.timer; $('alarm').hidden = false;
   // recorded reminders (designer's picks, 15 Dec): two deep toots, three whistles, a deep boom, the Gold Star flourish; else the chime made in code
-  const REC = { next: 'call-next', thirty: 'thirty', out: 'leave', title: 'title' }[kind];
+  const REC = { next: 'call-next', thirty: 'thirty-voice', out: 'leave', title: 'title' }[kind];   // thirty: the designer's own voice (20 Dec)
   const recd = REC && (kind === 'title' || !quiet) && window.IESfx && IESfx.play(ac(), REC, 0, 1);
   if (recd) {} else if (kind === 'title') fanfare(); else if (!quiet) { softChime(false); setTimeout(() => softChime(false), 2600); }
   if (!quiet) try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
@@ -1027,7 +1029,7 @@ const hello = () => { if (!LINK) return; LINK.send({ t: 'hello' });
   if (held() && myName() && !store.get(gkey('ie-name-sent'))) sendName(); };
 function toWatch(){ $('sFly').classList.remove('arrived','flying'); try { FLY.on = false; } catch(e){} show('sWatch'); renderWatch(); hello();
   if (myName() == null && $('notice').hidden) setTimeout(askName, 600); else setTimeout(restoreView, 300); }
-function arm(){ wake(); armed = true; stayAwake(); softChime(true); renderWatch(); hello(); }
+function arm(){ wake(); armed = true; stayAwake(); telexChime(true); renderWatch(); hello(); }
 $('bWatch').addEventListener('click', () => { toWatch(); arm(); });
 $('bArm').addEventListener('click', arm);
 $('bWFly').addEventListener('click', () => { const h = held(); if (h) { wake(); flyTo(h.seat, h.players); } });
@@ -1526,6 +1528,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=20"></script>
+<script src="virtual.js?v=21"></script>
 </body>
 </html>

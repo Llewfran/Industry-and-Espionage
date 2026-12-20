@@ -60,7 +60,10 @@
     const g = document.getElementById('ieGate'), gt = g.querySelector('.gt'), gs = g.querySelector('.gs');
     gt.textContent = o.title || 'THE IRON GATE'; gt.style.opacity = 1; gs.textContent = o.sub || '';
     g.className = 'on';
-    if (o.ctx && root.gateSound) { try { if (o.ctx.state === 'suspended') o.ctx.resume(); root.gateSound(o.ctx); } catch (e) {} }
+    // a virtual Warehouse opening (designer, 20 Dec): Key Turn B, Bolt slide B, Door Swing B, on the key, bolt and door below
+    const seq = o.warehouse && o.ctx && root.IESfx && ['key-turn', 'bolt-slide', 'door-swing'].every(n => root.IESfx.ready(n));
+    if (seq) { try { if (o.ctx.state === 'suspended') o.ctx.resume(); root.IESfx.play(o.ctx, 'key-turn', 0, 1); root.IESfx.play(o.ctx, 'bolt-slide', .75, 1); root.IESfx.play(o.ctx, 'door-swing', 1.6, 1); } catch (e) {} }
+    else if (o.ctx && root.gateSound) { try { if (o.ctx.state === 'suspended') o.ctx.resume(); root.gateSound(o.ctx); } catch (e) {} }
     const at = (ms, f) => timers.push(setTimeout(f, ms)), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
     at(0, () => g.classList.add('keyin'));                                    // the key is in the lock
     at(90, () => g.classList.add('turn'));                                    // it turns: two clicks and the clack
@@ -72,4 +75,5 @@
     at(4300, () => { g.className = ''; timers = []; if (o.onDone) o.onDone(); });
   }
   root.IronGate = { play, stop };
+  if (root.IESfx) root.IESfx.load(['key-turn', 'bolt-slide', 'door-swing']);
 })(window);

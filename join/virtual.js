@@ -506,7 +506,7 @@ function myCall(){
 function gate(){
   stopCam(); setStep('port');
   const go = () => { act('enter', {}, () => openPort()); };
-  if (window.IronGate) IronGate.play({ ctx: J.ac(), sub: 'Warehouse ' + seat() + ' · your Call', onDone: go }); else go();
+  if (window.IronGate) IronGate.play({ ctx: J.ac(), sub: 'Warehouse ' + seat() + ' · your Call', warehouse: true, onDone: go }); else go();
 }
 let portTimer = 0, revealShown = '';
 function openPort(){
