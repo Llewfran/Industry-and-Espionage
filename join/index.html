@@ -537,7 +537,7 @@ function becameHerald(){
   if (store.get(gkey('ie-washerald'))) return;
   store.set(gkey('ie-washerald'), true);
   if (!ST || hKey() != null || !$('hMsg').hidden) return;   // between years the message itself says enough
-  info('You are the Herald', 'Before every year this Device will show you a message to read aloud to the Chamber, at your own pace. When you finish, a button here starts the year.', 'Very good');
+  info('You are the Herald', 'Before every year this Device will show you a message for the Chamber. Press Play on the Port clock and your recorded voice speaks it to the room, or read it aloud yourself. When you finish, a button here starts the year.', 'Very good');
 }
 function heraldMsg(key){
   let t = H_TEXT()[key]; if (!t) return;
