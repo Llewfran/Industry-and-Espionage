@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.81 · Devices 1.04 (20 Dec 2026)
+- The relay link is sturdier: a message now gets five tries over about 12 s (each given 8 s) before any warning.
+- The red relay warning now says what went wrong and when (no connection, no answer, or the relay's reply code), checks the relay every 15 s and clears itself as soon as it answers. Tapping it checks at once; it also re-checks when the browser comes back online.
+
 ## Clock 3.80 (20 Dec 2026)
 - The Register's score rolls start 5 s later (at 5.5 s), after the quiet opening of Behold your Master; the time to 53 s is still shared equally and the winner still lands at 53 s.
 

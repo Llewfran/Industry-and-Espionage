@@ -244,7 +244,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .tokrow button{min-height:48px;padding:0 14px;font-size:15px}
 .tokst{font-size:16px;font-weight:600;color:#5a3a14;min-height:1.3em}
 .tokst.ok{color:#2f6b2a}.tokst.bad{color:#9b2a1f}
-.relaywarn{position:fixed;left:0;right:0;top:0;z-index:30;background:#8e231b;color:#fff3ec;font:600 17px "Cinzel",serif;letter-spacing:.03em;text-align:center;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+.relaywarn{cursor:pointer;position:fixed;left:0;right:0;top:0;z-index:30;background:#8e231b;color:#fff3ec;font:600 17px "Cinzel",serif;letter-spacing:.03em;text-align:center;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.6)}
 .relaywarn[hidden]{display:none}
 /* pin pad */
 .overlay{position:fixed;inset:0;background:rgba(10,5,2,.82);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
@@ -744,7 +744,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.80';
+const REV = '3.81';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1725,6 +1725,7 @@ $('iTok').addEventListener('change', checkRelay);
 setTimeout(checkRelay, 400);
 /* the warning strip: shown whenever the relay refuses a message, cleared by the next message that goes through */
 IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.hidden = true; return; } w.textContent = '⚠ ' + IE.Link.problemText(kind, detail); w.hidden = false; });
+$('relayWarn').addEventListener('click', () => { const w = $('relayWarn'), t = w.textContent; w.textContent = '⚠ Checking the relay…'; IE.Link.recheck().then(ok => { if (!ok) w.textContent = t; }); });
 
 /* ---------- joining: the Devices ----------
    Each Device claims a seat with its Order Pass. No screen here ever shows which number a Device holds:

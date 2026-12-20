@@ -2,7 +2,7 @@
    Keeps a copy of the phone app after the first visit, so that without a connection the Codex chapters a player
    has earned and their private notes still open. Calls, alerts and the link to the Port clock need a connection.
    Sealed Codex chapters are never fetched ahead: only the pages the phone has earned are kept. */
-const VERSION = 'ie-phone-v84';
+const VERSION = 'ie-phone-v85';
 const SHELL = ['./', './index.html', './codex-reader.js', './herald-text.js?v=7', '../shared/link.js', '../shared/bench.js', '../shared/awake.js', '../shared/jsQR.js', '../shared/sfx.js?v=1', '../shared/gate-sound.js?v=2', '../shared/sfx/iron-gate.mp3', '../shared/sfx/flyover.mp3', '../shared/sfx/ship-clank.mp3', '../shared/sfx/call-next.mp3', '../shared/sfx/thirty.mp3', '../shared/sfx/leave.mp3', '../shared/sfx/title.mp3', '../shared/sfx/telex.mp3', '../shared/sfx/open-horn.mp3', '../shared/sfx/card-move.mp3', '../shared/sfx/inhand.mp3', '../shared/sfx/thirty-voice.mp3', '../shared/sfx/key-turn.mp3', '../shared/sfx/bolt-slide.mp3', '../shared/sfx/door-swing.mp3', '../shared/iron-gate.js', '../shared/awake.mp4', '../shared/leather.jpg', '../shared/dusk.jpg', '../shared/vgame.js?v=5', './virtual.js?v=24'];
 
 self.addEventListener('install', e => {

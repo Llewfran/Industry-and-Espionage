@@ -99,7 +99,19 @@ const sha = async (label, raw) => crypto.subtle.digest('SHA-256', new Uint8Array
 /* the relay account: with a token every message counts against the account's allowance, not this Wi-Fi's free one */
 const authOf = token => token ? b64u.to(enc.encode('Bearer ' + token)) : '';
 const problems = new Set();                       // listeners told when the relay refuses a message
-const tellProblem = (kind, detail) => problems.forEach(f => { try { f(kind, detail); } catch (e){} });
+let lastKind = '';
+const tellProblem = (kind, detail) => { lastKind = kind; if (kind === 'net') watchNet(); problems.forEach(f => { try { f(kind, detail); } catch (e){} }); };
+/* after a message could not get through (20 Dec 2026): look at the relay every 15 s and clear the warning as soon as it answers,
+   so a short drop does not leave the warning up all evening; also when the browser says it is back online, or on a tap */
+let netTimer = 0;
+async function recheck(){
+  if (lastKind !== 'net') return true;
+  try { const r = await fetch('https://ntfy.sh/v1/health', { cache: 'no-store' }); const j = await r.json();
+    if (r.ok && j && j.healthy !== false){ clearInterval(netTimer); netTimer = 0; tellProblem('', ''); return true; } } catch (e){}
+  return false;
+}
+function watchNet(){ if (!netTimer) netTimer = setInterval(recheck, 15000); }
+try { addEventListener('online', () => setTimeout(recheck, 1500)); } catch (e){}
 async function account(token){
   try { const r = await fetch('https://ntfy.sh/v1/account' + (token ? '?auth=' + authOf(token) : ''));
     if (r.status === 401 || r.status === 403) return { ok: false, why: 'auth' };
@@ -127,7 +139,7 @@ async function open(gameKey, onMsg, opts){
   } else {
     const auth = authOf(opts.token);
     es = new EventSource(RELAY + topic + '/sse?since=' + (opts.since || '10m') + (auth ? '&auth=' + auth : ''));
-    es.onopen = () => setStatus('live');
+    es.onopen = () => { setStatus('live'); if (lastKind === 'net') recheck(); };
     es.onerror = () => setStatus('reconnecting');
     es.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x){ return; } if (d.event && d.event !== 'message') return; if (d.message) deliver(d.message); };
   }
@@ -135,14 +147,18 @@ async function open(gameKey, onMsg, opts){
     const body = await seal(Object.assign({}, obj, { _from: me, _id: newId(), _at: Date.now() }));
     if (bc){ bc.postMessage(body); return true; }
     const auth = authOf(opts.token), url = RELAY + topic + (auth ? '?auth=' + auth : '');
-    for (let i = 0; i < 3; i++){
-      try { const r = await fetch(url, { method: 'POST', body });
-        if (r.ok){ tellProblem('', ''); return true; }
+    // five tries over about 12 s (each try given 8 s to answer); only then is the warning shown, with what went wrong and when
+    let why = '';
+    for (let i = 0; i < 5; i++){
+      const ac = typeof AbortController === 'function' ? new AbortController() : null, to = ac ? setTimeout(() => ac.abort(), 8000) : 0;
+      try { const r = await fetch(url, { method: 'POST', body, signal: ac ? ac.signal : undefined }); clearTimeout(to);
+        if (r.ok){ if (lastKind) tellProblem('', ''); return true; }
         if (r.status === 429){ tellProblem('limit', opts.token ? 'account' : 'free'); return false; }   // the day's allowance is used up
         if (r.status === 401 || r.status === 403){ tellProblem('auth', ''); return false; }            // the token was refused
-      } catch (e){}
-      await new Promise(r => setTimeout(r, 800*(i + 1))); }
-    tellProblem('net', ''); return false;
+        why = 'the relay answered ' + r.status;
+      } catch (e){ clearTimeout(to); why = e && e.name === 'AbortError' ? 'no answer within 8 seconds' : (typeof navigator !== 'undefined' && navigator.onLine === false ? 'this device is offline' : 'no connection'); }
+      await new Promise(r => setTimeout(r, 600*(i + 1))); }
+    const d = new Date(); tellProblem('net', why + ' at ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); return false;
   }
   return { send, close(){ closed = true; es && es.close(); bc && bc.close(); }, get status(){ return status; }, topic };
 }
@@ -154,8 +170,8 @@ const passOf = t => PASSES.indexOf(t) + 1;   // 0 if not a Pass
 /* the Herald's card: one printed code (#h=…). The phone that scans it, once it has joined, becomes the Herald's phone */
 const HERALD = 'F88KPpT7';
 
-root.IE = { QR: { matrix: qrMatrix, svg: qrSvg }, Link: { open, newKey, newId, local: localMode, account, onProblem: f => problems.add(f) }, PASSES, passOf, HERALD };
+root.IE = { QR: { matrix: qrMatrix, svg: qrSvg }, Link: { open, newKey, newId, local: localMode, account, recheck, onProblem: f => problems.add(f) }, PASSES, passOf, HERALD };
 /* a plain-words account of what went wrong, for every screen */
 root.IE.Link.problemText = (kind, detail) => kind === 'limit' ? (detail === 'account' ? 'The relay refused a message: your account\'s daily allowance is used up.' : 'The relay refused a message: today\'s free allowance for this Wi-Fi is used up. Add your relay token on the clock\'s setup screen.')
-  : kind === 'auth' ? 'The relay did not accept the token. Check it on the clock\'s setup screen.' : kind === 'net' ? 'The relay could not be reached. Check the internet connection.' : '';
+  : kind === 'auth' ? 'The relay did not accept the token. Check it on the clock\'s setup screen.' : kind === 'net' ? 'A message could not reach the relay' + (detail ? ' (' + detail + ')' : '') + '. Checking again every 15 seconds: this warning clears itself when the relay answers. Tap to check now.' : '';
 })(window);
