@@ -676,6 +676,7 @@ body.dial-gauge .steam{display:block}
   <div class="hdr"><span>The Decade in Review</span><small id="rvLbl"></small></div>
   <div id="rvBoard"></div><svg id="rvChains" viewBox="0 0 1280 720"></svg>
   <div id="rvTick"><div class="lb">The Port Gazette</div><div class="tr"><div id="rvStrip"></div></div></div>
+  <button class="ghost" id="bPrevEnd" hidden style="position:absolute;bottom:22px;right:22px;z-index:20;padding:6px 14px;font-size:14px;opacity:.75">End the preview</button>
   <div id="rvHold" hidden><div class="lb">The Port Gazette</div><div class="ht">The Port holds its breath<small id="rvHoldWho">The Chairman will begin the Register</small></div><button class="brass" id="bRgHere" style="margin-right:12px;padding:8px 18px;font-size:16px">Begin the Register</button></div>
   <div id="rvTitle"><h2>The Decade in Review</h2><div>Ten years in the Port of Ironreach</div></div>
   <div id="rgBox"><h3>The Formal Register</h3><div id="rgEnts"></div>
@@ -727,6 +728,7 @@ body.dial-gauge .steam{display:block}
       <button class="brass wide" id="mRg" hidden>Begin the Formal Register</button>
       <button class="ghost wide" id="mLocal">Score the Great Reveal on this Chamber Device</button>
       <button class="ghost wide" id="mFarewell">Farewell and close the Port</button>
+      <button class="ghost wide" id="mPreview">Preview the finale (a sample Decade · nothing is kept)</button>
       <button class="brass wide" id="mClose">Close</button>
     </div>
   </div>
@@ -742,7 +744,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.77';
+const REV = '3.78';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -2191,12 +2193,27 @@ function rvLoop(){
     while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f();
     if (rvTick) { const x = rvTick.trackW - rvTick.v * (t - rvTick.t0); $('rvStrip').style.transform = 'translateX(' + x + 'px)';
       const mid = rvTick.trackW * .35 - x, m = rvTick.msgs.find(m => mid >= m.from && mid < m.to); rvLit(m ? m.n : 0); }
-    if (fin.ended || t >= RV_LEN - .1) { while (rvI < rvEv.length) rvEv[rvI++].f(); rvMode = 'hold'; $('rvTick').classList.remove('on'); $('rvHold').hidden = false; }
+    if (fin.ended || t >= RV_LEN - .1) { while (rvI < rvEv.length) rvEv[rvI++].f(); rvMode = 'hold'; $('rvTick').classList.remove('on');
+      if (rvPrev) setTimeout(() => { if (rvPrev && rvMode === 'hold') startRegister(); }, 3000); else $('rvHold').hidden = false; }
   }
   if (rvMode === 'register') { const t = fan.currentTime; while (rvI < rvEv.length && rvEv[rvI].t <= t) rvEv[rvI++].f(); rgTick(t);
-    if (fan.ended) { rvMode = 'done'; setTimeout(() => { $('oRv').hidden = true; regShow(-3); }, 2500); } }
+    if (fan.ended) { rvMode = 'done'; setTimeout(() => { if (rvPrev) return endPreview(); $('oRv').hidden = true; regShow(-3); }, 2500); } }
   if (rvMode === 'review' || rvMode === 'register') rvRaf = requestAnimationFrame(rvLoop);
 }
+/* Preview the finale (designer, 20 Dec): the Decade in Review and the Register with a sample Decade (app/preview-finale.json),
+   at real speed with the real music, then back to where the Clock was. Nothing is sent to the Devices and nothing is saved. */
+let rvPrev = null;
+function startPreview(){
+  fetch('preview-finale.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+    rvPrev = { rvd: RVD }; RVD = Object.assign({ id: 'preview' }, d); $('bPrevEnd').hidden = false; audio(); startReview();
+  }).catch(() => alert('The sample Decade could not be loaded. Check the Internet connection.'));
+}
+function endPreview(){
+  if (!rvPrev) return; cancelAnimationFrame(rvRaf); rvMode = ''; $('mFin').pause(); $('mFan').pause();
+  RVD = rvPrev.rvd; rvPrev = null; $('bPrevEnd').hidden = true; $('oRv').hidden = true; ambOn();
+}
+$('bPrevEnd').addEventListener('click', endPreview);
+$('mPreview').addEventListener('click', () => { closeMenu(); startPreview(); });
 function rvPlay(a){ a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => { $('rvTap').hidden = false; $('bRvTap').onclick = () => { $('rvTap').hidden = true; a.play(); }; }); }
 function startReview(){
   if (!RVD) return; keepAwake(); audio(); $('oReg').hidden = true;

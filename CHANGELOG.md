@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.78 (20 Dec 2026)
+- Chairman's Controls: Preview the finale. Plays the Decade in Review and the Formal Register with a sample 8-player Decade (app/preview-finale.json) at real speed with the real music, then returns to the Clock. An End the preview button stops it at any time. Nothing is sent to the Devices or saved.
+
 ## Clock 3.77 (20 Dec 2026)
 - The Register: the winner's name and the Brass Torch are now locked in exactly 3 s before Behold your Master ends (53.0 s), taken from the music's own length; the thank-you line follows 1.5 s later. The Decade in Review already runs to the full 1:45 of Review The Lines.
 
