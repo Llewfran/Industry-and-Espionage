@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Devices 1.03 (20 Dec 2026)
+- The Iron Gate is redrawn: riveted iron gate leaves with brass-studded straps, an engraved brass lock with turning gears, a gear-bowed brass key that turns twice, a heavy steel bolt that is drawn back as light shows at the seam, then the gates swing inward onto the harbour at dusk with steam, warm light and a push through. Same timing and sounds as before; fits portrait and landscape.
+
 ## Devices 1.02 · 20 Dec 2026: the In-Hand reveal
 
 - Every In-Hand card reveal plays the same music: the opening of *Da Vinci* (6.5 s), ending as the card settles face up. One sound for every card, so no one in or near the Port can hear whether it was a Force Majeure, Boom Time or a Resource.
