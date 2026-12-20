@@ -742,7 +742,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.75';
+const REV = '3.76';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -817,13 +817,16 @@ let blowT = null;
    the Port opens (each year, each Procession): Horn A · a Call opens: Whistle A · thirty seconds left: Bell D ·
    a Call ends: Gates A · a year ends: "A year is complete and the iron gate locked", then the deep boom ·
    Herald notes, gossip, confessions and reclaims: the telex (when its file is added) · the Brass Torch: Take the Crown */
-if (window.IESfx) IESfx.load(['horn-a', 'whistle-a', 'bell-d', 'gates-a', 'year-announce', 'year-boom', 'telex', 'torch']);
+if (window.IESfx) IESfx.load(['horn-a', 'whistle-a', 'bell-d', 'gates-a', 'year-announce', 'year-boom', 'telex', 'torch', 'card-move']);
 const rec = (n, vol) => !!(window.IESfx && IESfx.play(audio(), n, 0, vol));
 function blowDial(){ if (S.dial === 'gauge') { const r = document.getElementById('sRun'); r.classList.add('blow'); clearTimeout(blowT); blowT = setTimeout(() => r.classList.remove('blow'), 2600); } }
 const portOpenSound = () => rec('horn-a', 1);
 function callOpenSound(){ rec('whistle-a', 1); blowDial(); }
 const gateCloseSound = () => rec('gates-a', 1);
 const telex = () => rec('telex', .9);
+/* a card moves or appears in the Reveal: Slide and click (designer, 20 Dec); no more than one every quarter of a second, so a row of cards ticks rather than rattles */
+let cardAt = 0;
+const cardSound = () => { const n = performance.now(); if (n - cardAt < 240) return; cardAt = n; rec('card-move', .7); };
 /* the Port's ambience (Ambient A), quiet under the Calls from the first year to the Decade in Review; it dips while the Herald speaks */
 const AMB_VOL = .22;
 /* the Clock control's Background ambience button (designer, 20 Dec) turns it on or off; the six Ambient tracks play in a random order, round and round */
@@ -1766,7 +1769,7 @@ function snap(at, vol){ return; const ac = audio(); if (!ac) return; const t = a
   const g = ac.createGain(); g.gain.value = vol || .5; src.connect(hp); hp.connect(g); g.connect(ac.destination); src.start(t); }
 function crackle(at){ for (let i = 0; i < 9; i++) snap(at + i*.07 + Math.random()*.05, .25 + Math.random()*.3); bell(73.4, at, 2.5, .35); }
 const SND = {
-  card: () => { snap(0, .55); tone('triangle', 1320, .01, .05, .03); },
+  card: () => cardSound(),
   flip: () => { clank(0, .35); snap(.05, .6); bell(523.3, .25, 1.6, .22); bell(784, .4, 1.8, .14); },
   year: () => { clank(0, .45); bell(146.8, .05, 2.6, .35); },
   fire: () => crackle(0),
@@ -2131,7 +2134,7 @@ function rvBuild(){
       return `<g class="chain" id="rvch${i}">${l}<line x1="${x}" x2="44" y1="${y1}" y2="${y1}" stroke="#c9973f" stroke-width="2"/><line x1="${x}" x2="44" y1="${y2}" y2="${y2}" stroke="#c9973f" stroke-width="2"/></g>`; }).join('');
   return { R, N, pacts };
 }
-function rvLay(w, k){ const e = $('rvl' + w.s + '_' + k); if (!e) return; e.classList.add('on');
+function rvLay(w, k){ const e = $('rvl' + w.s + '_' + k); if (!e) return; e.classList.add('on'); cardSound();
   if (k in w.from) { e.classList.add('from'); const s = $('rvws' + w.s + '_' + w.from[k]); if (s) s.classList.add('gone'); } }
 const RV_LEN = 105;          // the Decade in Review runs to the music: Review The Lines, 1:45 (designer, 20 Dec)
 const RV_K = RV_LEN / 120;   // the plan below was written for 120 s and is scaled to the music
@@ -2142,7 +2145,7 @@ function rvPlan(B){
   R.forEach((w, i) => at(4.5 + i * (18 / N), () => { rvOn('rvid' + w.s); lbl('The Industrialists'); }));
   at(22.5, () => B.pacts.forEach((p, i) => rvOn('rvch' + i)));
   at(25, () => { rvOn('rvhL'); rvOn('rvbrk'); lbl('The starting Warehouses'); });
-  R.forEach((w, i) => (w.start || []).forEach((c, k) => at(25.3 + i * (6 / N) + k * .25, () => rvOn('rvws' + w.s + '_' + k))));
+  R.forEach((w, i) => (w.start || []).forEach((c, k) => at(25.3 + i * (6 / N) + k * .25, () => { rvOn('rvws' + w.s + '_' + k); cardSound(); })));
   // the lines and the Port Gazette: each year's confessions scroll before the next column appears
   const meas = document.createElement('canvas').getContext('2d'); meas.font = '22px "Crimson Text"';
   const trackW = 1280 - 36 - 190, msgW = t => meas.measureText(t).width + 100;
@@ -2167,7 +2170,7 @@ function rvPlan(B){
   // left in the Warehouses, after a break; then the Detective; then failed foundations on the Finale's last big hit
   at(101, () => { $('rvTick').classList.remove('on'); $('rvhL').textContent = 'Left in the Warehouse'; lbl('Left in the Warehouses');
     R.forEach(w => w.kept.forEach(k => $('rvws' + w.s + '_' + k).style.left = w.endPos[k] + 'px')); });
-  R.forEach((w, i) => { for (let j = 0; j < w.shown; j++) at(101.8 + i * (5.5 / N) + j * .15, () => rvOn('rvw' + w.s + '_' + j)); });
+  R.forEach((w, i) => { for (let j = 0; j < w.shown; j++) at(101.8 + i * (5.5 / N) + j * .15, () => { rvOn('rvw' + w.s + '_' + j); cardSound(); }); });
   const det = R.find(w => w.det);
   if (det) {
     at(108.5, () => { lbl('The Detective’s names'); rvLit(det.s); });

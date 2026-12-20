@@ -432,7 +432,7 @@ $('vxChBack').addEventListener('click', () => { hideAll(); });
 /* ---------- sound ---------- */
 /* a card goes onto the conveyor: the machine clank (shared/sfx/ship-clank.mp3) */
 function doorSwing(){ try { window.IESfx && IESfx.play(J.ac(), 'door-swing', 0, 1); } catch (e) {} }   // the Warehouse door swings open (Door Swing B, designer 20 Dec)
-function clankShip(){ try { window.IESfx && IESfx.play(J.ac(), 'ship-clank', 0, .8); } catch (e) {} }
+function clankShip(){ try { window.IESfx && (IESfx.play(J.ac(), 'card-move', 0, 1) || IESfx.play(J.ac(), 'ship-clank', 0, .8)); } catch (e) {} }   // a card moves: Slide and click (designer, 20 Dec)
 function soundRefuse(){ const a = J.ac(); if (!a) return; const t = a.currentTime + 0.02;
   [0, 0.22].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 110; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.08, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18); o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + 0.2); }); }
 
@@ -708,7 +708,7 @@ function whCard(c){
     <button class="vx-btn ghost" id="vxNt">Note it (${code(c, true)})</button><button class="vx-btn ghost" id="vxShX">Keep it</button>`);
   $('vxShC').appendChild(cardEl(c, { w: 130 }));
   if ($('vxShp')) $('vxShp').onclick = () => targets(w => act('dispatch', { id: c.id, to: w }, r => { if (r.ok) clankShip(), toast(title(c) + ' dispatched to Warehouse ' + w); }), 'Dispatch: ' + title(c));
-  if ($('vxLay')) $('vxLay').onclick = () => { closeSheet(); act('lay', { id: c.id }, r => { if (r.ok) toast(title(c) + ' laid, position ' + (VW.pl || []).length); }); };
+  if ($('vxLay')) $('vxLay').onclick = () => { closeSheet(); act('lay', { id: c.id }, r => { if (r.ok) clankShip(), toast(title(c) + ' laid, position ' + (VW.pl || []).length); }); };
   $('vxNt').onclick = () => { note(code(c, true) + ' (my Warehouse)'); closeSheet(); }; $('vxShX').onclick = closeSheet;
 }
 $('vxLeaveWh').addEventListener('click', () => {

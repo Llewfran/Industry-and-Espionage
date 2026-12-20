@@ -18,3 +18,4 @@ Cut, levelled (−16 LUFS) and chosen by the designer on 15 Dec 2026. The game i
 | ship-clank.mp3 | A card shipped or dispatched (phones, virtual) | "Background industrial ambiance" (cpfcfan10, Freesound 664625, CC BY 4.0) |
 | ../../app/music/register-davinci.mp3 | The Formal Register | "Da Vinci" 59 s (grand_project, Pixabay, 202368) |
 Dramatic horn: freesound_community-dramatic-horn-44005 (Pixabay) -> shared/sfx/open-horn.mp3, the Devices' opening (designer, 20 Dec 2026).
+Card move (Slide and click): cut from Bolt slide B (ElevenLabs, designer's account) -> shared/sfx/card-move.mp3 (20 Dec 2026).

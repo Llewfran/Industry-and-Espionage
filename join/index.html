@@ -431,7 +431,7 @@ function fanfare(){
 }
 const clunk = () => { tone('sine', 85, 0, .5, .35, 2); tone('triangle', 55, 0, .6, .25, 2); noise(0, .5, .07, 500, .7); };
 /* the fly-over: Take the Crown (shared/sfx/flyover.mp3), its big hit at 9.5 s as the roof and number appear; else the sounds made in code */
-if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty-voice', 'leave', 'title', 'telex', 'open-horn']);
+if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty-voice', 'leave', 'title', 'telex', 'open-horn', 'card-move']);
 /* the Herald's telex (designer, 20 Dec): a new Herald message, a reclaim request, arming the Device; the old chime only if the file failed */
 const telexChime = q => { if (!(window.IESfx && IESfx.play(ac(), 'telex', 0, q ? .35 : .9))) softChime(q); };
 const FLY_HIT = 9.5;
@@ -445,7 +445,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.96';
+const REV = '0.97';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -1528,6 +1528,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=22"></script>
+<script src="virtual.js?v=23"></script>
 </body>
 </html>

@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Year Clock 3.76 · Devices 0.97 · 20 Dec 2026: the card sound
+
+- **A card moves: Slide and click** (0.45 s, cut from Bolt slide B). On the Devices it plays when a card is shipped, dispatched or laid in the Production Line (replacing the machine clank). In the Decade in Review it plays as cards appear: the starting Warehouses, each year's Production Lines and the cards left in the Warehouses, at most one every quarter of a second.
+
 ## Devices 0.96 · 20 Dec 2026: the Warehouse door
 
 - Opening the Device (Enter): the Dramatic horn (Devices 0.95) replaces the fanfare made in code.
