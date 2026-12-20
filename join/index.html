@@ -431,7 +431,7 @@ function fanfare(){
 }
 const clunk = () => { tone('sine', 85, 0, .5, .35, 2); tone('triangle', 55, 0, .6, .25, 2); noise(0, .5, .07, 500, .7); };
 /* the fly-over: Take the Crown (shared/sfx/flyover.mp3), its big hit at 9.5 s as the roof and number appear; else the sounds made in code */
-if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty-voice', 'leave', 'title', 'telex']);
+if (window.IESfx) IESfx.load(['flyover', 'ship-clank', 'call-next', 'thirty-voice', 'leave', 'title', 'telex', 'open-horn']);
 /* the Herald's telex (designer, 20 Dec): a new Herald message, a reclaim request, arming the Device; the old chime only if the file failed */
 const telexChime = q => { if (!(window.IESfx && IESfx.play(ac(), 'telex', 0, q ? .35 : .9))) softChime(q); };
 const FLY_HIT = 9.5;
@@ -445,7 +445,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '0.94';
+const REV = '0.95';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -741,7 +741,7 @@ async function claim(n){
 }
 
 /* intro */
-$('bEnter').addEventListener('click', () => { ac(); fanfare(); $('sIntro').classList.add('opened'); });
+$('bEnter').addEventListener('click', () => { const a = ac(); if (window.IESfx) IESfx.play(a, 'open-horn', 0, 1); $('sIntro').classList.add('opened'); });   // the Dramatic horn (designer, 20 Dec)
 if (VJOIN) $('bToPass').textContent = 'Join the Decade';
 $('bToPass').addEventListener('click', () => { if (VJOIN) { wake(); if (window.IEV) IEV.joinScreen(); return; } show('sScan'); renderPicker(); });
 
@@ -1014,7 +1014,7 @@ function showAlarm(kind, quiet){
   // recorded reminders (designer's picks, 15 Dec): two deep toots, three whistles, a deep boom, the Gold Star flourish; else the chime made in code
   const REC = { next: 'call-next', thirty: 'thirty-voice', out: 'leave', title: 'title' }[kind];   // thirty: the designer's own voice (20 Dec)
   const recd = REC && (kind === 'title' || !quiet) && window.IESfx && IESfx.play(ac(), REC, 0, 1);
-  if (recd) {} else if (kind === 'title') fanfare(); else if (!quiet) { softChime(false); setTimeout(() => softChime(false), 2600); }
+  if (recd || kind === 'title') {} else if (!quiet) { softChime(false); setTimeout(() => softChime(false), 2600); }
   if (!quiet) try { navigator.vibrate && navigator.vibrate(kind === 'title' ? [200, 100, 200, 100, 600] : [400, 200, 400, 200, 800]); } catch(e){}
   clearTimeout(alarmTimer); if (a.auto) alarmTimer = setTimeout(() => $('alarm').hidden = true, a.auto*1000);
 }
