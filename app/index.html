@@ -744,7 +744,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.78';
+const REV = '3.79';
 const REV_DATE = '20 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -2240,8 +2240,12 @@ function startRegister(){
   $('rgTorch').classList.remove('on'); $('rgBye').classList.remove('on'); $('rgBox').classList.add('on');
   const R = [], at = (t, f) => R.push({ t, f });
   at(0.2, () => E.forEach((e, i) => rvOn('rge' + i)));
-  const order = E.map((e, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  const T0 = 1.5, T1 = 33, span = (T1 - T0) / Math.max(1, k), done = new Set();
+  // the 53 s before the winner is locked in are shared equally (designer, 20 Dec): each name has 53 / k seconds to roll, in a random order,
+  // and the Torch's name always rolls last, so its score lands as the music reaches 53 s
+  const fd = $('mFan').duration, FEND = isFinite(fd) && fd > 40 ? fd : 56.03, TW = FEND - 3;
+  const order = E.map((e, i) => i).filter(i => !(torch && i === k - 1)); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  if (torch) order.push(k - 1);
+  const T0 = 0.5, span = (TW - T0) / Math.max(1, k), done = new Set();
   const rerank = () => {   // counted by score (the Torch wins a tie: it is last in E), then the uncounted in name order
     const counted = [...done].sort((a, b) => E[b].score - E[a].score || b - a), rest = alpha.filter(i => !done.has(i));
     counted.concat(rest).forEach((i, p) => $('rge' + i).style.top = (86 + p * gap) + 'px');
@@ -2249,15 +2253,14 @@ function startRegister(){
   };
   rgRolls = [];
   order.forEach((i, n) => {
-    const t0 = T0 + n * span, t1 = t0 + Math.max(1.2, span * 0.7);
+    const t0 = T0 + n * span, t1 = n === order.length - 1 ? TW - 0.1 : t0 + span * 0.8;
     at(t0, () => $('rge' + i).classList.add('roll'));
     rgRolls.push({ i, t0, t1, to: E[i].score });
     at(t1 + 0.05, () => { $('rge' + i).classList.remove('roll'); $('rgs' + i).textContent = E[i].score; done.add(i); rerank(); });
   });
   // Behold your Master (designer, 20 Dec): the Herald speaks from 0:37; "…behold your Master!" ends at 0:52
   // the winner's name is locked in 3 s before the music ends (designer, 20 Dec): 53.0 s of 56.0 s, just after "…behold your Master!"
-  const fd = $('mFan').duration, FEND = isFinite(fd) && fd > 40 ? fd : 56.03;
-  if (torch) at(FEND - 3, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
+  if (torch) at(TW, () => { $('rge' + (k - 1)).classList.add('win'); rvOn('rgTorch'); });
   at(FEND - 1.5, () => rvOn('rgBye'));
   rvEv = R.sort((a, b) => a.t - b.t); rvI = 0; rvMode = 'register';
   $('mFin').pause(); rvPlay($('mFan')); rvLoop();

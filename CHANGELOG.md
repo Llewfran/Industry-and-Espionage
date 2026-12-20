@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.79 (20 Dec 2026)
+- The Register is paced to the full music: the 53 s before the winner is locked in are shared equally between the names (53 ÷ the number of names each), in a random order, with the Torch's name always rolled last so its score lands at 53 s, 3 s before the music ends.
+
 ## Clock 3.78 (20 Dec 2026)
 - Chairman's Controls: Preview the finale. Plays the Decade in Review and the Formal Register with a sample 8-player Decade (app/preview-finale.json) at real speed with the real music, then returns to the Clock. An End the preview button stops it at any time. Nothing is sent to the Devices or saved.
 
