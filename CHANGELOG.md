@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Devices 0.96 · 20 Dec 2026: the Warehouse door
+
+- Opening the Device (Enter): the Dramatic horn (Devices 0.95) replaces the fanfare made in code.
+- In virtual play, the key, the bolt and the door at the start of a Call are the Port's Iron Gate opening. When the player then chooses **Open my Warehouse**, the Warehouse door swings open (Door Swing B).
+
 ## Year Clock 3.75 · Devices 0.94 · 20 Dec 2026: ambience button and the last recordings
 
 - **Background ambience** (Clock control): a button turns it on or off (on by default, remembered). The six Ambient tracks (A, C, D, E, F, G; B is the same recording as A) play in a random order, round and round, under the Calls; quieter while the Herald speaks.

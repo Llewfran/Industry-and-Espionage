@@ -431,6 +431,7 @@ $('vxChBack').addEventListener('click', () => { hideAll(); });
 
 /* ---------- sound ---------- */
 /* a card goes onto the conveyor: the machine clank (shared/sfx/ship-clank.mp3) */
+function doorSwing(){ try { window.IESfx && IESfx.play(J.ac(), 'door-swing', 0, 1); } catch (e) {} }   // the Warehouse door swings open (Door Swing B, designer 20 Dec)
 function clankShip(){ try { window.IESfx && IESfx.play(J.ac(), 'ship-clank', 0, .8); } catch (e) {} }
 function soundRefuse(){ const a = J.ac(); if (!a) return; const t = a.currentTime + 0.02;
   [0, 0.22].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 110; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.08, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18); o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + 0.2); }); }
@@ -638,7 +639,7 @@ function openWhAsk(){
   const ih = VW.hand && !VW.ihUsed ? VW.hand : null;
   sheet(`<div class="vx-kick">Open your Warehouse</div><div class="vx-warn"><b>⚠ You cannot go back to the Landside.</b><br>Once your Warehouse opens, every Landside closes for this Call: no more Ship Through.</div>${ih ? `<div class="vx-warn"><b>⚠ Your In-Hand card has not been placed.</b><br>${title(ih)} will go into your Warehouse. You cannot ship it through once the Landside closes.</div>` : ''}<button class="vx-btn" id="vxOk">Open my Warehouse</button><button class="vx-btn ghost" id="vxShX">Not yet</button>`);
   $('vxShX').onclick = closeSheet;
-  $('vxOk').onclick = () => { closeSheet(); act('open', {}); };
+  $('vxOk').onclick = () => { closeSheet(); act('open', {}, r => { if (r && r.ok) doorSwing(); }); };
 }
 $('vxOpenWh').addEventListener('click', openWhAsk);
 
