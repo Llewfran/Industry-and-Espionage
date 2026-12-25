@@ -17,6 +17,10 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.86 (25 Dec 2026)
+- **The Herald speaks:** one button on the Clock's waiting screen and on the Great Reveal screen, for anyone, with no PIN. It holds only the announcement for that moment (before Year One: the Legend, then the Welcome) and turns into *Stop the Herald* while it plays. The Herald's Device can still play them too.
+- Without a Herald's Device, **Start the Silent Procession** appears on the Great Reveal screen.
+
 ## Clock 3.85 · Devices 1.07 (25 Dec 2026)
 - **Start the evening before everyone has arrived.** The Herald can be chosen, and read the Legend and the Welcome, while others are still joining; the joining code stays up. Year One (virtual: the Challenge) waits until as many Devices have signed in as there are players.
 - **Players tonight − / +** on the waiting screen changes the number until the game starts. Virtual: at once, and *Remove a Device* (with *Which one?*). Physical: behind the Chairman's PIN, with what to deal; a Device whose Order Pass has left the game asks for another; the Chairman's device clears the setup ticks that no longer hold.

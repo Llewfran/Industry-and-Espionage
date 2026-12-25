@@ -502,11 +502,12 @@ body.dial-gauge .steam{display:block}
       <div class="seats" id="lSeats"></div><div class="lnk" id="lLink"></div></div>
   </div>
   <div class="plaque brass" id="lCue"><div class="t" id="lCueT">The Herald</div><p id="lCueText"></p></div>
-  <button class="brass" id="bVAll" hidden style="margin-top:1.2vh">Everyone is in: choose the Herald</button>
   <div class="vhq" id="vHq" hidden><div class="vhqr" id="vHqr"></div><div><div class="vhk">The Herald</div><p>Players: choose your Herald.<br><b>Herald: scan this code with your Device’s camera.</b></p></div></div>
   <div class="vassist" id="vAssist" hidden></div>
   <div class="cnt" id="lCnt" hidden><span class="cl">Players tonight</span><button class="brass" data-cnt="-1" aria-label="One player fewer">−</button><output id="cntN"></output><button class="brass" data-cnt="1" aria-label="One player more">+</button><span class="cw" id="cntS"></span></div>
   <div class="lrow">
+  <button class="brass" id="bVAll" hidden style="margin-top:1.2vh">Everyone is in: choose the Herald</button>
+  <button class="brass" id="bSpeak" type="button" hidden></button>
   <button class="ghost" id="bVBack" hidden style="min-height:44px;font-size:15px">Back to the joining code</button>
   <button class="ghost" id="bShort" hidden style="min-height:44px;font-size:15px"></button>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
@@ -595,6 +596,7 @@ body.dial-gauge .steam{display:block}
   <h1 style="font-size:clamp(34px,6vw,64px)">The Great Reveal</h1>
   <div class="plaque brass"><div class="t">The Great Reveal</div><p>The Chairman counts alone in the Port; everyone waits here. Then the Iron Pacts, here in the Chamber; the second Silent Procession; and, back in the Chamber, Proclamation VII, the Herald’s address.</p></div>
   <p style="margin-top:2vh;font:italic 17px 'Crimson Text',serif;color:#e8d6ae" id="endHerald">Herald: when everyone is ready to walk into the Port, start the Silent Procession from your Device. Two minutes.</p>
+  <div class="lrow" style="margin-top:2vh"><button class="brass" id="bSpeak2" type="button" hidden></button><button class="ghost" id="bProcEnd" type="button" hidden>Start the Silent Procession</button></div>
   <button class="hreload" id="bHReload2" type="button">Reload the Herald</button>
   <p style="margin-top:4vh;font:italic 16px 'Crimson Text',serif;color:#cdb37e;opacity:.8">Chairman: the Register comes from your device. ⚙ (your PIN code) for the farewell, or a new Decade.</p>
   <div id="vEnd" hidden style="margin-top:2vh;text-align:center">
@@ -804,7 +806,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.85';
+const REV = '3.86';
 const REV_DATE = '25 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -908,15 +910,32 @@ const HER = {
   p: { legend: 'legend', 1: 'welcome-p', 2: 'year2', 3: 'year3', 4: 'year4', 5: 'year5', 6: 'proc6-p', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-p', reveal: 'reveal-p', farewell: 'farewell' },
   v: { legend: 'legend', welcome: 'welcome-v', 1: 'year1-v', 2: 'year2', 3: 'year3', 4: 'year4', 5: 'year5', 6: 'proc6-v', 7: 'year7', 8: 'year8', 9: 'year9', 10: 'year10-v', reveal: 'reveal-v', farewell: 'farewell' } };
 const HER_TITLE = { legend: 'The Legend of the Brass Torch', welcome: 'The Welcome', reveal: 'The Great Reveal', farewell: 'Farewell' };
-let herEnd = null;
+let herEnd = null, herKey = null;
 function heraldPlay(key, onEnd){
   const f = HER[S.play === 'virtual' ? 'v' : 'p'][key]; if (!f) return Promise.resolve(false);
-  const a = $('mHer'); a.pause(); a.src = '../shared/herald/' + f + '.mp3'; a.currentTime = 0; herEnd = onEnd || null;
+  const a = $('mHer'); a.pause(); a.src = '../shared/herald/' + f + '.mp3'; a.currentTime = 0; herEnd = onEnd || null; herKey = String(key);
   $('hSayT').textContent = HER_TITLE[key] || (key == 1 && S.play !== 'virtual' ? 'The Welcome' : /^\d+$/.test(key) ? (key == 6 ? 'The Silent Procession' : 'Before Year ' + WORDS[key]) : '');
-  $('hSay').hidden = false; ambDuck(true);
-  return a.play().then(() => true).catch(() => { heraldDone(); return false; });
+  $('hSay').hidden = false; ambDuck(true); renderSpeak();
+  return a.play().then(() => true).catch(e => { if (e && e.name === 'AbortError') return true; herKey = null; heraldDone(); return false; });   // AbortError: stopped before it began
 }
-function heraldDone(){ $('hSay').hidden = true; ambDuck(false); const f = herEnd; herEnd = null; if (f) f(); }
+function heraldDone(){ $('hSay').hidden = true; ambDuck(false);
+  const L = speakList(), i = L.indexOf(herKey); if (i >= 0) { S.spoke = speakStage() + ':' + (i + 1) % L.length; save(); }   // heard, or stopped: the next one for this moment
+  herKey = null; const f = herEnd; herEnd = null; if (f) f(); renderSpeak(); }
+/* The Herald speaks (designer, 25 Dec 2026): one button on the Clock, for anyone, with no PIN. It always holds the announcement for this
+   moment, and nothing else: the Legend then the Welcome before Year One, each year's message before that year, and the Great Reveal at the end. */
+const speakStage = () => S.phase === 'locked' ? 'y' + S.year + (S.play === 'virtual' && S.year === 1 && S.vdeal ? 'd' : '') : S.phase === 'done' ? 'reveal' : '';
+function speakList(){
+  const v = S.play === 'virtual', y = S.year;
+  const L = S.phase === 'done' ? ['reveal'] : S.phase !== 'locked' ? [] : y > 1 ? [String(y)] : v ? (S.vdeal ? ['1'] : ['legend', 'welcome']) : ['legend', '1'];
+  return L.filter(k => HER[v ? 'v' : 'p'][k]);
+}
+function speakNext(){ const L = speakList(), [st, i] = String(S.spoke || '').split(':'); return L[st === speakStage() ? +i || 0 : 0] || L[0] || null; }
+function renderSpeak(){
+  const k = speakNext(), name = k && LIS_NAME(k, S.play === 'virtual' ? 'v' : 'p').replace(' · ', ': ');
+  ['bSpeak', 'bSpeak2'].forEach(id => { const b = $(id); b.hidden = !(k || herKey) || !!S.proc; b.textContent = herKey ? 'Stop the Herald' : 'The Herald speaks · ' + name; });
+  $('bProcEnd').hidden = !(S.phase === 'done' && !heraldDev() && !S.proc && !(S.procDone || {}).reveal);   // without a Herald's Device, the last Procession starts here
+}
+
 function heraldStop(){ const a = $('mHer'); a.pause(); heraldDone(); }
 function heraldSay(m){
   const reply = (ok, why, end) => LINK.send({ t: 'hsay-r', dev: m.dev, key: m.key, ok, why, end: !!end });
@@ -1395,6 +1414,9 @@ function setHerald(seat){
   clank(0, .6); stateSoon(true); render();
 }
 $('bAddHerald').addEventListener('click', heraldPad);
+['bSpeak', 'bSpeak2'].forEach(id => $(id).addEventListener('click', () => { audio(); if (herKey) { heraldStop(); return; }
+  const k = speakNext(); if (!k) return; heraldPlay(k).then(ok => { if (!ok) $(id).textContent = 'Could not play it: tap to try again'; }); }));
+$('bProcEnd').addEventListener('click', () => { if (S.phase === 'done' && !S.proc && !(S.procDone || {}).reveal) startProc('reveal'); });
 $('bHReload').addEventListener('click', heraldPad); $('bHReload2').addEventListener('click', heraldPad);
 /* the Silent Procession: two minutes, started from the Herald's Device (before Year Six, and after Year Ten) */
 const PROC_SEC = 120;
@@ -2176,7 +2198,7 @@ function renderSeats(){
   $('lLink').textContent = st; $('lLink').classList.toggle('live', linkState === 'live');
   $('jCount').textContent = st + (S.seatLock ? ' · Passes sealed' : '');
   $('jUnseal').style.display = joinAdmin && S.seatLock ? '' : 'none';
-  fresh = false; renderHeraldCue(); renderCount();
+  fresh = false; renderHeraldCue(); renderCount(); renderSpeak();
 }
 function openJoin(admin){ joinAdmin = !!admin; renderSeats(); $('oJoin').classList.add('on'); }
 $('lQr').addEventListener('click', () => openJoin(false));
@@ -2187,7 +2209,7 @@ $('jUnseal').addEventListener('click', () => { S.seatLock = false; save(); rende
 function render(deal){
   if (S.phase==='setup') { renderSetup(); show('sSetup'); }
   else if (S.phase==='locked') { renderLock(); show('sLock'); }
-  else if (S.phase==='done') { show('sEnd'); renderVEnd();
+  else if (S.phase==='done') { show('sEnd'); renderVEnd(); renderSpeak();
     // the prompt: no Review has come yet, so offer to score the Reveal here (the Chairman's PIN code)
     const e = $('endLocal'); if (e) { e.hidden = !!RVD; $('endLocalT').textContent = S.cdev ? 'No Decade in Review has come from the Chairman\u2019s device yet. If it has failed:' : 'No Chairman\u2019s device is paired for this Decade.'; } }
   else {
