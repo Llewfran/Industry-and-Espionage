@@ -369,6 +369,14 @@ const b64 = { to: b => btoa(String.fromCharCode(...new Uint8Array(b))), from: s 
 let BK = null;   // the backup key: made from the Chairman's code and PIN code, kept on this device only
 async function seal(obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, BK, new TextEncoder().encode(JSON.stringify(obj))); return b64.to(new Uint8Array([...iv, ...new Uint8Array(ct)])); }
 async function unseal(s){ const b = b64.from(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.slice(0,12) }, BK, b.slice(12)))); }
+/* the number of players changed on the Port clock before Year One: the ticks that no longer hold are cleared; with fewer players
+   everything is dealt again, so the recorded Industries and starting cards go too */
+function countChanged(m){
+  if (m.phase !== 'locked' || m.year !== 1 || !m.players) return; const d = D(); if (d.PN === m.players) return;
+  const was = d.PN; d.PN = m.players; if (was) { d.setup = d.setup || {}; (m.players < was ? ['wh', 'lands', 'deal', 'boom', 'fm', 'shuffle', 'ind', 'rec', 'seal', 'passes'] : ['wh', 'lands', 'deal', 'boom', 'fm', 'shuffle', 'ind', 'rec', 'seal']).forEach(k => delete d.setup[k]);
+    if (m.players < was) { delete d.IND; delete d.S0; delete d.INS; } }
+  saveD(d);
+}
 let bakT = null;
 function backupSoon(){ clearTimeout(bakT); bakT = setTimeout(async () => { if (!LINK || !BK) return; LINK.send({ t: 'backup', dev: C.dev, blob: await seal(D()) }); }, 1200); }
 
@@ -380,7 +388,7 @@ function onLink(m){
   if (m.t === 'conf' && m.c && m.c.id) { const d = D(); d.CF = d.CF || {}; if (!d.CF[m.c.id]) { d.CF[m.c.id] = Object.assign({ ok: null }, m.c); saveD(d); renderChamber(); } }
   if (m.t === 'rvhave') { rvHave = { id: m.id, got: m.got, of: m.of }; sendState(); }
   if (m.t === 'closed' && !document.querySelector('.closedbar')) document.body.insertAdjacentHTML('afterbegin', '<div class="closedbar">The clock has closed the Port: the Decade is over. Thank you, Chairman. The scores stay here until you sign out (Setup).</div>');
-  if (m.t === 'state') { if (ST && m._at && ST._at && m._at < ST._at) return; const first = !ST; ST = m;
+  if (m.t === 'state') { if (ST && m._at && ST._at && m._at < ST._at) return; const first = !ST; ST = m; countChanged(m);
     if (first && m.phase === 'locked' && m.year === 1) document.querySelector('#tabs [data-tab="tabSetup"]').click(); stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now(); render(); }
 }
 async function connect(){
@@ -723,15 +731,15 @@ function renderSetup(){
   const lists = SETUP(p).map(([h, items]) => `<div class="box"><h3>${h}</h3>${items.map(([k, t]) => `<label class="chk"><input type="checkbox" data-k="${k}" ${done[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`).join('');
   const canOpen = ST && ST.phase === 'locked' && ST.year === 1;
   $('suBody').innerHTML = `<div class="box"><h3>The Decade</h3><p><b class="t" style="font-size:20px">${p} players</b> · deck of ${9*p} · ${10*p} Source cards drawn</p>
-    <p class="muted" style="font-size:14px">Set on the Port clock. To change it, start a new Decade there.</p></div>` + lists
+    <p class="muted" style="font-size:14px">Set on the Port clock. Until Year One starts it can be changed there, with your PIN code.</p></div>` + lists
     + startBox(p)
-    + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.</p>
+    + `<div class="box"><h3>Year One</h3><p>${joined} of ${p} Initiates have reported.${canOpen && joined < p ? ' The Herald cannot start until all have; you can start without them.' : ''}</p>
       ${canOpen ? '<p class="muted">When everyone is ready and the Welcome is read, open the year. Only you can open Year One.</p><button class="btn" style="width:100%;min-height:64px;font-size:20px;margin-top:10px" id="suOpen">Open Year One</button>'
         : ST && ST.year >= 1 && ST.phase !== 'locked' || (ST && ST.year > 1) ? '<p class="muted">Year One is under way.</p>' : '<p class="muted">Waiting for the Port clock.</p>'}</div>`
     + `<div class="box" style="margin-top:12px"><h3>Check an Order Pass</h3>
       <p class="muted">Scan a Pass to see which Warehouse it belongs to. Only this device shows the number.</p>
       <button class="btn" style="margin-top:10px;width:100%" data-passcheck="1">Scan a Pass</button></div>`;
-  if ($('suOpen')) $('suOpen').onclick = () => { if (Date.now() - suAsk > 4000) { suAsk = Date.now(); $('suOpen').textContent = 'Tap again to open Year One'; return; } cmd('open'); $('suOpen').disabled = true; $('suOpen').textContent = 'Opening…'; };
+  if ($('suOpen')) $('suOpen').onclick = () => { if (Date.now() - suAsk > 4000) { suAsk = Date.now(); $('suOpen').textContent = ST && ST.need > 0 ? 'Tap again: start without ' + ST.need : 'Tap again to open Year One'; return; } cmd('open'); $('suOpen').disabled = true; $('suOpen').textContent = 'Opening…'; };
 }
 let suAsk = 0;
 /* Insurance's Warehouse comes from the Industry record: undefined until every Warehouse is recorded, 0 if not dealt */

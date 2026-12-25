@@ -461,7 +461,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '1.06';
+const REV = '1.07';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -523,6 +523,9 @@ function onLink(m){
   if (m.t === 'hctl-r' && m.dev === dev) hCtlReply(m);
   if (m.t === 'hopen-r' && m.dev === dev) heraldReply(m);
   if (m.t === 'hsay-r' && m.dev === dev) heraldSaid(m);
+  if (m.t === 'vping' && m.dev === dev) { info('This is Device ' + (+m.n || ''), 'The host is checking which Device is which. Hold it up, then tap Understood.'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  if (m.t === 'vdrop' && m.dev === dev && !held()) { store.set(gkey('ie-vjoined'), false); store.set(gkey('ie-washerald'), false); $('hMsg').hidden = true; try { document.getElementById('vx').classList.remove('on'); } catch (e) {}
+    $('notice').dataset.k = ''; $('notice').querySelector('.t').textContent = 'Removed by the host'; $('notice').querySelector('.how').textContent = 'This Device has left tonight’s game. To join again, scan the code on the Port clock with your camera.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; }
   if (m.t === 'unherald' && m.dev === dev) { store.set(gkey('ie-washerald'), false); heraldCue(); info('The Herald has moved', 'The Herald’s messages will now show on another Device.'); }
   if (m.t === 'named' && m.dev === dev) { store.set(gkey('ie-name-sent'), true); }
   if (m.t === 'confessed' && m.dev === dev && confWait && m.nonce === confWait) { confWait = null; $('confess').hidden = true; $('cfText').value = ''; store.set(gkey('ie-conf'), (store.get(gkey('ie-conf')) || 0) + 1); toast(ST && ST.play === 'virtual' ? 'Your confession is kept for the Decade in Review.' : 'Your confession is with the Chairman.'); }
@@ -619,6 +622,9 @@ function heraldCue(){
   else if (k !== 'reveal') label = 'Start Year ' + WORDS[k];
   $('bHStart').hidden = !label; if (label) $('bHStart').textContent = label;
   $('bHStart').dataset.act = procKey && !procDone ? 'proc' : 'year';
+  // Year One waits until everyone has signed in (or the Chairman starts without them)
+  if (k === 1 && ST.need > 0) { $('bHStart').disabled = true; $('bHStart').dataset.need = '1'; $('bHStart').textContent = 'Waiting for ' + ST.need + ' more to sign in'; }
+  else if ($('bHStart').dataset.need) { $('bHStart').dataset.need = ''; $('bHStart').disabled = false; }
   $('bHAgain').hidden = false;
 }
 $('bHStart').addEventListener('click', async () => {
@@ -632,7 +638,7 @@ $('bHStart').addEventListener('click', async () => {
 function heraldReply(m){
   if (m.nonce !== hWait) return; $('bHStart').disabled = false;
   if (m.ok) { toast(m.t === 'hproc-r' ? 'The Silent Procession has begun' : 'The year has begun'); return; }
-  toast({ notherald: 'The Port clock does not know this Device as the Herald’s.', notnow: 'Not now: the Port clock is not waiting for that.', proc: 'First the Silent Procession.', done: 'The Procession has already been walked.' }[m.why] || 'The Port clock refused.');
+  toast({ notherald: 'The Port clock does not know this Device as the Herald’s.', notnow: 'Not now: the Port clock is not waiting for that.', proc: 'First the Silent Procession.', few: 'Not everyone has signed in yet.', done: 'The Procession has already been walked.' }[m.why] || 'The Port clock refused.');
 }
 /* the Herald pauses the Port clock, or restarts the Call now in the Port (a second tap within 5 s confirms) */
 let hCtlWait = null, resetArm = 0;
@@ -886,7 +892,7 @@ $('rqOk').addEventListener('click', () => { $('rqBox').hidden = true; hCtl('recl
 $('rqNo').addEventListener('click', () => { $('rqBox').hidden = true; hCtl('reclaim', { ok: false }); });
 
 /* every minute a quiet word to the clock, so it can tell a dead Device from a quiet player */
-setInterval(() => { if (LINK && held() && ST && ST.play === 'virtual') LINK.send({ t: 'alive', dev }); }, 60000);
+setInterval(() => { if (LINK && ST && (held() ? ST.play === 'virtual' : VJOIN && store.get(gkey('ie-vjoined')))) LINK.send({ t: 'alive', dev }); }, 60000);
 
 /* a low battery (Android: iPhones do not tell a web page): warn at 20% and again at 10% */
 let batteryCheck = () => {};
@@ -979,6 +985,8 @@ function onState(m){
   ST = m; stAt = (m._at && Math.abs(Date.now() - m._at) < 5000) ? m._at : Date.now();
   const fresh = !m._at || Date.now() - m._at < 10000, k = me(), h = k.h;
   if (!h) { if (window.IEV && VJOIN) try { IEV.onState(m, k); } catch(e){ console.error(e); } return; }   // virtual play: waiting for the Port to open
+  if (m.phase === 'locked' && m.year === 1 && m.play !== 'virtual' && m.players && h.seat > m.players) {   // fewer players tonight: this Pass has left the game
+    store.set('ie-seat', null); $('hMsg').hidden = true; $('notice').dataset.k = ''; $('notice').querySelector('.t').textContent = 'You need another Pass'; $('notice').querySelector('.how').textContent = 'There are fewer players tonight, and your Order Pass has left the game. Hand it back to the Chairman, take another, and scan that one.'; $('bNotice').textContent = 'Understood'; $('notice').hidden = false; return; }
   store.set('ie-seat', Object.assign({}, h, { year: m.year, players: m.players || h.players }));
   // the Code: pages earned so far
   const had = myPages(), now = pagesFor(k), add = now.filter(p => !had.includes(p));
@@ -1548,6 +1556,6 @@ function frame(now){
 if (gl) init(); else $('fallback').style.display = 'block';
 }
 </script>
-<script src="virtual.js?v=24"></script>
+<script src="virtual.js?v=25"></script>
 </body>
 </html>

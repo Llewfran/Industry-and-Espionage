@@ -857,9 +857,9 @@ function joinScreen(){
 }
 function renderJoin(){
   const s = ST() || {}, h = isHeraldPre(), read = J.hRead().includes('welcome'), n = s.vjoined || 0;
-  $('vxJoinN').textContent = n || '–';
+  $('vxJoinN').textContent = n ? (s.players ? n + ' of ' + s.players : n) : '–';
   $('vxHPanel').hidden = !h; $('vxHScan').hidden = true;   // the Herald scans the code on the Port clock with the Device's own camera
-  $('vxHOpen').hidden = !read; $('vxHRead').hidden = !read;
+  $('vxHOpen').hidden = !read; $('vxHRead').hidden = !read; $('vxHOpen').disabled = s.need > 0; $('vxHOpen').textContent = s.need > 0 ? 'Waiting for ' + s.need + ' more to join' : 'Start the Challenge';
   $('vxHHint').textContent = read ? 'When the Chamber is ready, start the Challenge: every Device flies over the Port and shows its number.' : 'Read the Legend and the Welcome aloud to the Chamber.';
   if (h && !read && !renderJoin.shown && document.getElementById('hMsg').hidden) { renderJoin.shown = true; J.readHerald('welcome'); }   // the Welcome opens by itself
   $('vxJoinHint').textContent = s.vopen ? 'The Challenge has begun. Your Warehouse is on its way…' : 'Wait in the Chamber. When the Herald starts the Challenge, your Device flies you over the Port and shows you your number.';
@@ -872,7 +872,7 @@ $('vxHScan').addEventListener('click', () => {
 });
 $('vxHRead').addEventListener('click', () => { J.wake(); J.readHerald('welcome'); });
 document.getElementById('hmDone') && document.getElementById('hmDone').addEventListener('click', () => setTimeout(() => { if (scr === 'vxJoin') renderJoin(); }, 50));
-$('vxHOpen').addEventListener('click', () => { $('vxHOpen').disabled = true; sendOnce('hdeal', {}, 3); setTimeout(() => { $('vxHOpen').disabled = false; }, 8000); });
+$('vxHOpen').addEventListener('click', () => { $('vxHOpen').disabled = true; sendOnce('hdeal', {}, 3); setTimeout(renderJoin, 8000); });
 let presented = false;
 function vStart(s){
   if (!J.vjoin || seat()) return;
@@ -881,9 +881,9 @@ function vStart(s){
 }
 function onMsg(m){
   if (waits[m.t.replace(/-r$/, '')] === m.nonce) delete waits[m.t.replace(/-r$/, '')];
-  if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'Ten Initiates have joined: the Chamber is full.' : 'The Port clock refused.');
+  if (m.t === 'vjoin-r' && !m.ok) toast(m.why === 'sealed' ? 'The Port is already open: no one can join now.' : m.why === 'full' ? 'The Chamber is full.' : 'The Port clock refused.');
   if (m.t === 'vherald-r') toast(m.ok ? 'You are the Herald. Read the Welcome to the Chamber.' : m.why === 'notjoined' ? 'The Port is already open.' : 'That Herald’s code has expired: scan the one on the Port clock now.');
-  if (m.t === 'hdeal-r') { if (m.ok) toast('The Challenge has begun.'); else { toast(m.why === 'few' ? 'At least six must scan in first.' : 'The Port clock refused.'); renderJoin(); } }
+  if (m.t === 'hdeal-r') { if (m.ok) toast('The Challenge has begun.'); else { toast(m.why === 'few' ? 'Not everyone has joined yet. The host can change the number of players on the Port clock.' : 'The Port clock refused.'); renderJoin(); } }
   if (m.t === 'vassist-r' && m.ok) { store.set(gk('ie-vassist'), m.on ? 'on' : 'off'); $('vxAssist').classList.remove('on'); if (!scr) { root.classList.remove('on'); on = false; } toast(m.on ? 'The Assistant is with you: tap Assistant whenever you want guidance.' : 'No Assistance: you play on your own.'); renderPanel(); J.heraldCue(); }
   if (scr === 'vxJoin') renderJoin();
 }

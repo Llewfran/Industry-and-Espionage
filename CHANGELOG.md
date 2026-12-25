@@ -17,6 +17,14 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.85 · Devices 1.07 (25 Dec 2026)
+- **Start the evening before everyone has arrived.** The Herald can be chosen, and read the Legend and the Welcome, while others are still joining; the joining code stays up. Year One (virtual: the Challenge) waits until as many Devices have signed in as there are players.
+- **Players tonight − / +** on the waiting screen changes the number until the game starts. Virtual: at once, and *Remove a Device* (with *Which one?*). Physical: behind the Chairman's PIN, with what to deal; a Device whose Order Pass has left the game asks for another; the Chairman's device clears the setup ticks that no longer hold.
+- **Chairman: start without the missing Devices** (physical, PIN). With no Herald's Device at all, the Chairman can start every year, and the Procession, from the same place.
+- An old tap of the Herald's, replayed by the relay after the Clock reloads, can no longer start anything.
+- **Listen & test** (was Test the bells): every Herald recording, physical or virtual, with pause, a slider, the time and the file name; the Decade in Review and the Formal Register with a sample Decade, together or apart; the short calls and the bells.
+- The waiting screen fits a 720p TV.
+
 ## Clock 3.84 · Devices 1.06 (25 Dec 2026)
 - The relay is live on Cloudflare and its address is in the game: Devices can join again.
 
