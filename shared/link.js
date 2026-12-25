@@ -88,8 +88,8 @@ function qrSvg(text, o){ o = o || {}; const q = qrMatrix(text), m = o.margin == 
     + `<rect width="${n}" height="${n}" fill="${o.light || '#fff'}"/><path d="${d}" fill="${o.dark || '#000'}"/></svg>`; }
 
 /* ======================= LINK ======================= */
-/* the address of our relay, e.g. 'https://brasshaven-relay.NAME.workers.dev' (no slash at the end) */
-const RELAY = root.__IE_RELAY_URL || '';
+/* the address of our relay, (no slash at the end) */
+const RELAY = root.__IE_RELAY_URL || 'https://industry-and-espionage.edwards-lf.workers.dev';
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64u = { to: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
                from: s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0)) };

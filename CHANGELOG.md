@@ -17,6 +17,9 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.84 · Devices 1.06 (25 Dec 2026)
+- The relay is live on Cloudflare and its address is in the game: Devices can join again.
+
 ## Clock 3.83 · Devices 1.05 (25 Dec 2026)
 - Our own relay (`relay/`, a Cloudflare Worker) replaces ntfy.sh, which stopped accepting messages from web pages on 16 Dec 2026, with or without a token. Its address goes into `RELAY` in `shared/link.js`; until then the setup screen says the relay is not set up yet.
 - No relay token any more: the field is gone from the setup screen and nothing extra travels in the QR codes.
