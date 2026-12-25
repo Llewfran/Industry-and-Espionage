@@ -457,8 +457,8 @@ body.dial-gauge .steam{display:block}
 
     <div class="field" id="fPin"><label>Chairman's PIN code<small>Chosen in private by the Chairman before setup; it guards the Chairman's controls</small></label>
       <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
-    <div class="field tokf"><label>Relay token<small>Your ntfy account token (tk_…). Kept on this Chamber Device; leave empty to use the free allowance</small></label>
-      <div class="tokrow"><input id="iTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tk_…"><button class="ghost" id="bTokShow" type="button">Show</button><button class="ghost" id="bTokCheck" type="button">Check</button></div>
+    <div class="field tokf"><label>Connection<small>Sends a real message through the relay and waits for it to come back</small></label>
+      <div class="tokrow"><button class="ghost" id="bTokCheck" type="button">Check</button></div>
       <div class="tokst" id="tokSt"></div></div>
     <div class="err" id="setupErr"></div>
     <div class="row">
@@ -747,8 +747,8 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.82';
-const REV_DATE = '20 Dec 2026';
+const REV = '3.83';
+const REV_DATE = '25 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
 let S = { phase:'setup', players:6, callSec:120, pace:'standard', settleSec:60, dial:'gauge', pausedFrom:'call', year:1, pin:'', hpin:'', order:[], idx:0, endAt:0, left:0, warned:false, game:'', seats:{}, seen:[] };
@@ -1101,7 +1101,6 @@ document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()
 $('bTest').addEventListener('click',()=>{ audio(); warnTone(); setTimeout(callOpenSound, 2500); });
 $('bOpen').addEventListener('click',()=>{
   if (physical() && !S.pin) { chairFirst(); return; }
-  const tk = $('iTok').value.trim(); try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
   audio(); S.phase='locked'; S.order=[]; S.idx=0; newGame(); save(); render(); keepAwake();
   if (physical()) setTimeout(() => showChair(true), 300);   // physical play: step 2, pair the Chairman's device straight away
 });
@@ -1705,26 +1704,17 @@ function closePort(){
   setTimeout(() => { try { CLINK && CLINK.close(); } catch(e){} CLINK = null; freshDecade(); regShow(-4); }, 2500);
 }
 
-/* ---------- the relay token: the ntfy account every device's messages count against ---------- */
-const TOKK = 'ie-relay-token';
-const relayToken = () => { try { return localStorage.getItem(TOKK) || ''; } catch(e){ return ''; } };
-function fmtReset(ms){ if (!ms) return ''; const d = new Date(ms); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (d.toDateString() !== new Date().toDateString() ? ' tomorrow' : ''); }
+/* ---------- the connection check: a real message, there and back ---------- */
+try { localStorage.removeItem('ie-relay-token'); } catch(e){}   // the old ntfy token is no longer used
 async function checkRelay(){
-  const tk = $('iTok').value.trim(), st = $('tokSt');
-  if (IE.Link.local()) { st.textContent = 'Test bench: the clock and the Devices talk inside this browser; no relay is used.'; st.className = 'tokst'; return; }
-  if (tk && !/^tk_[A-Za-z0-9]{10,}$/.test(tk)) { st.textContent = 'That does not look like an ntfy token: it starts with tk_ and has no spaces.'; st.className = 'tokst bad'; return; }
-  st.textContent = 'Asking the relay…'; st.className = 'tokst';
-  const a = await IE.Link.account(tk);
-  if (!a.ok) { st.textContent = a.why === 'auth' ? 'The relay did not accept this token.' : 'The relay could not be reached.'; st.className = 'tokst bad'; return; }
-  try { tk ? localStorage.setItem(TOKK, tk) : localStorage.removeItem(TOKK); } catch(e){}
-  const left = (a.left != null && a.limit) ? a.left.toLocaleString() + ' of ' + a.limit.toLocaleString() + ' messages left today' : '';
-  st.textContent = (a.anon ? 'Free relay, shared by this Wi-Fi' : 'Signed in as ' + a.user + (a.tier ? ' · ' + a.tier : '')) + (left ? ' · ' + left : '') + (a.resetAt ? ' · refills ' + fmtReset(a.resetAt) : '');
-  st.className = 'tokst ' + (a.left === 0 ? 'bad' : 'ok');
+  const st = $('tokSt'), say = (t, c) => { st.textContent = t; st.className = 'tokst' + (c ? ' ' + c : ''); };
+  if (IE.Link.local()) return say('Test bench: the clock and the Devices talk inside this browser; no relay is used.');
+  say('Sending a test message…'); const a = await IE.Link.selfTest();
+  if (a.ok) return say('Connected · a test message went out and came back in ' + (a.ms/1000).toFixed(1) + ' s', 'ok');
+  say({ setup: 'The relay is not set up yet: its address is missing.', refused: 'The relay refused the test message (' + a.status + '). Devices will not be able to join.',
+    lost: 'The test message was sent but did not come back. Devices will not be able to join.' }[a.why] || 'The relay could not be reached. Check the internet connection, then press Check.', 'bad');
 }
-$('iTok').value = relayToken();
-$('bTokShow').addEventListener('click', () => { const i = $('iTok'); i.type = i.type === 'password' ? 'text' : 'password'; $('bTokShow').textContent = i.type === 'password' ? 'Show' : 'Hide'; });
 $('bTokCheck').addEventListener('click', checkRelay);
-$('iTok').addEventListener('change', checkRelay);
 setTimeout(checkRelay, 400);
 /* the warning strip: shown whenever the relay refuses a message, cleared by the next message that goes through */
 IE.Link.onProblem((kind, detail) => { const w = $('relayWarn'); if (!kind) { w.hidden = true; return; } w.textContent = '⚠ ' + IE.Link.problemText(kind, detail); w.hidden = false; });
@@ -1734,7 +1724,7 @@ $('relayWarn').addEventListener('click', () => { const w = $('relayWarn'), t = w
    Each Device claims a seat with its Order Pass. No screen here ever shows which number a Device holds:
    the numbers stay secret until each is called. Until the Chairman opens a year, a Pass may be scanned
    again (a Device may change Pass, and the latest Device to present a Pass takes it). Opening a year seals them. */
-const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (relayToken() ? '&k=' + relayToken() : '') + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
+const joinUrl = () => new URL('../join/', location.origin + location.pathname).href + '#g=' + S.game + (S.play === 'virtual' ? '&v=1' : '');   // virtual: no Order Pass, the clock deals the numbers
 const titleOf = () => S.year > 1 ? 'Industrialists' : 'Initiates';
 function newGame(){ try { localStorage.removeItem('ie-rvd'); } catch (e) {} RVD = null; S.game = window.IE ? IE.Link.newKey() : ''; S.ckey = window.IE ? IE.Link.newKey() : ''; S.cdev = ''; S.cblob = ''; S.seats = {}; S.seen = []; S.firstBy = {}; S.seatLock = false; S.herald = null; S.proc = null; S.procDone = {}; S.aids = false; S.names = {}; S.lieG = false; S.vg = null; S.vjoin = {}; S.vdeal = null; S.vhdev = ''; S.vhcode = ''; S.vhstep = false; S.vassist = {}; S.vnotes = {}; S.vreq = null; startLink(); }
 let LINK = null, CLINK = null, linkState = 'off', fresh = false, joinAdmin = false;
@@ -1744,7 +1734,7 @@ async function startLink(){
   linkState = 'off'; renderSeats();
   if (!S.game || !window.IE || !window.crypto || !crypto.subtle) return;
   const key = S.game;
-  try { const l = await IE.Link.open(key, onLink, { since: '15m', token: relayToken(), onStatus: st => { linkState = st; renderSeats(); } });
+  try { const l = await IE.Link.open(key, onLink, { since: '15m', onStatus: st => { linkState = st; renderSeats(); } });
     if (S.game !== key) { l.close(); return; } l.key = key; LINK = l;
     setTimeout(() => stateSoon(true), 800);   // after a reload of the clock, tell every Device at once where the game stands
   } catch(e){ linkState = 'off'; renderSeats(); }
@@ -1872,7 +1862,7 @@ async function startChairLink(){
   if (CLINK) { CLINK.close(); CLINK = null; }
   if (!S.ckey || !window.IE) return;
   const key = S.ckey;
-  try { const l = await IE.Link.open(key, onChair, { since: '2m', token: relayToken() }); if (S.ckey !== key) { l.close(); return; } l.key = key; CLINK = l; } catch(e){}
+  try { const l = await IE.Link.open(key, onChair, { since: '2m' }); if (S.ckey !== key) { l.close(); return; } l.key = key; CLINK = l; } catch(e){}
 }
 async function pinProof(pin){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ie-chair|' + S.ckey + '|' + pin)); return Array.from(new Uint8Array(d), x => x.toString(16).padStart(2,'0')).join(''); }
 const seenC = new Set();
@@ -1909,7 +1899,7 @@ async function onChair(m){
 let chSetup = false;   // true while the pairing step of the setup is showing
 function renderChair(){
   if (!S.ckey) return;
-  const url = new URL('../chair/', location.origin + location.pathname).href + '#c=' + S.ckey + (relayToken() ? '&k=' + relayToken() : '');
+  const url = new URL('../chair/', location.origin + location.pathname).href + '#c=' + S.ckey;
   if ($('chQr').dataset.url !== url) { $('chQr').innerHTML = IE.QR.svg(url, { margin: 2, dark: '#2a1606', light: '#f3e3bd' }); $('chQr').dataset.url = url; }
   $('chKick').textContent = chSetup ? 'Setup · step 2 of 2 · for the Chairman\'s eyes only' : 'For the Chairman\'s eyes only';
   $('chOk').hidden = !S.cdev; $('chQr').classList.toggle('done', !!S.cdev);

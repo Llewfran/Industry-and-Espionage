@@ -63,7 +63,6 @@ const PASSES = IE.PASSES;   // the Herald is added on the Port clock (Add the He
 const CLOCK = { w: 1280, h: 800 }, CHAIR = { w: 430, h: 900 }, PHONE = { w: 390, h: 844 };
 const NET = () => localStorage.getItem('bench-net') === '1';
 const url = (path, bench, hash) => new URL(path, location.href).href.split('#')[0] + '?bench=' + bench + (NET() ? '&net=1' : '') + (hash ? '#' + hash : '');
-const tok = () => localStorage.getItem('bench-port:ie-relay-token') || '';
 const virtual = () => (decade().play || 'physical') === 'virtual';
 let zoom = +$('zoom').value;
 
@@ -103,13 +102,13 @@ function drawPhones(){
 function frameOf(n){ return document.querySelector(`.dev[data-n="${n}"] iframe`); }
 function join(n){
   const S = decade(); if (!S.game) return say('Set up a Decade on the Port clock first: the phones need its join link.');
-  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + (tok() ? '&k=' + tok() : '') + (virtual() ? '&v=1&vj=1' : '&t=' + PASSES[n - 1]));
+  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + (virtual() ? '&v=1&vj=1' : '&t=' + PASSES[n - 1]));
 }
 /* virtual play: the Herald scans the Herald's code shown on the Port clock (here: opens it in that phone) */
 function herald(n){
   const S = decade(); if (!virtual()) return say('Herald by code is for virtual play. In physical play use Add the Herald on the Port clock.');
   if (!S.vhcode) return say('First tap <b>Everyone is in</b> on the Port clock: then it shows the Herald’s code.');
-  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + (tok() ? '&k=' + tok() : '') + '&v=1&hz=' + S.vhcode);
+  frameOf(n).src = url('../join/', 'p' + n, 'g=' + S.game + '&v=1&hz=' + S.vhcode);
   say('Phone ' + n + ' scanned the Herald’s code.');
 }
 function screen(n, btn){

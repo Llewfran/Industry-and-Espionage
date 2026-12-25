@@ -461,7 +461,7 @@ function taDa(){ if (FLY.rec) return;
 }
 
 /* ---------- stages ---------- */
-const REV = '1.04';
+const REV = '1.05';
 const show = id => { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id));
   if (id !== 'sFly') try { FLY.vid = false; FLYV.pause(); FLYV.hidden = true; } catch (e) {} };
 let players = 6, mine = 4;
@@ -473,10 +473,9 @@ const HZ = hash.get('hz') || '';   // virtual play: the Herald's code on the Por
 // the Chairman's own device checking a Pass with its camera app: hand the Pass to the Chairman's page, which shows its number
 { const ch = store.get('ie-chair'), t = hash.get('t');
   if (t && ch && ch.dev && !hash.get('g')) { location.replace('../chair/#pass=' + encodeURIComponent(t)); throw new Error('to the Chairman'); } }
-if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), k: hash.get('k') || '', v: hash.get('v') === '1' });
+if (hash.get('g')) store.set('ie-join', { g: hash.get('g'), at: Date.now(), v: hash.get('v') === '1' });
 const joined = store.get('ie-join');
 const GAME = joined && Date.now() - joined.at < HOURS16 ? joined.g : null;
-const TOKEN = (joined && joined.k) || '';
 const VJOIN = !!(GAME && joined && joined.v);
 if (VJOIN && window.CodexReader) CodexReader.virtual = true;   // virtual play: no Order Pass to join; the Port clock deals this Device its Warehouse   // the relay account token, carried in the Port clock's code
 // the Pass: its secret code (#t=…); never a readable number
@@ -509,7 +508,7 @@ $('bSound').addEventListener('click', () => { wake(); if (MUTED()) return; if (F
 let LINK = null, waiting = null; const liveFns = [];
 let relayProblem = '';
 IE.Link.onProblem((k, d) => { relayProblem = k ? IE.Link.problemText(k, d) : ''; });
-const linkReady = GAME ? IE.Link.open(GAME, onLink, { since: '2m', token: TOKEN, onStatus: st => { if (st === 'live') setTimeout(() => { try { hello(); } catch(e){} liveFns.forEach(f => { try { f(); } catch(e){} }); }, 50); } }).then(l => LINK = l).catch(() => null) : Promise.resolve(null);
+const linkReady = GAME ? IE.Link.open(GAME, onLink, { since: '2m', onStatus: st => { if (st === 'live') setTimeout(() => { try { hello(); } catch(e){} liveFns.forEach(f => { try { f(); } catch(e){} }); }, 50); } }).then(l => LINK = l).catch(() => null) : Promise.resolve(null);
 function onLink(m){
   if (m.t === 'seat' && waiting && m.nonce === waiting.nonce) { const w = waiting; waiting = null; w.done(m); }
   if (m.t === 'warn') callMe(m);

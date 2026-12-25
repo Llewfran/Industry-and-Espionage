@@ -17,6 +17,12 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.83 · Devices 1.05 (25 Dec 2026)
+- Our own relay (`relay/`, a Cloudflare Worker) replaces ntfy.sh, which stopped accepting messages from web pages on 16 Dec 2026, with or without a token. Its address goes into `RELAY` in `shared/link.js`; until then the setup screen says the relay is not set up yet.
+- No relay token any more: the field is gone from the setup screen and nothing extra travels in the QR codes.
+- Setup screen: **Connection · Check** sends a real message and waits for it to come back. The red warning now clears only when a message is accepted, not when the relay merely answers.
+- The link is one WebSocket with a heartbeat: a Device that drops off reconnects by itself and receives exactly what it missed (kept 15 minutes).
+
 ## Clock 3.82 (20 Dec 2026)
 - The Chairman's Controls (and every other panel on the Clock) now scroll when taller than the screen, so every button and Close can be reached on a TV or small screen. The preview button label is shorter.
 

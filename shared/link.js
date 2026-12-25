@@ -1,7 +1,8 @@
 /* Industry & Espionage — shared link layer
    QR:   a small QR code encoder (byte mode, error correction M, versions 1–15).
    Link: an encrypted message channel between the Port clock (the Chamber Device) and the phones.
-         Messages travel through the public ntfy.sh relay, the same service Prosperitas Arcana uses.
+         Messages travel through our own relay (relay/, a Cloudflare Worker). ntfy.sh stopped taking
+         messages from web pages on 16 Dec 2026, so it can no longer be used.
          Every message is sealed with AES-GCM; the key comes from tonight's game key, which only
          lives inside the join QR. The relay sees a random-looking topic and unreadable text.
          Add ?relay=local to a page to use a BroadcastChannel instead (tests on one computer). */
@@ -87,7 +88,8 @@ function qrSvg(text, o){ o = o || {}; const q = qrMatrix(text), m = o.margin == 
     + `<rect width="${n}" height="${n}" fill="${o.light || '#fff'}"/><path d="${d}" fill="${o.dark || '#000'}"/></svg>`; }
 
 /* ======================= LINK ======================= */
-const RELAY = 'https://ntfy.sh/';
+/* the address of our relay, e.g. 'https://brasshaven-relay.NAME.workers.dev' (no slash at the end) */
+const RELAY = root.__IE_RELAY_URL || '';
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64u = { to: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
                from: s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0)) };
@@ -96,28 +98,35 @@ const rand = n => crypto.getRandomValues(new Uint8Array(n));
 const newKey = () => b64u.to(rand(16));
 const newId = () => b64u.to(rand(9));
 const sha = async (label, raw) => crypto.subtle.digest('SHA-256', new Uint8Array([...enc.encode(label), ...raw]));
-/* the relay account: with a token every message counts against the account's allowance, not this Wi-Fi's free one */
-const authOf = token => token ? b64u.to(enc.encode('Bearer ' + token)) : '';
-const problems = new Set();                       // listeners told when the relay refuses a message
+const problems = new Set();                       // listeners told when a message cannot get through
 let lastKind = '';
 const tellProblem = (kind, detail) => { lastKind = kind; if (kind === 'net') watchNet(); problems.forEach(f => { try { f(kind, detail); } catch (e){} }); };
-/* after a message could not get through (20 Dec 2026): look at the relay every 15 s and clear the warning as soon as it answers,
-   so a short drop does not leave the warning up all evening; also when the browser says it is back online, or on a tap */
+async function post(topic, body, keep){
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+  try { return await fetch(RELAY + '/c/' + topic + (keep ? '' : '?keep=0'), { method: 'POST', body, signal: ac.signal }); } finally { clearTimeout(to); }
+}
+/* after a message could not get through: SEND a small test every 15 s and clear the warning only when a send is accepted
+   (reading alone proves nothing: in Dec 2026 ntfy still answered reads while refusing every message) */
 let netTimer = 0;
 async function recheck(){
   if (lastKind !== 'net') return true;
-  try { const r = await fetch('https://ntfy.sh/v1/health', { cache: 'no-store' }); const j = await r.json();
-    if (r.ok && j && j.healthy !== false){ clearInterval(netTimer); netTimer = 0; tellProblem('', ''); return true; } } catch (e){}
+  try { const r = await post('ie-recheck', 'recheck', false); if (r.ok){ clearInterval(netTimer); netTimer = 0; tellProblem('', ''); return true; } } catch (e){}
   return false;
 }
 function watchNet(){ if (!netTimer) netTimer = setInterval(recheck, 15000); }
 try { addEventListener('online', () => setTimeout(recheck, 1500)); } catch (e){}
-async function account(token){
-  try { const r = await fetch('https://ntfy.sh/v1/account' + (token ? '?auth=' + authOf(token) : ''));
-    if (r.status === 401 || r.status === 403) return { ok: false, why: 'auth' };
-    const j = await r.json(); return { ok: true, user: j.username, anon: j.role === 'anonymous' || j.username === '*', tier: j.tier && (j.tier.name || j.tier.code),
-      limit: j.limits && j.limits.messages, left: j.stats && j.stats.messages_remaining, resetAt: j.stats && j.stats.reset_at ? j.stats.reset_at*1000 : 0 };
-  } catch (e){ return { ok: false, why: 'net' }; }
+/* the setup screen's Check: sends a real message and waits for it to come back */
+function selfTest(){
+  if (!RELAY) return Promise.resolve({ ok: false, why: 'setup' });
+  return new Promise(res => {
+    const topic = 'ie-check-' + hex(rand(8)), word = hex(rand(8)); let t0 = 0, ws, done = false;
+    const end = r => { if (done) return; done = true; clearTimeout(to); try { ws && ws.close(); } catch (e){} res(r); };
+    const to = setTimeout(() => end({ ok: false, why: t0 ? 'lost' : 'net' }), 12000);
+    try { ws = new WebSocket(RELAY.replace(/^http/, 'ws') + '/c/' + topic + '/ws'); } catch (e){ return end({ ok: false, why: 'net' }); }
+    ws.onerror = () => post(topic, word, false).then(r => end({ ok: false, why: r.ok ? 'lost' : 'refused', status: r.status }), () => end({ ok: false, why: 'net' }));   // a refusal is not the same as no internet
+    ws.onmessage = e => { try { if (JSON.parse(e.data).body === word) end({ ok: true, ms: Math.round(performance.now() - t0) }); } catch (x){} };
+    ws.onopen = () => { t0 = performance.now(); post(topic, word, false).then(r => { if (!r.ok) end({ ok: false, why: 'refused', status: r.status }); }, () => end({ ok: false, why: 'net' })); };
+  });
 }
 const localMode = () => /[?&]relay=local\b/.test(location.search) || root.__IE_RELAY === 'local';
 
@@ -127,7 +136,8 @@ async function open(gameKey, onMsg, opts){
   const topic = 'ie-' + hex(await sha('ie-topic|', raw)).slice(0, 30);
   const key = await crypto.subtle.importKey('raw', await sha('ie-key|', raw), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const me = newId(), seen = new Set();
-  let es = null, bc = null, closed = false, status = 'connecting';
+  let ws = null, bc = null, closed = false, status = 'connecting';
+  let stop = () => {};
   const setStatus = s => { if (s !== status){ status = s; opts.onStatus && opts.onStatus(s); } };
   async function seal(obj){ const iv = rand(12); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
     return b64u.to(new Uint8Array([...iv, ...new Uint8Array(ct)])); }
@@ -137,30 +147,45 @@ async function open(gameKey, onMsg, opts){
   if (localMode()){
     bc = new BroadcastChannel(topic); bc.onmessage = e => deliver(e.data); setTimeout(() => setStatus('live'), 0);
   } else {
-    const auth = authOf(opts.token);
-    es = new EventSource(RELAY + topic + '/sse?since=' + (opts.since || '10m') + (auth ? '&auth=' + auth : ''));
-    es.onopen = () => { setStatus('live'); if (lastKind === 'net') recheck(); };
-    es.onerror = () => setStatus('reconnecting');
-    es.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x){ return; } if (d.event && d.event !== 'message') return; if (d.message) deliver(d.message); };
+    /* one WebSocket, kept alive: a ping every 25 s, a reconnect when it falls silent, and on reconnecting only what was missed */
+    let last = -1, tries = 0, heard = 0, timer = 0, pingAt = 0;
+    const since = (parseInt(opts.since, 10) || 10)*60;                       // '10m' → seconds
+    const again = () => { if (closed || timer) return; setStatus('reconnecting'); timer = setTimeout(() => { timer = 0; connect(); }, Math.min(8000, 400*Math.pow(2, tries++)) + Math.random()*400); };
+    const drop = () => { const w = ws; ws = null; if (w){ w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (e){} } };
+    const connect = () => {
+      if (closed || !RELAY) return; drop(); clearTimeout(timer); timer = 0; pingAt = 0;
+      let w; try { w = new WebSocket(RELAY.replace(/^http/, 'ws') + '/c/' + topic + '/ws?' + (last >= 0 ? 'after=' + last : 'since=' + since)); } catch (e){ return again(); }
+      ws = w; heard = Date.now();
+      w.onopen = () => { heard = Date.now(); tries = 0; setStatus('live'); if (lastKind === 'net') recheck(); };
+      w.onmessage = e => { heard = Date.now(); pingAt = 0; if (e.data === 'pong') return; let d; try { d = JSON.parse(e.data); } catch (x){ return; } if (d.id > last) last = d.id; if (d.body) deliver(d.body); };
+      w.onerror = w.onclose = () => { if (ws === w){ drop(); again(); } };
+    };
+    const ping = () => { if (ws && ws.readyState === 1){ try { ws.send('ping'); pingAt = pingAt || Date.now(); } catch (e){} } };
+    const beat = setInterval(() => { const now = Date.now();
+      if (closed) return clearInterval(beat);
+      if (ws && ((pingAt && now - pingAt > 7000) || (ws.readyState === 0 && now - heard > 12000))){ drop(); again(); }     // silent, or never opened: start afresh
+      else if (now - heard > 25000 && !pingAt) ping(); }, 2000);
+    const wake = () => { if (closed || document.hidden) return; if (!ws || ws.readyState > 1){ tries = 0; connect(); } else ping(); };   // a phone unlocked: make sure the line is really alive
+    document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('pageshow', wake);
+    stop = () => { clearInterval(beat); clearTimeout(timer); drop(); document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); removeEventListener('pageshow', wake); };
+    if (RELAY) connect(); else setTimeout(() => tellProblem('setup', ''), 0);
   }
   async function send(obj){
     const body = await seal(Object.assign({}, obj, { _from: me, _id: newId(), _at: Date.now() }));
     if (bc){ bc.postMessage(body); return true; }
-    const auth = authOf(opts.token), url = RELAY + topic + (auth ? '?auth=' + auth : '');
+    if (!RELAY){ tellProblem('setup', ''); return false; }
     // five tries over about 12 s (each try given 8 s to answer); only then is the warning shown, with what went wrong and when
     let why = '';
     for (let i = 0; i < 5; i++){
-      const ac = typeof AbortController === 'function' ? new AbortController() : null, to = ac ? setTimeout(() => ac.abort(), 8000) : 0;
-      try { const r = await fetch(url, { method: 'POST', body, signal: ac ? ac.signal : undefined }); clearTimeout(to);
+      try { const r = await post(topic, body, true);
         if (r.ok){ if (lastKind) tellProblem('', ''); return true; }
-        if (r.status === 429){ tellProblem('limit', opts.token ? 'account' : 'free'); return false; }   // the day's allowance is used up
-        if (r.status === 401 || r.status === 403){ tellProblem('auth', ''); return false; }            // the token was refused
+        if (r.status === 403){ tellProblem('refused', ''); return false; }
         why = 'the relay answered ' + r.status;
-      } catch (e){ clearTimeout(to); why = e && e.name === 'AbortError' ? 'no answer within 8 seconds' : (typeof navigator !== 'undefined' && navigator.onLine === false ? 'this device is offline' : 'no connection'); }
+      } catch (e){ why = e && e.name === 'AbortError' ? 'no answer within 8 seconds' : (navigator.onLine === false ? 'this device is offline' : 'no connection'); }
       await new Promise(r => setTimeout(r, 600*(i + 1))); }
     const d = new Date(); tellProblem('net', why + ' at ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); return false;
   }
-  return { send, close(){ closed = true; es && es.close(); bc && bc.close(); }, get status(){ return status; }, topic };
+  return { send, close(){ closed = true; stop(); bc && bc.close(); }, get status(){ return status; }, topic };
 }
 
 /* The Order Pass codes. The number is never written in the code itself, so no one reading
@@ -170,8 +195,9 @@ const passOf = t => PASSES.indexOf(t) + 1;   // 0 if not a Pass
 /* the Herald's card: one printed code (#h=…). The phone that scans it, once it has joined, becomes the Herald's phone */
 const HERALD = 'F88KPpT7';
 
-root.IE = { QR: { matrix: qrMatrix, svg: qrSvg }, Link: { open, newKey, newId, local: localMode, account, recheck, onProblem: f => problems.add(f) }, PASSES, passOf, HERALD };
+root.IE = { QR: { matrix: qrMatrix, svg: qrSvg }, Link: { open, newKey, newId, local: localMode, selfTest, recheck, onProblem: f => problems.add(f) }, PASSES, passOf, HERALD };
 /* a plain-words account of what went wrong, for every screen */
-root.IE.Link.problemText = (kind, detail) => kind === 'limit' ? (detail === 'account' ? 'The relay refused a message: your account\'s daily allowance is used up.' : 'The relay refused a message: today\'s free allowance for this Wi-Fi is used up. Add your relay token on the clock\'s setup screen.')
-  : kind === 'auth' ? 'The relay did not accept the token. Check it on the clock\'s setup screen.' : kind === 'net' ? 'A message could not reach the relay' + (detail ? ' (' + detail + ')' : '') + '. Checking again every 15 seconds: this warning clears itself when the relay answers. Tap to check now.' : '';
+root.IE.Link.problemText = (kind, detail) => kind === 'setup' ? 'The relay is not set up yet: its address is missing.'
+  : kind === 'refused' ? 'The relay refused a message from this page. Check ALLOWED_ORIGINS in the relay\'s settings.'
+  : kind === 'net' ? 'A message could not reach the relay' + (detail ? ' (' + detail + ')' : '') + '. Checking again every 15 seconds: this warning clears itself when the relay accepts a message. Tap to check now.' : '';
 })(window);
