@@ -17,6 +17,11 @@ Every update to the apps gets a revision number. The Year Clock shows its revisi
 
 
 
+## Clock 3.87 (25 Dec 2026)
+- **The Clock opens on Game Setup** unless guests have already signed in tonight, so the host can set up the screen, sound and game first. A game left waiting from an earlier evening starts afresh.
+- **Game Setup** button on the waiting screen, until the game starts: go back, change or test anything, and return with the same joining code and everyone still signed in (physical and virtual swapped: a new code).
+- Listen & test and the Connection check are now at the top of Game Setup. On the way back, tonight's Industry cards stay hidden behind the Chairman's PIN.
+
 ## Clock 3.86 (25 Dec 2026)
 - **The Herald speaks:** one button on the Clock's waiting screen and on the Great Reveal screen, for anyone, with no PIN. It holds only the announcement for that moment (before Year One: the Legend, then the Welcome) and turns into *Stop the Herald* while it plays. The Herald's Device can still play them too.
 - Without a Herald's Device, **Start the Silent Procession** appears on the Great Reveal screen.

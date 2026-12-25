@@ -279,7 +279,7 @@ input.pin{font:700 26px "Cinzel",serif;letter-spacing:.4em;width:6.2em;text-alig
 .cnt button.brass{min-height:44px;width:48px;padding:0;font-size:24px}.cnt output{font:700 28px Cinzel,serif;color:#f2d48a;min-width:1.6em;text-align:center}
 .vassist[hidden]{display:none}
 .lrow{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-top:1.2vh}.lrow button{margin:0!important}
-@media (max-height:900px){#sLock h1{font-size:clamp(28px,5.4vh,44px);margin:0}#sLock .ylen{margin:.3vh 0;font-size:18px}#sLock .ylen b{font-size:clamp(34px,6.4vh,54px)}#sLock .plaque{padding:9px 22px}#sLock .plaque p{font-size:17px;margin-top:2px}#sLock .joinrow{margin-top:1vh;margin-bottom:1vh}#sLock .vhqr{width:min(28vh,220px)}#sLock .sub{font-size:17px}}
+@media (max-height:900px){#sLock .lrow{gap:8px 10px;max-width:100%}#sLock .lrow button{padding:0 13px;font-size:14px!important;min-height:44px}#sLock h1{font-size:clamp(28px,5.4vh,44px);margin:0}#sLock .ylen{margin:.3vh 0;font-size:18px}#sLock .ylen b{font-size:clamp(34px,6.4vh,54px)}#sLock .plaque{padding:9px 22px}#sLock .plaque p{font-size:17px;margin-top:2px}#sLock .joinrow{margin-top:1vh;margin-bottom:1vh}#sLock .vhqr{width:min(28vh,220px)}#sLock .sub{font-size:17px}}
 .cnt .lnkb{background:none;border:0;box-shadow:none;color:#d9b25f;text-decoration:underline;font:italic 16px "Crimson Text",serif;min-height:44px;padding:0 8px}
 .wide-pad{width:min(620px,94vw);text-align:center}
 .wide-pad ul{text-align:left;margin:12px auto 0;padding-left:22px;color:#e8d6ae;font:18px/1.45 "Crimson Text",Georgia,serif}.wide-pad li{margin:5px 0}
@@ -455,6 +455,11 @@ body.dial-gauge .steam{display:block}
   <div class="card">
     <h1>Game Setup</h1>
     <p class="sub" id="setupSub" style="color:#5a3a1a;margin:6px auto 8px">Set before the Welcome.</p>
+    <div class="field"><label>Screen and sound<small>Plug in the monitor and speakers, then hear any of the recordings and preview the finale</small></label>
+      <button class="brass" id="bTest" type="button">Listen &amp; test</button></div>
+    <div class="field tokf"><label>Connection<small>Sends a real message through the relay and waits for it to come back</small></label>
+      <div class="tokrow"><button class="ghost" id="bTokCheck" type="button">Check</button></div>
+      <div class="tokst" id="tokSt"></div></div>
     <div class="field"><label>Initiates<small>Warehouses in play, 6 to 10 (to 15 in virtual play)</small></label>
       <div class="step"><button class="brass" data-adj="players:-1" aria-label="Fewer">−</button><output id="oPlayers">6</output><button class="brass" data-adj="players:1" aria-label="More">+</button></div></div>
     <div class="field" style="flex-wrap:wrap"><label>Gameplay<small id="playNote">With the printed cards and Warehouses</small></label>
@@ -476,12 +481,8 @@ body.dial-gauge .steam{display:block}
 
     <div class="field" id="fPin"><label>Chairman's PIN code<small>Chosen in private by the Chairman before setup; it guards the Chairman's controls</small></label>
       <div class="pinst"><span id="sPin">Not set</span><button class="ghost" id="bSetPin" type="button">Change</button></div></div>
-    <div class="field tokf"><label>Connection<small>Sends a real message through the relay and waits for it to come back</small></label>
-      <div class="tokrow"><button class="ghost" id="bTokCheck" type="button">Check</button></div>
-      <div class="tokst" id="tokSt"></div></div>
     <div class="err" id="setupErr"></div>
     <div class="row">
-      <button class="ghost" id="bTest">Listen &amp; test</button>
       <button class="brass" id="bOpen">Seal the clock</button>
     </div>
     <div class="update" id="update"><button class="brass" id="bReload">A newer revision is ready · reload</button></div>
@@ -512,6 +513,7 @@ body.dial-gauge .steam{display:block}
   <button class="ghost" id="bShort" hidden style="min-height:44px;font-size:15px"></button>
   <button class="brass" id="bAddHerald" style="margin-top:1vh" hidden>Add the Herald</button>
   <button class="ghost" id="bLines" type="button" hidden style="min-height:44px;font-size:15px">The Production Lines</button>
+  <button class="ghost" id="bToSetup" type="button" style="min-height:44px;font-size:15px" hidden>Game Setup</button>
   <button class="ghost" id="bChairDev" style="min-height:44px;font-size:15px">Chairman's device</button>
   </div>
   <button class="hreload" id="bHReload" type="button">Reload the Herald</button>
@@ -806,7 +808,7 @@ body.dial-gauge .steam{display:block}
 {
 const $ = id => document.getElementById(id);
 /* ---- REVISION: bump both lines and add an entry to CHANGELOG.md for every update ---- */
-const REV = '3.86';
+const REV = '3.87';
 const REV_DATE = '25 Dec 2026';
 const WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const KEY = 'ie-yearclock-v1';
@@ -1152,6 +1154,9 @@ function renderInds(){
   if (S.indsFor !== mode + ':' + n || !S.inds || S.inds.length !== n) { if (mode === 'basic' && n > BASIC_MAX) { S.indMode = 'balanced'; return renderInds(); } return drawInds(); }
   const d = $('indDeal');
   if (S.play === 'virtual') { d.innerHTML = '<p class="how">The app will deal one Industry to each Warehouse in secret.</p>'; return; }
+  if (S.back && !indShown) {   // back from the waiting screen: guests may be in the room, so the cards stay hidden until the Chairman asks
+    d.innerHTML = '<p class="how">The Industry cards are drawn, and hidden. Changing the Initiates or the Industries draws new ones: then deal again.</p><div class="row"><button class="ghost redraw" id="bIndShow" type="button">Chairman: show tonight’s cards</button></div>';
+    $('bIndShow').addEventListener('click', () => askPin('Tonight’s Industry cards', () => { indShown = true; renderInds(); })); return; }
   d.innerHTML = '<p class="how">Tonight’s Industry cards: shuffle these ' + n + ' face down and deal one into each Warehouse. Return the rest to the box unseen.</p>'
     + '<div class="row">' + S.inds.map(k => `<figure><img alt="" src="../join/codex/img/i_${IND[k][1]}.jpg">${IND[k][0].replace('&', '&amp;')}</figure>`).join('') + '</div>'
     + '<div class="row"><button class="ghost redraw" id="bRedraw" type="button">Draw again</button></div>';
@@ -1171,7 +1176,13 @@ function renderPace(){
 }
 document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { S.pace = b.dataset.pace; S.callSec = presetCall(S.year); save(); renderPace(); }));
 const physical = () => (S.play || 'physical') === 'physical';
+/* the way back to Game Setup until Year One starts (designer, 25 Dec 2026): the joining code, and everyone who has signed in, are kept */
+let indShown = false;
+function backToSetup(){ if (S.phase !== 'locked' || S.year !== 1 || (S.play === 'virtual' && S.vdeal)) return;
+  if (herKey) heraldStop(); indShown = false; S.back = S.play || 'physical'; S.phase = 'setup'; save(); render(); $('sSetup').scrollTop = 0; checkRelay(); }
+$('bToSetup').addEventListener('click', backToSetup);
 function renderSetup(){
+  $('bOpen').textContent = S.back ? 'Open the doors: the joining screen' : 'Seal the clock';
   renderInds(); renderConf();
   $('fPin').style.display = physical() ? '' : 'none';
   $('setupSub').textContent = physical() ? 'Set by the Chairman before the Welcome.' : 'Set before the Welcome. No Chairman: the app keeps the cards.';
@@ -1187,7 +1198,13 @@ document.querySelectorAll('[data-adj]').forEach(b=>b.addEventListener('click',()
 }));
 $('bOpen').addEventListener('click',()=>{
   if (physical() && !S.pin) { chairFirst(); return; }
-  audio(); S.phase='locked'; S.order=[]; S.idx=0; newGame(); save(); render(); keepAwake();
+  const kept = !!S.back && !!S.game && S.back === (S.play || 'physical'); S.back = ''; indShown = false;
+  audio(); S.phase='locked'; S.order=[]; S.idx=0;
+  if (kept) {   // the same evening: keep the code and whoever has signed in
+    if (S.play === 'virtual') S.players = Math.max(S.players, vJoined());
+    else { Object.keys(S.seats).filter(n => +n > S.players).forEach(n => { delete S.seats[n]; if (S.names) delete S.names[n]; }); if (S.herald && S.herald.seat > S.players) S.herald = null; }
+    save(); render(); keepAwake(); stateSoon(true); return; }
+  newGame(); save(); render(); keepAwake();
   if (physical()) setTimeout(() => showChair(true), 300);   // physical play: step 2, pair the Chairman's device straight away
 });
 
@@ -1264,6 +1281,7 @@ function vDeal(m){
   const reply = (ok, why) => LINK.send({ t: 'hdeal-r', dev: m.dev, nonce: m.nonce, ok, why });
   if (S.play !== 'virtual' || heraldDev() !== m.dev) return reply(false, 'notherald');
   if (S.vdeal) return reply(true);
+  if (S.phase !== 'locked') return reply(false, 'few');
   const devs = Object.keys(S.vjoin || {});
   if (devs.length < 6 || missing()) return reply(false, 'few');   // Year One waits for the number of players set
   S.players = Math.min(VMAX, devs.length);
@@ -1290,14 +1308,14 @@ const missing = () => S.phase === 'locked' && S.year === 1 && !(S.play === 'virt
 const canCount = () => S.phase === 'locked' && S.year === 1 && !(S.play === 'virtual' && S.vdeal);
 const maxPlayers = () => S.play === 'virtual' ? VMAX : 10;
 function renderCount(){
-  const on = canCount(), v = S.play === 'virtual', m = missing(); $('lCnt').hidden = !on;
+  const on = canCount(), v = S.play === 'virtual', m = missing(); $('lCnt').hidden = !on; $('bToSetup').hidden = !on;
   if (on) { $('cntN').textContent = S.players;
     document.querySelector('[data-cnt="-1"]').disabled = S.players <= 6; document.querySelector('[data-cnt="1"]').disabled = S.players >= maxPlayers();
     $('cntS').innerHTML = (m ? 'Waiting for ' + m + ' more' : 'Everyone is in') + (v && vJoined() ? ' <button class="lnkb" id="bDrop" type="button">Remove a Device</button>' : ''); }
   // physical play: the Chairman starts a year when Devices are missing, or when there is no Herald's Device to start it
   const b = $('bShort'), noH = !heraldDev(), proc = S.year === 6 && !(S.procDone || {})[6];
   b.hidden = v || S.phase !== 'locked' || !!S.proc || !(m || noH);
-  b.textContent = m ? 'Chairman: start without ' + (m === 1 ? 'the missing Device' : 'the ' + m + ' missing Devices') : 'Chairman: start ' + (proc ? 'the Silent Procession' : 'Year ' + WORDS[S.year]);
+  b.textContent = m ? 'Chairman: start without ' + (m === 1 ? 'the missing Device' : m + ' missing Devices') : 'Chairman: start ' + (proc ? 'the Silent Procession' : 'Year ' + WORDS[S.year]);
 }
 $('bShort').addEventListener('click', () => { const y = S.year; askPin($('bShort').textContent.replace('Chairman: s', 'S'), () => {
   if (S.phase !== 'locked' || S.year !== y || S.proc) return;
@@ -2174,7 +2192,7 @@ function stateMsg(){
 function stateSoon(force){
   clearTimeout(stateT);
   stateT = setTimeout(() => {
-    if (!LINK || !S.game) return;
+    if (!LINK || !S.game || S.phase === 'setup') return;   // back in Game Setup: the Devices keep what they last heard
     const m = stateMsg(), sig = [m.need, m.players, m.callSec, m.settleNow, m.redo, m.vjoined, m.vopen, m.year, m.phase, m.paused, m.idx, m.inPort, Math.round(S.endAt/1000), Math.round(S.left||0), (m.order||[]).join(''), m.hdev, m.procKey, JSON.stringify(m.procDone)].join('|');
     if (!force && sig === lastSig) return;
     lastSig = sig; LINK.send(m); if (CLINK) CLINK.send(m); toLocal(m);
@@ -2462,6 +2480,12 @@ function startRegister(){
 }
 function rgTick(t){ for (const r of rgRolls) { if (t < r.t0 || t > r.t1) continue;
   const x = (t - r.t0) / (r.t1 - r.t0); $('rgs' + r.i).textContent = Math.round(r.to * (1 - Math.pow(1 - x, 3))); } }
+/* the clock opens on Game Setup unless guests have already signed in tonight: the host tests the screen and sound first. A game left waiting
+   from an earlier evening (everyone signed in more than 6 hours ago) starts afresh, with a new code */
+if (S.phase === 'locked' && S.year === 1 && !(S.play === 'virtual' && S.vdeal)) {
+  const seen = Object.values(S.seats || {}).map(x => x.at || 0).concat(Object.values(S.vjoin || {})), last = Math.max(0, ...seen);
+  if (!last || Date.now() - last > 6 * 3600000) { S.back = last ? '' : S.play || 'physical'; if (last) { S.game = ''; S.seats = {}; S.vjoin = {}; S.herald = null; S.vhdev = ''; } S.phase = 'setup'; save(); }
+}
 if (S.phase !== 'setup' && !S.game) { newGame(); save(); } else startLink();
 render();
 }
