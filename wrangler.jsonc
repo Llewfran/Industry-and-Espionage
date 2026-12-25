@@ -1,0 +1,11 @@
+{
+  // Cloudflare is connected to this whole repository: this file tells it to deploy only the relay (keep in step with relay/wrangler.jsonc)
+  "name": "industry-and-espionage",
+  "main": "relay/src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // the sites whose pages may use this relay, separated by commas
+  "vars": { "ALLOWED_ORIGINS": "https://llewfran.github.io" },
+  "durable_objects": { "bindings": [{ "name": "CHANNEL", "class_name": "Channel" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Channel"] }]
+}
